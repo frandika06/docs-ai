@@ -18,10 +18,14 @@
 | `COMMIT_LOG.md` (this file) | Hanya indeks — daftar hari + link ke file harian |
 | `commit-logs/YYYY-MM-DD.md` | Detail commit untuk hari itu (1 file per hari) |
 
+### ⛔ Dual-Repo: Tanda Repo di Setiap Entry
+
+Untuk fullstack, tiap entry commit wajib mencantumkan repo (`backend` / `frontend`). AI harus tahu repo mana yang di-commit.
+
 ### Rollback Reference
 
 **Cara mencari commit untuk rollback:**
-1. Lihat tabel indeks di bawah — cari rentang tanggal
+1. Lihat tabel indeks di bawah — cari rentang tanggal + repo
 2. Buka file harian yang sesuai
 3. Copy hash dari entry commit
 4. Verifikasi hash: `cd {apps|backend|frontend} && git log --oneline -20`
@@ -31,6 +35,6 @@
 
 ## Daily Index
 
-| Date | Commits | File |
-|------|---------|------|
-| `{YYYY-MM-DD}` | `{jumlah commit}` | [commit-logs/{YYYY-MM-DD}.md](./commit-logs/{YYYY-MM-DD}.md) |
+| Date | Repo | Commits | File |
+|------|------|---------|------|
+| `{YYYY-MM-DD}` | `{apps / backend / frontend}` | `{jumlah commit}` | [commit-logs/{YYYY-MM-DD}.md](./commit-logs/{YYYY-MM-DD}.md) |

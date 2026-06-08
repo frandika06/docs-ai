@@ -12,6 +12,10 @@
 
 **What to fill:** Semua informasi tentang bagaimana aplikasi ini di-deploy. AI harus tahu ini sebelum menyarankan atau melakukan deployment.
 
+### ⛔ Dual-Repo: Deploy Per Repo
+
+Untuk fullstack, backend dan frontend mungkin deploy terpisah (beda server, beda pipeline). Isi environment matrix dan build steps untuk masing-masing.
+
 **When to update:**
 - Saat environment baru ditambahkan
 - Saat build/deploy command berubah
@@ -22,11 +26,11 @@
 
 ## Environment Matrix
 
-| Environment | Server | Branch | URL | Purpose |
-|------------|--------|--------|-----|---------|
-| `{local}` | `{localhost}` | `{dev/feat/*}` | `{http://localhost:8000}` | Development |
-| `{staging}` | `{server_staging}` | `{dev}` | `{https://staging.example.com}` | Testing |
-| `{production}` | `{server_prod}` | `{main}` | `{https://example.com}` | Live |
+| Environment | Backend URL | Frontend URL | Branch | Purpose |
+|------------|------------|-------------|--------|---------|
+| `{local}` | `{http://localhost:8000}` | `{http://localhost:3000}` | `{dev/feat/*}` | Development |
+| `{staging}` | `{https://api-staging.example.com}` | `{https://staging.example.com}` | `{dev}` | Testing |
+| `{production}` | `{https://api.example.com}` | `{https://example.com}` | `{main}` | Live |
 
 ---
 
@@ -35,7 +39,7 @@
 | Component | Technology | Notes |
 |-----------|-----------|-------|
 | Web Server | `{Nginx / Apache / Caddy}` | `{catatan}` |
-| PHP Runtime | `{PHP-FPM / Octane}` | `{versi}` |
+| Backend Runtime | `{PHP-FPM / Node / Go}` | `{versi}` |
 | Database | `{MySQL / PostgreSQL / SQLite}` | `{versi + host}` |
 | Cache | `{Redis / Memcached}` | `{host + port}` |
 | Queue Worker | `{Horizon / Supervisor / Systemd}` | `{catatan}` |
@@ -47,37 +51,40 @@
 
 ## Build Steps
 
-> **Gunakan command sesuai stack project.** Contoh di bawah untuk Laravel — ganti dengan command yang sesuai untuk stack project ini.
+> **Gunakan command sesuai stack project.**
 
 ### Local Dev
 ```bash
+# Backend
 { composer install | npm install | go mod download }
 { npm run dev | go run . }
 { php artisan migrate | npm run migrate | ... }
-{ php artisan db:seed | ... }
+
+# Frontend (fullstack only)
+{ cd frontend && npm install }
+{ npm run dev }
 ```
 
 ### Production Build
 ```bash
+# Backend
 { composer install --no-dev --optimize-autoloader | npm ci | ... }
-{ npm run build | go build | ... }
-{ php artisan migrate --force | ... }
-{ php artisan config:cache | ... }
-{ php artisan queue:restart | ... }
+{ php artisan migrate --force | npm run migrate | ... }
+
+# Frontend (fullstack only)
+{ npm run build | next build | nuxt build | ... }
 ```
 
 ---
 
 ## CI/CD Pipeline
 
-| Stage | What Happens | Tool |
-|-------|-------------|------|
-| `{lint}` | `{phpstan / eslint / pint}` | `{GitHub Actions / GitLab CI}` |
-| `{test}` | `{PHPUnit / Pest run}` | `{GitHub Actions / GitLab CI}` |
-| `{build}` | `{npm run build}` | `{GitHub Actions / GitLab CI}` |
-| `{deploy}` | `{deploy script}` | `{Deployer / Forge / Ploi / manual}` |
-
-**CI file location:** `{.github/workflows/deploy.yml}` atau `{.gitlab-ci.yml}`
+| Stage | Repo | What Happens |
+|-------|------|-------------|
+| `{lint}` | `{backend}` | `{phpstan / eslint / pint}` |
+| `{test}` | `{backend}` | `{PHPUnit / Jest}` |
+| `{lint}` | `{frontend}` | `{eslint / prettier}` |
+| `{build}` | `{frontend}` | `{npm run build}` |
 
 ---
 
@@ -85,8 +92,8 @@
 
 Sebelum deploy ke production, AI WAJIB verifikasi:
 - [ ] All tests pass di branch `dev`
-- [ ] Lint pass
-- [ ] Build sukses
+- [ ] Lint pass (backend + frontend)
+- [ ] Build sukses (frontend)
 - [ ] Tidak ada migration breaking change
 - [ ] `.env` production sudah berisi semua key baru (dicek manual oleh human)
 - [ ] Rollback plan siap jika deployment gagal
@@ -97,10 +104,12 @@ Sebelum deploy ke production, AI WAJIB verifikasi:
 
 Setelah deploy:
 ```bash
-# Smoke test commands
-{ curl https://example.com/health }
-{ php artisan about }
-{ php artisan queue:monitor }
+# Backend smoke test
+{ curl https://api.example.com/health }
+{ php artisan about | npm run test | ... }
+
+# Frontend smoke test
+{ curl https://example.com }
 ```
 
 ---
@@ -110,15 +119,16 @@ Setelah deploy:
 Jika deployment gagal:
 
 ```bash
-# 1. Rollback kode ke commit sebelumnya
+# Backend rollback
+cd backend
 git checkout main
 git revert <MERGE_COMMIT_HASH>
 git push
+{ php artisan migrate:rollback --step={N} | ... }
 
-# 2. Rollback migration (jika ada)
-php artisan migrate:rollback --step={N}
-
-# 3. Clear cache
-php artisan config:clear
-php artisan cache:clear
+# Frontend rollback
+cd frontend
+git checkout main
+git revert <MERGE_COMMIT_HASH>
+git push
 ```

@@ -7,7 +7,12 @@
 
 ## Instructions for AI (Do NOT modify below this line)
 
-**What to fill:** Ini adalah dokumen "handover" — ringkasan kondisi akhir aplikasi untuk engineer atau AI agent yang akan melanjutkan pekerjaan. Harus cukup informatif agar orang baru bisa langsung ngerti "apa yang terjadi dan apa yang perlu dilakukan".
+**What to fill:** Ini adalah dokumen "handover" — ringkasan kondisi akhir aplikasi untuk engineer atau AI agent yang akan melanjutkan pekerjaan.
+
+### ⛔ Dual-Repo: Handover Per Repo
+
+- **Monolith** → isi 1 System Identity + 1 set module status
+- **Fullstack** → 2 baris di System Identity (backend + frontend), module status per repo
 
 **When to update:** Setiap selesai push ke `dev`, khususnya saat:
 - Selesai satu milestone/fitur besar
@@ -18,13 +23,13 @@
 
 ## System Identity
 
-| Item | Value |
-|------|-------|
-| Repository | `{nama_repository}` |
-| Branch | `dev` |
+| Repo | Branch | Last Commit |
+|------|--------|------------|
+| `{apps — monolith} / {backend — fullstack} / {frontend — fullstack}` | `dev` | `{hash}` |
+
+| Project Type | `{Monolith / Fullstack}` |
 | Last Updated | `{YYYY-MM-DD HH:mm}` |
 | Handover Agent | `{model_AI_yang_terakhir_bekerja}` |
-| Last Commit | `{hash}` |
 
 ---
 
@@ -32,32 +37,33 @@
 
 **Jelaskan arsitektur sistem saat ini dalam 1-3 paragraf:**
 - Pola arsitektur
-- Komponen utama
+- Komponen utama (backend, frontend, worker, dll)
 - Dependency kritis (database, cache, queue, external API)
+- **Fullstack:** jelaskan bagaimana BE dan FE berkomunikasi (API REST, GraphQL, WebSocket)
 
 ---
 
 ## Active Modules Status
 
-| Module | State | Notes |
-|--------|-------|-------|
-| `{nama_modul}` | `{state}` | `{catatan — apa yang baru selesai, apa yang kurang}` |
+| Module | Repo | State | Notes |
+|--------|------|-------|-------|
+| `{nama_modul}` | `{backend/frontend/apps}` | `{state}` | `{catatan — apa yang baru selesai, apa yang kurang}` |
 
 ---
 
 ## Recent Changes (Since Last Handover)
 
-| Date | Type | Description | Impact |
-|------|------|-------------|--------|
-| `{YYYY-MM-DD}` | `{feat/fix/refactor}` | `{deskripsi}` | `{dampak}` |
+| Date | Repo | Type | Description | Impact |
+|------|------|------|-------------|--------|
+| `{YYYY-MM-DD}` | `{backend/frontend}` | `{feat/fix/refactor}` | `{deskripsi}` | `{dampak}` |
 
 ---
 
 ## Known Issues at Handover
 
-| Area | Issue | Mitigation |
-|------|-------|-----------|
-| `{modul/komponen}` | `{deskripsi}` | `{workaround / rencana}` |
+| Area | Repo | Issue | Mitigation |
+|------|------|-------|-----------|
+| `{modul/komponen}` | `{backend/frontend}` | `{deskripsi}` | `{workaround / rencana}` |
 
 ---
 
@@ -65,26 +71,31 @@
 
 **Prioritas pekerjaan berikutnya:**
 
-| Priority | Task | Blockers |
-|----------|------|----------|
-| `{P0}` | `{deskripsi}` | `{blocker}` |
+| Priority | Repo | Task | Blockers |
+|----------|------|------|----------|
+| `{P0}` | `{backend/frontend}` | `{deskripsi}` | `{blocker}` |
 
 ---
 
 ## Deployment Notes
 
-**Hal-hal yang perlu diperhatikan saat deploy:**
-- `{migrasi DB: ada/tidak}`
-- `{config baru: ada/tidak}`
-- `{restart service: diperlukan/tidak}`
-- `{perintah khusus: ...}`
+**Fullstack:** deployment bisa berbeda untuk backend dan frontend.
+
+| Repo | DB Migration | Config Baru | Restart Service | Notes |
+|------|-------------|------------|----------------|-------|
+| `{backend}` | `{ada/tidak}` | `{ada/tidak}` | `{diperlukan/tidak}` | `{catatan}` |
+| `{frontend}` | N/A | `{ada/tidak}` | `{diperlukan/tidak}` | `{catatan}` |
 
 ---
 
 ## Verification Commands
 
 ```bash
-# Commands untuk verifikasi sistem berjalan normal
-{ verifikasi_command_1 }
-{ verifikasi_command_2 }
+# Backend
+{ cd backend && curl http://localhost:8000/health }
+{ cd backend && php artisan about | npm run test | ... }
+
+# Frontend
+{ cd frontend && curl http://localhost:3000 }
+{ cd frontend && npm run build | ... }
 ```

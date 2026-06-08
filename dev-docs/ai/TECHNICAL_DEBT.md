@@ -9,6 +9,10 @@
 
 **What to fill:** Inventaris utang teknis. Jangan langsung memperbaiki tech debt tanpa permintaan user. Cukup catat agar agent berikutnya sadar.
 
+### ⛔ Dual-Repo: Tanda Repo
+
+Untuk fullstack, tiap debt entry Wajib mencantumkan repo (`backend` / `frontend`). Debt backend (query N+1) beda konteks dengan debt frontend (bundle size).
+
 **When to update:**
 - Saat menemukan area yang perlu refactor
 - Saat menemukan code smell atau anti-pattern
@@ -25,9 +29,9 @@
 
 ## Priority Debt List
 
-| Priority | Debt | Evidence | Suggested Direction |
-|----------|------|----------|-------------------|
-| `{P0}` | `{deskripsi utang}` | `{bukti — contoh: "No test coverage di modul pembayaran"}` | `{saran perbaikan}` |
+| Priority | Repo | Debt | Evidence | Suggested Direction |
+|----------|------|------|----------|-------------------|
+| `{P0}` | `{backend/frontend/apps}` | `{deskripsi utang}` | `{bukti}` | `{saran perbaikan}` |
 
 ---
 
@@ -35,9 +39,9 @@
 
 **Area yang berisiko tinggi jika dimodifikasi:**
 
-| Area | Risk | Reason |
-|------|------|--------|
-| `{path/modul}` | `{HIGH/MEDIUM}` | `{alasan — contoh: "Tidak ada test, logic kompleks, dampak ke semua modul"}` |
+| Area | Repo | Risk | Reason |
+|------|------|------|--------|
+| `{path/modul}` | `{backend/frontend}` | `{HIGH/MEDIUM}` | `{alasan}` |
 
 ---
 
@@ -45,5 +49,5 @@
 
 **Utang teknis yang disengaja dan diterima:**
 
-- Assumption based on repository analysis: `{asumsi — contoh: "tim menerima tradeoff kecepatan delivery dibanding test depth pada fase sekarang."}`
+- Assumption based on repository analysis: `{asumsi}`
 - `{catatan_penerimaan_lain}`

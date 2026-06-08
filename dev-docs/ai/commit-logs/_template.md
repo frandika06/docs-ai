@@ -7,9 +7,9 @@
 
 ## Daily Summary
 
-| # | Time | Hash | Type | Title |
-|---|------|------|------|-------|
-| 1 | `{HH:MM}` | `{short_hash}` | `{feat/fix/refactor/chore}` | `{judul}` |
+| # | Repo | Time | Hash | Type | Title |
+|---|------|------|------|------|-------|
+| 1 | `{apps/backend/frontend}` | `{HH:MM}` | `{short_hash}` | `{feat/fix/refactor/chore}` | `{judul}` |
 
 ---
 
@@ -17,6 +17,7 @@
 
 ### #{1} — {HH:MM} WIB
 
+- **Repo:** `{apps / backend / frontend}`
 - **Hash:** `{short_hash}`
 - **Full Hash:** `{full_hash}`
 - **Type:** `{feat / fix / refactor / chore / docs / style / test}`
@@ -31,6 +32,7 @@
 
 ### #{2} — {HH:MM} WIB
 
+- **Repo:** `{apps / backend / frontend}`
 - **Hash:** `{short_hash}`
 - **Full Hash:** `{full_hash}`
 - **Type:** `{type}`

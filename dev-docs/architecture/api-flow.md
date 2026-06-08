@@ -7,7 +7,14 @@
 
 ## Instructions for AI (Do NOT modify below this line)
 
-**What to fill:** Dokumentasikan bagaimana request mengalir di sistem. Ini mencakup web request biasa, DataTables/AJAX, form submission, import pipeline, dan debugging flow.
+**What to fill:** Dokumentasikan bagaimana request mengalir di sistem.
+
+### ⛔ Dual-Repo: Flow Berbeda
+
+- **Monolith** → satu flow dari browser ke controller ke view
+- **Fullstack** → dua flow: (1) browser ke frontend (SSR/SPA), (2) frontend ke backend (API call)
+
+Dokumentasikan sesuai project type.
 
 **When to update:**
 - Saat ada perubahan middleware pipeline
@@ -17,30 +24,26 @@
 
 ---
 
-## Web Request Flow (Standard)
+## Web Request Flow
 
-**Dokumentasikan flow request standar dari browser ke response:**
-- Middleware apa yang dilalui?
-- Bagaimana routing bekerja?
-- Di mana autentikasi dicek?
-- Di mana otorisasi dicek?
-- Bagaimana request masuk ke controller?
-- Bagaimana controller memanggil service/model?
-- Bagaimana response dirender?
-
+### Monolith
 ```
 [Browser] → [Nginx/Apache] → [index.php/entrypoint] → [Middleware Pipeline] → [Router] → [Auth/Gate] → [Controller] → [Service] → [Model/DB] → [View/JSON Response]
 ```
 
+### Fullstack
+```
+[Browser] → [CDN/Nginx] → [Frontend SSR/SPA] → [API Call] → [Backend API] → [Auth Middleware] → [Controller] → [Service] → [DB] → [JSON Response] → [Frontend Render]
+```
+
 ---
 
-## DataTables / AJAX Flow
+## API / DataTables Flow (Fullstack)
 
-**Dokumentasikan flow request DataTables/server-side processing:**
-- Endpoint spesifik
-- Parameter yang dikirim
-- Query building pattern
-- Response format
+**Dokumentasikan flow request dari frontend ke backend API:**
+- Bagaimana frontend memanggil API? (fetch, axios, $fetch)
+- Bagaimana auth token dikirim? (Bearer, cookie, header)
+- Endpoint pattern
 
 ---
 
@@ -48,10 +51,10 @@
 
 **Dokumentasikan flow mutasi data:**
 - Bagaimana form submission diproses?
-- Di mana validasi terjadi?
+- Di mana validasi terjadi? (frontend + backend?)
 - Apakah ada DB transaction?
 - Bagaimana error handling?
-- Bagaimana redirect/flash message?
+- Bagaimana redirect/toast message?
 
 ---
 
@@ -61,7 +64,6 @@
 - Bagaimana file upload ditangani?
 - Apakah pakai queue/job?
 - Bagaimana chunking/large file handling?
-- Bagaimana validasi per row?
 - Bagaimana error reporting ke user?
 
 ---
@@ -69,7 +71,7 @@
 ## Debug Flow (Local Environment)
 
 **Dokumentasikan tool/cara debugging:**
-- Debugbar / Telescope / lainnya?
+- Debugbar / Telescope / DevTools?
 - Bagaimana log diakses?
 - Bagaimana query log?
 - Tools tambahan yang terpasang

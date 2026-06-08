@@ -9,37 +9,43 @@
 
 **What to fill:** Update setiap selesai task/batch. Ini adalah "dashboard" kondisi project saat ini.
 
-**When to update:** SETIAP akhir task — wajib.
+### ⛔ Dual-Repo: Snapshot Per Repo
 
-**Format:** Per section sesuai template. Jangan hapus placeholder — isi atau kosongkan jika tidak relevan (tapi jangan hapus strukturnya).
+**Lihat deklarasi project type di `PROJECT_CONTEXT.md`.**
+
+- **Monolith** → 1 baris snapshot di tabel Snapshot
+- **Fullstack** → 1 baris per repo (backend + frontend) + commit hash masing-masing
+
+Untuk fullstack, module maturity juga butuh kolom extra: module mana di backend, mana di frontend.
+
+**When to update:** SETIAP akhir task — wajib.
 
 ---
 
 ## Snapshot
 
-| Item | Value |
-|------|-------|
-| Repository | `{nama_repository}` |
-| Branch aktif | `{dev atau feat/nama}` |
-| Last Commit | `{hash}` |
-| Last Updated | `{tanggal — format: YYYY-MM-DD}` |
+| Repo | Branch | Last Commit | Notes |
+|------|--------|------------|-------|
+| `{apps — monolith} / {backend — fullstack} / {frontend — fullstack}` | `{dev}` | `{hash}` | `{catatan}` |
+
+| Last Updated | `{YYYY-MM-DD}` |
 | Updated By | `{nama_model_AI}` |
 
 ---
 
-## Recent Development Highlights (from Git History)
+## Recent Development Highlights
 
-| Commit | Date | Summary |
-|--------|------|---------|
-| `{hash}` | `{tanggal}` | `{ringkasan perubahan}` |
+| Repo | Commit | Date | Summary |
+|------|--------|------|---------|
+| `{apps/backend/frontend}` | `{hash}` | `{tanggal}` | `{ringkasan}` |
 
 ---
 
 ## Module Maturity (Practical State)
 
-| Module | State | Notes |
-|--------|-------|-------|
-| `{nama_modul}` | `{Planned / In Progress / Beta / Production / Deprecated}` | `{catatan}` |
+| Module | Repo | State | Notes |
+|--------|------|-------|-------|
+| `{nama_modul}` | `{backend / frontend / apps}` | `{Planned / In Progress / Beta / Production / Deprecated}` | `{catatan}` |
 
 **State definitions:**
 - **Planned:** Belum ada kode, baru rencana
@@ -52,20 +58,20 @@
 
 ## Active Backlog (Non-Done Tasks)
 
-| Priority | ID | Status | Task | Notes |
-|----------|----|--------|------|-------|
-| `{P0/P1/P2/P3}` | `{TASK-001}` | `{Todo / In Progress / Blocked}` | `{deskripsi}` | `{catatan}` |
+| Priority | ID | Status | Task | Repo | Notes |
+|----------|----|--------|------|------|-------|
+| `{P0/P1/P2/P3}` | `{TASK-001}` | `{Todo / In Progress / Blocked}` | `{deskripsi}` | `{backend/frontend}` | `{catatan}` |
 
 ---
 
 ## Test / QA State
 
-| Area | Coverage | Status |
-|------|----------|--------|
-| `{unit_test}` | `{estimasi %}` | `{Passing / Failing / Not Run}` |
-| `{integration_test}` | `{estimasi %}` | `{Passing / Failing / Not Run}` |
-| `{lint}` | — | `{Passing / Failing / Not Run}` |
-| `{build}` | — | `{Passing / Failing}` |
+| Repo | Area | Coverage | Status |
+|------|------|----------|--------|
+| `{apps/backend}` | `{unit_test}` | `{estimasi %}` | `{Passing / Failing / Not Run}` |
+| `{apps/backend}` | `{lint}` | — | `{Passing / Failing / Not Run}` |
+| `{frontend}` | `{lint}` | — | `{Passing / Failing / Not Run}` |
+| `{frontend}` | `{build}` | — | `{Passing / Failing}` |
 
 ---
 
