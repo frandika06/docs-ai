@@ -40,13 +40,13 @@ Merger N:1:
 
 ### Struktur Folder
 
-| # | File | Purpose | Skenario |
-|---|------|---------|---------|
-| 1 | `old-system.md` | Audit sistem lama — fitur, DB, arsitektur, pain points | Revamp 1:1 |
-| 2 | `gap-analysis.md` | Gap: apa yang berubah, apa yang di-improve dari old ke new | Revamp 1:1 |
-| 3 | `migration-strategy.md` | Strategi: paralel, big-bang, phased, rollback plan | Revamp 1:1 |
-| 4 | `data-migration.md` | Rencana migrasi data: mapping schema, script, verifikasi | Keduanya |
-| 5 | `merger-plan.md` | **Merger N:1** — audit multi apps + overlap analysis + strategi gabung | Merger only |
+| # | File | Purpose | Skenario | Wajib? |
+|---|------|---------|---------|--------|
+| 1 | `old-system.md` | Audit sistem lama — fitur, DB, arsitektur, pain points | Revamp 1:1 | ✅ (untuk revamp) |
+| 2 | `gap-analysis.md` | Gap: apa yang berubah, apa yang di-improve dari old ke new | Revamp 1:1 | ✅ (untuk revamp) |
+| 3 | `migration-strategy.md` | Strategi: paralel, big-bang, phased, rollback plan | Revamp 1:1 | ✅ (untuk revamp) |
+| 4 | `data-migration.md` | Rencana migrasi data: mapping schema, script, verifikasi | Keduanya | ✅ (jika ada DB) |
+| 5 | `merger-plan.md` | **Merger N:1** — audit multi apps + overlap analysis + strategi gabung | Merger only | ✅ (untuk merger) |
 
 ### Aturan
 
