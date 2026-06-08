@@ -24,35 +24,38 @@ Plus **`AGENTS.md`** di root — kontrak kerja universal yang dibaca pertama kal
 
 ### Decision Flowchart
 
-```text
-┌─────────────────────────────────────┐
-│   APA KONDISI PROJECT KAMU?         │
-└──────────────────┬──────────────────┘
-                   │
-    ┌──────────────┼──────────────┬────────────────┬─────────────────┐
-    ▼              ▼              ▼                ▼                 ▼
-┌───────┐   ┌───────────┐  ┌───────────┐  ┌──────────────┐  ┌─────────────┐
-│  NEW  │   │  REVAMP   │  │  MERGER   │  │   ADOPSI     │  │ MAINTENANCE │
-│       │   │   1:1     │  │   N:1     │  │              │  │             │
-├───────┤   ├───────────┤  ├───────────┤  ├──────────────┤  ├─────────────┤
-│ Belum │   │ 1 old app │  │ N apps    │  │ 1+ existing  │  │ Project     │
-│ ada   │   │ direwrite │  │ digabung  │  │ app non-vibe │  │ mature,     │
-│ kode  │   │ ke 1 new  │  │ ke 1 app  │  │ di-adopsi ke │  │ maintenance │
-│       │   │           │  │ utama     │  │ vibe coding  │  │ tahunan     │
-├───────┤   ├───────────┤  ├───────────┤  ├──────────────┤  ├─────────────┤
-│Plan   │   │revamp/ →  │  │revamp/ →  │  │ dev-docs/    │  │ dev-docs/   │
-│→ Dev  │   │  planning/│  │  planning/│  │ (onboarding  │  │ deployment/ │
-│       │   │    → Dev  │  │    → Dev  │  │  analysis)   │  │ maintenance │
-└───┬───┘   └─────┬─────┘  └─────┬─────┘  └──────┬───────┘  └──────┬──────┘
-    │             │              │                │                 │
-    ▼             ▼              ▼                ▼                 ▼
-┌─────────────────────────────────────────────────────────────────────────┐
-│                         dev-docs/ (Living Docs)                          │
-│  AI update setiap task: CURRENT_STATE, TASKS, COMMIT_LOG, MODULE_MAP... │
-│                                                                         │
-│                         AGENTS.md (Kontrak AI)                           │
-│  Branch policy, git location, scope guardrails, merge policy...         │
-└─────────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    START["🏠 APA KONDISI PROJECT KAMU?"]
+    
+    START --> NEW["🆕 NEW PROJECT<br/>Belum ada kode"]
+    START --> REVAMP["🔄 REVAMP 1:1<br/>1 old app direwrite<br/>ke 1 new app"]
+    START --> MERGER["🧩 MERGER N:1<br/>N apps digabung<br/>ke 1 app utama"]
+    START --> ADOPSI["📋 ADOPSI<br/>Existing app non-vibe<br/>di-adopsi ke vibe coding"]
+    START --> MAINT["🔧 MAINTENANCE<br/>Project mature,<br/>perawatan tahunan"]
+    
+    NEW --> NEW_FLOW["planning/ → coding → dev-docs/"]
+    REVAMP --> REVAMP_FLOW["revamp/ → planning/ → coding → dev-docs/"]
+    MERGER --> MERGER_FLOW["revamp/ (merger-plan) → planning/ → coding → dev-docs/"]
+    ADOPSI --> ADOPSI_FLOW["dev-docs/ onboarding analysis → coding"]
+    MAINT --> MAINT_FLOW["dev-docs/deployment/ → baca KAK → eksekusi scope"]
+    
+    NEW_FLOW --> HUB["dev-docs/ (Living Docs)<br/>AI update setiap task"]
+    REVAMP_FLOW --> HUB
+    MERGER_FLOW --> HUB
+    ADOPSI_FLOW --> HUB
+    MAINT_FLOW --> HUB
+    
+    HUB --> AGENTS["AGENTS.md (Kontrak AI)<br/>Branch policy · git location · scope guardrails · merge policy"]
+    
+    style START fill:#1a1a2e,stroke:#e94560,color:#fff
+    style NEW fill:#0f3460,stroke:#533483,color:#fff
+    style REVAMP fill:#0f3460,stroke:#533483,color:#fff
+    style MERGER fill:#0f3460,stroke:#533483,color:#fff
+    style ADOPSI fill:#0f3460,stroke:#533483,color:#fff
+    style MAINT fill:#0f3460,stroke:#533483,color:#fff
+    style HUB fill:#16213e,stroke:#0f3460,color:#fff
+    style AGENTS fill:#e94560,stroke:#1a1a2e,color:#fff
 ```
 
 ### Decision Matrix
