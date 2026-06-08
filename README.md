@@ -130,15 +130,11 @@ cp -r planning/ dev-docs/ AGENTS.md /path/to/new-project/
 # 2. Langsung prompt AI tanpa mengisi file apapun:
 "saya mau bikin aplikasi [deskripsi singkat]. Setup project ini untuk vibe coding."
 
-# 3. AI akan mendeteksi tidak ada PROJECT_BRIEF.md, lalu bertanya interaktif:
-#    - "Monolith atau fullstack?"
-#    - "Framework apa?"
-#    - "Fitur utama apa saja?"
-#    - "User roles apa saja?"
-#    - "Ada aturan bisnis khusus?"
-#    - ... (pertanyaan berdasarkan template PROJECT_BRIEF)
-
-# 4. AI menulis PROJECT_BRIEF.md dari jawaban user
+# 3. AI akan mendeteksi tidak ada PROJECT_BRIEF.md, lalu bertanya interaktif
+#    (2-3 pertanyaan per round, 13 section brief — vision, tech stack,
+#     MVP features, non-goals, user roles, business rules, workflows,
+#     integrations, architecture decisions, success criteria, timeline)
+# 4. AI menulis PROJECT_BRIEF.md dari jawaban user (lengkap 13 section)
 # 5. AI langsung memproses: isi semua planning/ + dev-docs/ai/
 # 6. AI konfirmasi ke user → approve → mulai coding
 ```

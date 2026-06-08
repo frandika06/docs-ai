@@ -38,19 +38,26 @@ Jika `planning/PROJECT_BRIEF.md` sudah terisi (user mengisi manual), AI WAJIB:
 Jika `planning/` ada, file planning masih template kosong, dan **tidak ada `PROJECT_BRIEF.md`**, AI WAJIB:
 
 1. **Deteksi:** Tidak ada brief. Jangan langsung isi planning — tanya dulu.
-2. **Ajukan pertanyaan interaktif** satu per satu berdasarkan template brief:
-   - "Apa aplikasi ini dan untuk siapa?"
-   - "Monolith atau fullstack? Framework apa?"
-   - "Fitur utama apa saja? (sebutkan 5-15)"
-   - "User roles apa saja?"
-   - "Ada aturan bisnis khusus?"
-   - "Ada file referensi? (Excel, PDF, SOP)"
-   - "Target rilis? Estimasi user?"
-3. **Tulis `planning/PROJECT_BRIEF.md`** dari jawaban user
-4. **Lanjutkan** ke Mode A — isi semua planning + dev-docs/ai dari brief yang baru dibuat
-5. **Konfirmasi ke user** → approve → mulai coding
+2. **Ajukan pertanyaan interaktif** satu per satu berdasarkan template brief (13 section). Mulai dari yang paling penting:
+   - **Vision:** "Apa produk ini? Untuk siapa? Masalah apa yang diselesaikan? Ada pain points spesifik?"
+   - **Tech Stack:** "Monolith atau fullstack? Framework BE? Framework FE? DB? Cache/queue/storage?"
+   - **MVP Features:** "Fitur apa saja yang HARUS ada di rilis pertama? Sebutkan semua."
+   - **Non-Goals:** "Apa yang TIDAK dibangun di Phase 1? (Ini penting untuk cegah scope creep)"
+   - **User Roles & Permissions:** "Siapa user-nya? Role apa saja? Level aksesnya?"
+   - **Business Rules:** "Ada aturan bisnis yang harus di-enforce sistem? (Format JIKA...MAKA...)"
+   - **Key Workflows:** "Ada flow utama? Bisa deskripsikan langkah-langkahnya?"
+   - **Integrations:** "Ada koneksi ke layanan eksternal? API pihak ketiga?"
+   - **Architecture Decisions:** "Ada keputusan arsitektur yang sudah dipikirkan? (contoh: provider-agnostic, modular monolith)"
+   - **Success Criteria:** "Bagaimana kita tahu project ini sukses? Metrik apa yang diukur?"
+   - **Timeline & Constraints:** "Target rilis? Estimasi user? Budget constraints?"
+   - **Final Goal:** "Apa north star / tujuan akhir project ini?"
+3. **Jangan tanya semua sekaligus** — 2-3 pertanyaan per round, tunggu jawaban user, baru lanjut
+4. **Tulis `planning/PROJECT_BRIEF.md`** dari jawaban user — lengkap 13 section
+5. **Lanjutkan** ke Mode A — isi semua planning + dev-docs/ai dari brief yang baru dibuat
+6. **Konfirmasi ke user** — tampilkan ringkasan planning yang sudah diisi, minta approval
 
 AI **TIDAK BOLEH** langsung mengisi planning tanpa brief atau tanpa bertanya.
+AI **BOLEH** mengimprovisasi detail teknis saat mengisi planning dari brief — brief adalah arahan, planning adalah elaborasi.
 
 ### Mode Adopsi: Onboarding Analysis (Wajib!)
 
