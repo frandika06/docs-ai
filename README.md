@@ -84,7 +84,7 @@ flowchart TB
 | Aspek | New | Revamp 1:1 | Merger N:1 | Adopsi | Maintenance |
 |-------|-----|-----------|-----------|--------|-------------|
 | **Starting point** | Kosong | 1 old app | N apps terpisah | 1+ app existing | App production |
-| **End state** | 1 app baru | 1 app baru | 1 app (dari N) | 1+ app (sama) | Sama (di-upgrade) |
+| **End state** | 1 app baru (monolith atau fullstack) | 1 app baru (fullstack: BE+FE dari 1 old monolith) | 1 app (dari N) | 1+ app (sama) | Sama (di-upgrade) |
 | **Old system** | — | READ-ONLY | READ-ONLY | Aktif | Aktif |
 | **New system** | Baru | Baru | App target + modul baru | Sama | Sama |
 | **AI task pertama** | Isi planning | Audit old system | Audit semua apps | Onboarding analysis | Baca KAK |

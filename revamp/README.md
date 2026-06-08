@@ -24,6 +24,8 @@ Folder `revamp/` HANYA untuk skenario:
 | **Revamp 1:1** | 1 old system di-rewrite ke 1 new system | `old-system.md` + `gap-analysis.md` + `migration-strategy.md` |
 | **Merger N:1** | Beberapa aplikasi terpisah digabung ke 1 aplikasi utama | `merger-plan.md` (gantikan `old-system.md`) |
 
+**Catatan Revamp 1:1:** New system bisa tetap monolith (1 repo `apps/`) atau jadi fullstack (2 repo `backend/` + `frontend/`). Contoh: Laravel monolith → Goravel backend + React frontend. Template ini mengakomodir keduanya — AI akan menyesuaikan berdasarkan `planning/architecture.md`.
+
 ### Posisi dalam Project Lifecycle
 
 ```
