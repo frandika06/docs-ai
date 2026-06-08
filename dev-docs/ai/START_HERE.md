@@ -13,8 +13,34 @@
 3. **High-priority current work** — apa yang sedang dikerjakan sekarang
 4. **Safety notes** — hal-hal yang harus dihindari
 
+### ⛔ Onboarding Mode: Project Baru vs Adopsi
+
+**Lihat apakah `planning/` dan `revamp/` ada di root project.**
+
+| Kondisi | Mode | Yang Dilakukan AI |
+|---------|------|------------------|
+| `planning/` + `revamp/` ada | **New / Revamp** | Baca planning docs dulu, baru mulai coding |
+| Hanya `dev-docs/` ada | **Adopsi** (project existing) | AI WAJIB lakukan **onboarding analysis** dulu (lihat bawah) |
+
+### Mode Adopsi: Onboarding Analysis (Wajib!)
+
+Jika project ini adalah project existing yang baru di-adopsi ke vibe coding (tidak ada `planning/`, tidak ada `revamp/`), AI WAJIB melakukan onboarding analysis SEBELUM menulis kode apapun:
+
+1. **Baca seluruh codebase** — pahami struktur direktori, entry point, routing, middleware
+2. **Isi `PROJECT_CONTEXT.md`** — deklarasi project type (monolith/fullstack), stack, database topology, source structure
+3. **Isi `PROJECT_MENTAL_MODEL.md`** — pola arsitektur, request execution, UI pattern, risk hotspots
+4. **Isi `MODULE_MAP.md`** — mapping setiap modul ke file kode aktual
+5. **Isi semua file `architecture/`** — api-flow, backend-structure, frontend-structure, database
+6. **Isi `CODING_RULES.md`** — ekstrak konvensi coding dari kode yang SUDAH ada
+7. **Isi `CURRENT_STATE.md`** — snapshot kondisi existing: module maturity, QA state
+8. **Isi `TECHNICAL_DEBT.md`** — code smell yang ditemukan, risky areas
+9. **Buat folder `modules/{modul}/`** — dokumentasikan setiap modul dengan struktur split-per-concern
+10. **Isi `AGENTS.md`** — aturan coding spesifik project, branch policy
+
+Setelah onboarding selesai, AI baru boleh mulai coding task.
+
 **When to update:**
-- Pertama kali setup project
+- Pertama kali setup project (new atau adopsi)
 - Saat ada modul besar baru
 - Saat ada perubahan arsitektur fundamental
 - Saat pivot produk

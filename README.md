@@ -22,7 +22,7 @@ Plus **`AGENTS.md`** di root — kontrak kerja universal yang dibaca pertama kal
 
 ## Cara Pakai
 
-### Untuk Project Baru
+### Untuk Project Baru (New)
 
 ```bash
 # 1. Copy template ke project baru
@@ -34,17 +34,41 @@ cp AGENTS.md /path/to/new-project/
 # 3. AI akan mengisi planning/ dan dev-docs/ sesuai kondisi project
 ```
 
-### Untuk Project Existing
+### Untuk Revamp / Migrasi (Rewrite)
 
 ```bash
-# 1. Copy dev-docs/ ke project existing
-cp -r dev-docs/ /path/to/existing-project/
+# 1. Copy semua ke project root
+cp -r revamp/ planning/ dev-docs/ AGENTS.md /path/to/project/
 
-# 2. Copy AGENTS.md ke root
+# 2. AI baca revamp/old-system.md → isi audit sistem lama
+# 3. AI isi revamp/gap-analysis.md + migration-strategy.md
+# 4. AI isi planning/ (cetak biru sistem baru)
+# 5. AI mulai coding di backend/ + frontend/
+# 6. Dev-docs hidup selama development project baru
+```
+
+### Untuk Adopsi Project Existing (Non-Vibe → Vibe)
+
+```bash
+# 1. Copy hanya dev-docs/ dan AGENTS.md (planning/ dan revamp/ tidak perlu)
+cp -r dev-docs/ /path/to/existing-project/
 cp AGENTS.md /path/to/existing-project/
 
-# 3. AI akan menganalisis codebase dan mengisi dev-docs/
+# 2. AI membaca AGENTS.md pertama kali
+# 3. AI melakukan "onboarding analysis":
+#    - Baca seluruh codebase yang sudah ada
+#    - Isi PROJECT_CONTEXT.md, PROJECT_MENTAL_MODEL.md, MODULE_MAP.md
+#    - Isi semua file architecture/ (api-flow, backend-structure, database, frontend)
+#    - Isi CODING_RULES.md dari konvensi yang ditemukan
+#    - Isi CURRENT_STATE.md dengan snapshot kondisi existing
+#    - Isi TECHNICAL_DEBT.md dari code smell yang ditemukan
+#    - Buat folder modules/{modul}/ dan dokumentasikan per modul
+# 4. Setelah onboarding selesai, AI siap melanjutkan development/maintenance
 ```
+
+**Kenapa tidak perlu planning/:** Project sudah ada, sudah jalan. Planning adalah cetak biru untuk yang BELUM dibangun. AI cukup baca kode dan dokumentasikan apa yang ada.
+
+**Kenapa tidak perlu revamp/:** Tidak ada migrasi/rewrite. Hanya melanjutkan development dari kondisi existing.
 
 ---
 
