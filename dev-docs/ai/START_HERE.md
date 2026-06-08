@@ -15,12 +15,35 @@
 
 ### ⛔ Onboarding Mode: Project Baru vs Adopsi
 
-**Lihat apakah `planning/` dan `revamp/` ada di root project.**
+**Lihat apakah `planning/` dan `revamp/` ada di root project. Cek juga apakah ada `planning/PROJECT_BRIEF.md`.**
 
 | Kondisi | Mode | Yang Dilakukan AI |
 |---------|------|------------------|
-| `planning/` + `revamp/` ada | **New / Revamp** | Baca planning docs dulu, baru mulai coding |
-| Hanya `dev-docs/` ada | **Adopsi** (project existing) | AI WAJIB lakukan **onboarding analysis** dulu (lihat bawah) |
+| `planning/PROJECT_BRIEF.md` ada, file planning lain kosong | **New via Brief** | Baca PROJECT_BRIEF.md → isi semua `planning/*.md` + `dev-docs/ai/*.md` → mulai coding |
+| `planning/` terisi + `revamp/` ada | **New / Revamp** | Baca planning docs dulu, baru mulai coding |
+| Hanya `dev-docs/` ada | **Adopsi** (project existing) | AI WAJIB lakukan **onboarding analysis** dulu |
+
+### Mode New via PROJECT_BRIEF (Wajib untuk AI!)
+
+Jika `planning/PROJECT_BRIEF.md` ditemukan dan file planning lain (`prd.md`, `architecture.md`, dll) masih template kosong, AI WAJIB:
+
+1. **Baca `planning/PROJECT_BRIEF.md`** — ini brief dari user tentang project yang akan dibangun
+2. **Isi semua `planning/*.md`** berdasarkan brief:
+   - `prd.md` — user stories, feature list, constraints
+   - `architecture.md` — tech stack, system design, project type declaration
+   - `database.md` — schema plan dari fitur yang disebut
+   - `modules.md` — module breakdown dari fitur brief
+   - `timeline.md` — milestone dari target brief
+   - `api-contract.md` — hanya jika fullstack
+   - `wireframe.md` — jika ada UI
+3. **Isi `dev-docs/ai/`** berdasarkan brief + planning yang baru diisi:
+   - `PROJECT_CONTEXT.md` — deklarasi project type, stack, source structure
+   - `PROJECT_MENTAL_MODEL.md` — pola arsitektur, request flow, risk hotspots
+   - `CODING_RULES.md` — konvensi berdasarkan framework yang dipilih
+   - `MODULE_MAP.md` — mapping modul ke struktur direktori
+   - `AGENTS.md` — kontrak spesifik repo
+4. **Konfirmasi ke user** — tampilkan ringkasan planning yang sudah diisi, minta approval sebelum coding
+5. **Mulai coding** setelah user approve
 
 ### Mode Adopsi: Onboarding Analysis (Wajib!)
 

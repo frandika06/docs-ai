@@ -97,7 +97,26 @@ flowchart TB
 
 ## Cara Pakai
 
-### Untuk Project Baru (New)
+### Untuk Project Baru via PROJECT BRIEF (Rekomendasi — Paling Cepat)
+
+```bash
+# 1. Copy template ke project baru
+cp -r planning/ dev-docs/ AGENTS.md /path/to/new-project/
+
+# 2. Copy & isi template brief
+cp planning/_PROJECT_BRIEF_TEMPLATE.md /path/to/new-project/planning/PROJECT_BRIEF.md
+# Edit PROJECT_BRIEF.md — isi sesuai project kamu (10 menit)
+
+# 3. Prompt AI pertama kali
+"baca PROJECT_BRIEF.md, lalu isi semua planning/ dan dev-docs/ai/ sesuai brief ini"
+
+# 4. AI akan otomatis mengisi:
+#    - planning/prd.md, architecture.md, database.md, modules.md, timeline.md
+#    - dev-docs/ai/PROJECT_CONTEXT.md, CODING_RULES.md, MODULE_MAP.md, dll.
+# 5. Siap mulai coding
+```
+
+### Untuk Project Baru (Manual)
 
 ```bash
 # 1. Copy template ke project baru
@@ -105,8 +124,9 @@ cp -r planning/ /path/to/new-project/
 cp -r dev-docs/ /path/to/new-project/
 cp AGENTS.md /path/to/new-project/
 
-# 2. AI agent akan membaca AGENTS.md pertama kali
-# 3. AI akan mengisi planning/ dan dev-docs/ sesuai kondisi project
+# 2. Isi planning/ secara manual atau prompt AI per file
+# 3. AI agent akan membaca AGENTS.md + planning/ pertama kali
+# 4. AI mulai coding sesuai planning
 ```
 
 ### Untuk Revamp / Migrasi (Rewrite)
