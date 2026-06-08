@@ -5,12 +5,21 @@
 
 ---
 
+## ⛔ Project Type Declaration
+
+| Item | Value |
+|------|-------|
+| Project Type | `{Monolith / Fullstack}` |
+
+**Fullstack:** tambahkan kolom **Repo** (`backend` / `frontend` / `both`) di setiap entry. Module "Auth" misalnya: route & logic di backend, halaman login di frontend.
+
+---
+
 ## 1. Module Map
 
-| # | Module | Deskripsi | Priority | Dependencies |
-|---|--------|----------|----------|-------------|
-| 1 | `{nama_modul}` | `{fungsi}` | `{P0}` | — |
-| 2 | `{nama_modul}` | `{fungsi}` | `{P1}` | `{modul_1}` |
+| # | Module | Deskripsi | Repo | Priority | Dependencies |
+|---|--------|----------|------|----------|-------------|
+| 1 | `{nama_modul}` | `{fungsi}` | `{backend/frontend/both}` | `{P0}` | — |
 
 **Priority:** P0 = MVP wajib, P1 = penting, P2 = nice to have
 
@@ -22,20 +31,23 @@
 
 | Item | Detail |
 |------|--------|
-| Route Prefix | `/{prefix}` |
+| Repo | `{backend / frontend / both}` |
+| Route Prefix | `/{prefix}` (Backend: API route, Frontend: page route) |
 | Middleware | `{auth, role:xxx}` |
 | User Roles | `{role_yang_bisa_akses}` |
 
-**Key Features:**
-- `{fitur_1}`
-- `{fitur_2}`
+**Backend (jika ada):**
 
-**Key Models:**
-- `{NamaModel}` — `{deskripsi}`
+| Key Features | Key Models | Key Services |
+|-------------|-----------|-------------|
+| `{fitur_api}` | `{NamaModel}` | `{NamaService}` |
 
-**Key Pages (UI):**
-- `{halaman_index}` — `{fungsi}`
-- `{halaman_form}` — `{fungsi}`
+**Frontend (jika ada):**
+
+| Key Pages | Key Components |
+|-----------|---------------|
+| `{halaman_index}` — `{fungsi}` | `{NamaKomponen}` |
+| `{halaman_form}` — `{fungsi}` | `{NamaKomponen}` |
 
 **External Dependencies:**
 - `{API apa, package apa}`
@@ -46,11 +58,10 @@
 
 | Item | Detail |
 |------|--------|
+| Repo | `{backend / frontend / both}` |
 | Route Prefix | `/{prefix}` |
-| Middleware | `{auth, role:xxx}` |
 
-**Key Features:**
-- `{fitur}`
+**Backend:** `{fitur}` | **Frontend:** `{halaman}`
 
 ---
 
@@ -59,16 +70,17 @@
 ```text
 {deskripsi ketergantungan antar modul}
 
-Modul A → Modul B (A depends on B)
-Modul C → Modul A (C depends on A)
+Modul A (BE) → Modul B (BE) — A depends on B's data
+Modul A (FE) → Modul A (BE) — FE depends on BE API
+Modul C (FE) → Modul A (BE) — lintas repo
 ```
 
 ---
 
 ## 4. Build Order
 
-| Phase | Modul | Urutan | Alasan |
-|-------|-------|--------|--------|
-| 1 | `{auth, core}` | Paling dasar | Semua modul depend ke ini |
-| 2 | `{modul_a}` | Setelah core | |
-| 3 | `{modul_b}` | Setelah modul_a | Depend ke modul_a |
+| Phase | Modul | Repo | Urutan | Alasan |
+|-------|-------|------|--------|--------|
+| 1 | `{auth, core}` | `{both}` | Paling dasar | Semua modul depend ke ini |
+| 2 | `{modul_a}` | `{backend}` | Setelah core | |
+| 3 | `{modul_a}` | `{frontend}` | Paralel dgn BE | FE bisa jalan paralel setelah API contract fix |
