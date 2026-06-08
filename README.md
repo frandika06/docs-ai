@@ -76,7 +76,7 @@ flowchart TB
 | `revamp/` | ❌ | ✅ | ✅ | ❌ | ❌ |
 | `planning/` | ✅ | ✅ | ✅ | ❌ | ❌ |
 | `dev-docs/` | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `reports/Task/` | ✅ | ✅ | ✅ | ✅ | ❌ |
+| `reports/task/` | ✅ | ✅ | ✅ | ✅ | ❌ |
 | `reports/maintenance/` | ❌ | ❌ | ❌ | ❌ | ✅ |
 
 ### Perbandingan Detail
@@ -241,7 +241,7 @@ docs-ai/
 
 ### Untuk Human Developer
 - **Planning docs** — PRD, arsitektur, database plan, API contract, wireframe
-- **Visibility** — lihat semua yang dikerjakan AI via `reports/Task/`
+- **Visibility** — lihat semua yang dikerjakan AI via `reports/task/`
 - **Rollback safety** — `COMMIT_LOG.md` dengan hash tiap commit, bisa minta revert spesifik
 - **Maintenance mode** — template KAK dan SOP backup untuk project pemerintah/tahunan
 - **SSH/devops** — aturan akses server via `deployment/ssh-access.md`

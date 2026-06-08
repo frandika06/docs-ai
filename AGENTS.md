@@ -63,7 +63,7 @@ project-root/
 │   ├── troubleshooting/
 │   └── temp/
 ├── reports/                ← Laporan task & maintenance — di root project
-│   ├── Task/
+│   ├── task/
 │   │   ├── backend/       ← Laporan task backend (YYYY-MM-DD-{task}.txt)
 │   │   └── frontend/      ← Laporan task frontend
 │   └── maintenance/       ← Laporan maintenance tahunan (jika MAINTENANCE_ACTIVE: true)
@@ -400,7 +400,7 @@ Setiap akhir task, AI WAJIB mengecek dan mengupdate file-file berikut (bila terd
 | `dev-docs/deployment/` | `README.md`, `ssh-access.md` (jika ada) | Saat environment/infra/deploy step berubah, atau aturan SSH berubah |
 | `dev-docs/troubleshooting/` | `README.md` | SETIAP kali menemukan error non-obvious |
 | `dev-docs/CHANGELOG.md` | — | Setiap milestone/sprint selesai |
-| `reports/Task/` | `YYYY-MM-DD-{task}.txt` | Setiap selesai push ke dev / merge ke main — WAJIB |
+| `reports/task/` | `YYYY-MM-DD-{task}.txt` | Setiap selesai push ke dev / merge ke main — WAJIB |
 | `reports/maintenance/` | `{tahun}/Laporan/` | Setiap scope maintenance selesai (jika MAINTENANCE_ACTIVE: true) |
 
 **Jika tidak ada perubahan dokumentasi:** sebutkan alasannya secara eksplisit di output akhir.

@@ -136,8 +136,8 @@ Co-authored-by: {nama_model_AI}
 
 Setiap task selesai + push, buat laporan:
 
-- Monolith: `reports/Task/YYYY-MM-DD-{task}.txt`
-- Fullstack: `reports/Task/backend/YYYY-MM-DD-{task}.txt` atau `reports/Task/frontend/YYYY-MM-DD-{task}.txt`
+- Monolith: `reports/task/YYYY-MM-DD-{task}.txt`
+- Fullstack: `reports/task/backend/YYYY-MM-DD-{task}.txt` atau `reports/task/frontend/YYYY-MM-DD-{task}.txt`
 
 Isi: deskripsi, tujuan, file diubah, snapshot before vs after, UAT
 Wajib UAT mandiri sebelum push — test sukses & edge case

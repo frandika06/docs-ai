@@ -23,7 +23,7 @@ Laporan task disimpan di **root project** (bukan di dalam `dev-docs/`):
 ```text
 {project-root}/
 └── reports/
-    ├── Task/
+    ├── task/
     │   ├── backend/                           ← Laporan task backend
     │   │   └── YYYY-MM-DD-{nama-task}.txt
     │   └── frontend/                          ← Laporan task frontend
@@ -42,8 +42,8 @@ Laporan task disimpan di **root project** (bukan di dalam `dev-docs/`):
 
 ### Aturan Pemisahan BE/FE
 
-- Jika perubahan **hanya backend** → simpan di `reports/Task/backend/`
-- Jika perubahan **hanya frontend** → simpan di `reports/Task/frontend/`
+- Jika perubahan **hanya backend** → simpan di `reports/task/backend/`
+- Jika perubahan **hanya frontend** → simpan di `reports/task/frontend/`
 - Jika perubahan **mencakup BE dan FE** → buat **2 file terpisah** (masing-masing di folder `backend` dan `frontend`)
 
 ### Isi Minimal Laporan
