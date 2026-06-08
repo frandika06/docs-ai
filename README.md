@@ -20,6 +20,78 @@ Plus **`AGENTS.md`** di root — kontrak kerja universal yang dibaca pertama kal
 
 ---
 
+## 5 Skenario — Flow dan Decision Matrix
+
+### Decision Flowchart
+
+```text
+┌─────────────────────────────────────┐
+│   APA KONDISI PROJECT KAMU?         │
+└──────────────────┬──────────────────┘
+                   │
+    ┌──────────────┼──────────────┬────────────────┬─────────────────┐
+    ▼              ▼              ▼                ▼                 ▼
+┌───────┐   ┌───────────┐  ┌───────────┐  ┌──────────────┐  ┌─────────────┐
+│  NEW  │   │  REVAMP   │  │  MERGER   │  │   ADOPSI     │  │ MAINTENANCE │
+│       │   │   1:1     │  │   N:1     │  │              │  │             │
+├───────┤   ├───────────┤  ├───────────┤  ├──────────────┤  ├─────────────┤
+│ Belum │   │ 1 old app │  │ N apps    │  │ 1+ existing  │  │ Project     │
+│ ada   │   │ direwrite │  │ digabung  │  │ app non-vibe │  │ mature,     │
+│ kode  │   │ ke 1 new  │  │ ke 1 app  │  │ di-adopsi ke │  │ maintenance │
+│       │   │           │  │ utama     │  │ vibe coding  │  │ tahunan     │
+├───────┤   ├───────────┤  ├───────────┤  ├──────────────┤  ├─────────────┤
+│Plan   │   │revamp/ →  │  │revamp/ →  │  │ dev-docs/    │  │ dev-docs/   │
+│→ Dev  │   │  planning/│  │  planning/│  │ (onboarding  │  │ deployment/ │
+│       │   │    → Dev  │  │    → Dev  │  │  analysis)   │  │ maintenance │
+└───┬───┘   └─────┬─────┘  └─────┬─────┘  └──────┬───────┘  └──────┬──────┘
+    │             │              │                │                 │
+    ▼             ▼              ▼                ▼                 ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                         dev-docs/ (Living Docs)                          │
+│  AI update setiap task: CURRENT_STATE, TASKS, COMMIT_LOG, MODULE_MAP... │
+│                                                                         │
+│                         AGENTS.md (Kontrak AI)                           │
+│  Branch policy, git location, scope guardrails, merge policy...         │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+### Decision Matrix
+
+| # | Skenario | Ciri | Folder Dipakai | Alur AI | Pertanyaan Kunci |
+|---|----------|------|---------------|---------|-----------------|
+| 1 | **New Project** | Belum ada kode sama sekali | `planning/` → `dev-docs/` | Baca planning → coding → update dev-docs | "Apa yang mau dibangun?" |
+| 2 | **Revamp 1:1** | 1 old system direwrite ke 1 new system | `revamp/` → `planning/` → `dev-docs/` | Audit old → gap analysis → blueprint → coding | "Kenapa rewrite? Apa yg berubah?" |
+| 3 | **Merger N:1** | Beberapa aplikasi terpisah digabung ke 1 | `revamp/` (merger-plan) → `planning/` → `dev-docs/` | Audit all apps → overlap check → merge plan → coding | "Mana app target? Mana yg di-drop?" |
+| 4 | **Adopsi** | Existing app, sebelumnya non-vibe | `dev-docs/` saja | Onboarding analysis 10-step → coding | "Monolith atau fullstack? Stack apa?" |
+| 5 | **Maintenance** | Project mature, perawatan tahunan | `dev-docs/deployment/` + `reports/` | Baca KAK → eksekusi scope → laporan | "MAINTENANCE_ACTIVE? Scope apa?" |
+
+### Folder Selection Matrix
+
+| Folder | Skenario 1 NEW | Skenario 2 REVAMP | Skenario 3 MERGER | Skenario 4 ADOPSI | Skenario 5 MAINTENANCE |
+|--------|:---:|:---:|:---:|:---:|:---:|
+| `AGENTS.md` | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `revamp/` | ❌ | ✅ | ✅ | ❌ | ❌ |
+| `planning/` | ✅ | ✅ | ✅ | ❌ | ❌ |
+| `dev-docs/` | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `reports/Task/` | ✅ | ✅ | ✅ | ✅ | ❌ |
+| `reports/maintenance/` | ❌ | ❌ | ❌ | ❌ | ✅ |
+
+### Perbandingan Detail
+
+| Aspek | New | Revamp 1:1 | Merger N:1 | Adopsi | Maintenance |
+|-------|-----|-----------|-----------|--------|-------------|
+| **Starting point** | Kosong | 1 old app | N apps terpisah | 1+ app existing | App production |
+| **End state** | 1 app baru | 1 app baru | 1 app (dari N) | 1+ app (sama) | Sama (di-upgrade) |
+| **Old system** | — | READ-ONLY | READ-ONLY | Aktif | Aktif |
+| **New system** | Baru | Baru | App target + modul baru | Sama | Sama |
+| **AI task pertama** | Isi planning | Audit old system | Audit semua apps | Onboarding analysis | Baca KAK |
+| **Data migration** | — | ✅ | ✅ (multi-source) | — | — |
+| **Backup production** | — | Optional | ✅ Wajib | — | ✅ Scope A wajib |
+| **Decommission old** | — | ✅ | ✅ (N apps) | — | — |
+| **Dokumen kunci** | prd.md | old-system.md | merger-plan.md | START_HERE.md | backup-procedure.md |
+
+---
+
 ## Cara Pakai
 
 ### Untuk Project Baru (New)
