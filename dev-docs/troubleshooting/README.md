@@ -17,7 +17,7 @@
 
 | File | Isi |
 |------|-----|
-| `README.md` | Quick reference + issue yang masih OPEN (max 10 item) |
+| `README.md` | Quick reference + issue yang masih OPEN |
 | `resolved.md` | Issue yang sudah resolved — arsip permanen |
 
 **Kapan pindah ke resolved.md:**

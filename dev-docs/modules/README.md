@@ -15,7 +15,7 @@
 
 | File | Isi | Kapan Dibuat |
 |------|-----|-------------|
-| `README.md` | **Indeks pendek** (maks 30 baris) — overview modul + daftar file dengan link | Selalu |
+| `README.md` | **Indeks pendek** — overview modul + daftar file dengan link (jangan tumpuk semua isi di sini) | Selalu |
 | `routes.md` | Route prefix, middleware, daftar endpoint | Jika modul punya route |
 | `controllers.md` | Daftar controller, method, tanggung jawab masing-masing | Jika modul punya controller |
 | `models.md` | Model, relationships, scopes, casts | Jika modul punya model |
@@ -25,7 +25,7 @@
 | `dependencies.md` | Modul lain yang di-depend, external API yang dipakai | Jika ada dependency |
 
 **Aturan:**
-- File `README.md` per modul **MAKS 30 BARIS** — hanya indeks + overview 1 paragraf
+- File `README.md` per modul cukup **indeks + overview 1 paragraf** — jangan tumpuk semua isi modul di satu README, itu memberatkan context window AI
 - Setiap file aspek **fokus pada 1 hal** — jangan campur routes + controllers + models
 - Jika satu aspek masih terlalu besar, split lagi (contoh: `controllers-auth.md`, `controllers-report.md`)
 - File yang tidak relevan **JANGAN dibuat** — modul kecil mungkin hanya butuh README + routes + controllers

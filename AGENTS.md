@@ -362,11 +362,11 @@ cd apps && git log --oneline --decorate -10
 
 ### ⛔ Anti-Monster Rule
 
-**DILARANG membiarkan file dokumentasi tumbuh tanpa batas.** Setiap file yang melebihi ~50-100 baris HARUS di-split atau di-arsipkan.
+**DILARANG membiarkan file dokumentasi tumbuh tanpa batas.** Setiap file yang mulai membengkak HARUS di-split atau di-arsipkan. Tujuannya: AI tidak membaca semua isi sekaligus — hanya apa yang relevan.
 
 | Area | File | Strategi Anti-Monster |
 |------|------|----------------------|
-| `dev-docs/modules/` | `{modul}/README.md` | Split per aspek: `routes.md`, `controllers.md`, `models.md`, dll. README hanya indeks (maks 30 baris) |
+| `dev-docs/modules/` | `{modul}/README.md` | Split per aspek: `routes.md`, `controllers.md`, `models.md`, dll. README hanya indeks (jangan tumpuk semua isi di satu file) |
 | `dev-docs/integrations/` | `README.md` | README hanya indeks. Detail per service di file sendiri (`midtrans.md`, dll) |
 | `dev-docs/ai/` | `COMMIT_LOG.md` + `commit-logs/` | Hanya indeks. Detail commit split per hari: `commit-logs/YYYY-MM-DD.md` |
 | `dev-docs/ai/` | `TASKS.md` | Hanya task aktif. Done >1 minggu → pindah ke `TASKS-ARCHIVE.md` |

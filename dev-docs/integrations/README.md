@@ -15,7 +15,7 @@
 
 | File | Isi | Maks |
 |------|-----|------|
-| `README.md` | Indeks + ringkasan semua integrasi | **Maks 1 baris per integrasi** |
+| `README.md` | Indeks + ringkasan semua integrasi | Jangan tumpuk semua detail — cukup 1 baris per integrasi |
 | `{service-slug}.md` | Detail satu integrasi: credential pattern, endpoints, fallback | Satu file per service |
 
 **Aturan:**
