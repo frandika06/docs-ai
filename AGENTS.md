@@ -70,7 +70,6 @@ project-root/
 │           └── Laporan/
 └── apps/                   ← Kode monolith — DI SINI GIT BERADA
     ├── .git/
-    ├── AGENTS.md           ← Kontrak kerja spesifik repo
     └── ...source code...
 ```
 

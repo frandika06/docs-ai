@@ -5,12 +5,36 @@
 
 ---
 
-## Branch and Git Policy
+## Instructions for AI (Do NOT modify below this line)
+
+### ⛔ CRITICAL: Project Type
+
+**Lihat deklarasi di `PROJECT_CONTEXT.md` section "Project Type Declaration".** Jika project ini:
+- **Monolith** → hanya ada 1 repo (`apps/`) → isi 1 kontrak di bawah
+- **Fullstack** → ada 2 repo (`backend/` + `frontend/`) → isi **2 section terpisah**: Backend Rules dan Frontend Rules
+
+Untuk fullstack, aturan coding backend dan frontend bisa sangat berbeda (framework, convention, test tools). Jangan campur.
+
+---
+
+## 1) Project Identity
+
+| Item | Value |
+|------|-------|
+| Project Type | `{Monolith / Fullstack}` |
+| Repo(s) | `{apps/ — monolith} / {backend/ + frontend/ — fullstack}` |
+| Git Folder | `{cd apps | cd backend + cd frontend}` |
+
+---
+
+## 2) Common Rules (Berlaku untuk Semua Repo)
+
+### Branch and Git Policy
 
 **Isi oleh AI saat pertama kali menganalisis repo:**
 - Sebutkan branch aktif untuk development (`dev` atau lainnya)
 - Konfirmasi kebijakan branch yang berlaku
-- Tambahkan aturan git spesifik project (misal: signed commits, branch naming convention selain `feat/*`)
+- Tambahkan aturan git spesifik project (misal: signed commits, branch naming convention)
 
 ```markdown
 ## Branch and Git Policy
@@ -18,21 +42,12 @@
 1. Kerja di `{branch_development}` (atau `feat/*`), bukan `main`.
 2. Jangan force push ke `main`/`{branch_development}`.
 3. Lakukan batch kecil: perubahan jelas, commit jelas.
-4. Lakukan preflight sebelum perubahan:
-   - `git status`
-   - `git branch --show-current`
-   - `git pull --rebase` (jika working tree bersih)
+4. Preflight: `cd {folder_kode} && git status && git branch --show-current && git pull --rebase`
 
-5. [Tambahan spesifik project — contoh: "Signed commits wajib", "Branch naming: feat/JIRA-123-deskripsi"]
+5. [Tambahan spesifik project]
 ```
 
----
-
-## Change Scope Rules
-
-**Isi oleh AI saat pertama kali menganalisis repo:**
-- Definisikan batasan perubahan spesifik project
-- Identifikasi file/direktori yang tidak boleh disentuh tanpa izin
+### Change Scope Rules
 
 ```markdown
 ## Change Scope Rules
@@ -40,42 +55,16 @@
 - Hindari refactor besar tanpa kebutuhan langsung.
 - Jangan sentuh konfigurasi sensitif/secret.
 - Fokus pada root cause, bukan symptom patch.
-- Jangan rollback perubahan user yang tidak terkait task.
 
-- [Tambahan spesifik project — contoh: "Jangan ubah file di /migrations tanpa diskusi", "Jangan sentuh /infrastructure/terraform/"]
+- [Tambahan spesifik project]
 ```
 
----
-
-## Coding and Architecture Expectations
-
-**Isi oleh AI setelah analisis arsitektur project:**
-- Pola coding yang harus diikuti (contoh: Controller-centric, Service Layer, Repository pattern)
-- Konvensi spesifik (naming, namespace, folder structure)
-- Aturan framework spesifik
+### Commit Message Format + COMMIT_LOG
 
 ```markdown
-## Coding and Architecture Expectations
+## Commit Message Format
 
-- [Contoh: "Gunakan Controller-Centric flow: Request -> Controller -> Service -> Model"]
-- [Contoh: "Semua route wajib pakai RBAC middleware"]
-- [Contoh: "Naming convention: PascalCase untuk controller, camelCase untuk method"]
-- [Contoh: "Gunakan Laravel Route Groups untuk module isolation"]
-```
-
----
-
-## Commit Message Format + COMMIT_LOG
-
-**Isi oleh AI — setiap commit WAJIB format tertentu + dicatat di COMMIT_LOG:**
-
-```markdown
-## Commit Message Format + COMMIT_LOG
-
-Setiap git commit WAJIB menggunakan format structured message:
-
-```
-type: judul singkat (1 baris)
+Format: `type: judul singkat`
 
 Body (2-5 baris):
 - Apa yang dikerjakan
@@ -85,40 +74,78 @@ Body (2-5 baris):
 Co-authored-by: {nama_model_AI}
 ```
 
-**Type:** `feat` / `fix` / `refactor` / `chore` / `docs` / `style` / `test`
-
-**Examples:**
-- `feat: add survey list page with DataTables server-side`
-- `fix: handle null response on dashboard widget`
-- `refactor: extract validation logic to FormRequest`
-
-**COMMIT_LOG:** Setiap commit + push, WAJIB mencatat di `dev-docs/ai/commit-logs/YYYY-MM-DD.md` (1 file per hari) + update indeks di `dev-docs/ai/COMMIT_LOG.md`:
-- Format per file: hash (short + full), type, title, description, files changed, co-author
-- Indeks di `COMMIT_LOG.md` hanya berisi daftar hari + link
-- Ini jadi referensi rollback — user bisa lihat log dan minta revert ke hash spesifik
-- Update SETIAP kali commit+push, jangan ditunda
-```
+**COMMIT_LOG:** Setiap commit wajib dicatat di `dev-docs/ai/commit-logs/YYYY-MM-DD.md` + update indeks di `COMMIT_LOG.md`.
 
 ---
 
-## Task Reporting Rules
+## 3A) Backend-Specific Rules (Hanya Fullstack)
 
-**Isi oleh AI — setiap task selesai WAJIB buat laporan:**
+> **Isi section ini jika project fullstack.** Untuk monolith, langsung ke section 4.
+
+### Coding and Architecture
+
+```markdown
+## Backend Rules
+
+- Framework: {Laravel / Express / Go / ...}
+- Route pattern: {REST / GraphQL / ...}
+- Auth: {Sanctum / JWT / Session / ...}
+- Testing: {PHPUnit / Jest / Go test / ...}
+
+- [Konvensi spesifik backend — namespace, controller pattern, service layer, dll]
+```
+
+### Backend Dependencies on Frontend
+
+- API contract di `../planning/api-contract.md`
+- Backend harus comply ke kontrak yang sudah disepakati
+- Jika ada perubahan endpoint → update API contract + beri tahu (atau AI akan update frontend juga)
+
+---
+
+## 3B) Frontend-Specific Rules (Hanya Fullstack)
+
+### Coding and Architecture
+
+```markdown
+## Frontend Rules
+
+- Framework: {Nuxt / Next.js / React / Vue SPA / ...}
+- Rendering: {SSR / SPA / SSG / ...}
+- State management: {Pinia / Redux / ...}
+- Styling: {Tailwind / Bootstrap / CSS Modules / ...}
+- Testing: {Vitest / Jest / Playwright / ...}
+
+- [Konvensi spesifik frontend — component pattern, page structure, dll]
+```
+
+### Frontend Dependencies on Backend
+
+- API base URL dari `.env` (`API_BASE_URL`)
+- Konsumsi endpoint sesuai `../planning/api-contract.md`
+- Jika backend berubah → update frontend sesuai kontrak baru
+
+---
+
+## 4) Task Reporting Rules
+
+**Untuk semua project type (monolith & fullstack):**
 
 ```markdown
 ## Task Reporting Rules
 
-Setiap task yang selesai dan sudah di-push ke dev (atau merge ke main), AI WAJIB membuat laporan task:
-- Path: `reports/Task/backend/YYYY-MM-DD-{nama-task}.txt` (backend) atau `reports/Task/frontend/YYYY-MM-DD-{nama-task}.txt` (frontend)
-- Isi: deskripsi, tujuan, file yang diubah, snapshot before vs after, hasil UAT
-- Wajib UAT mandiri sebelum push — test sukses & edge case
-- Lihat [TASK_REPORT_RULES.md](./TASK_REPORT_RULES.md) untuk aturan lengkap
-- Lihat [TASK_REPORT_TEMPLATE.md](./TASK_REPORT_TEMPLATE.md) untuk template laporan
+Setiap task selesai + push, buat laporan:
+
+- Monolith: `reports/Task/YYYY-MM-DD-{task}.txt`
+- Fullstack: `reports/Task/backend/YYYY-MM-DD-{task}.txt` atau `reports/Task/frontend/YYYY-MM-DD-{task}.txt`
+
+Isi: deskripsi, tujuan, file diubah, snapshot before vs after, UAT
+Wajib UAT mandiri sebelum push — test sukses & edge case
 ```
 
 ---
 
-## Communication Style for Future Agents
+## 5) Communication Style
 
 ```markdown
 ## Communication Style for Future Agents
