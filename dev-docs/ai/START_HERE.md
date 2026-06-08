@@ -15,35 +15,42 @@
 
 ### ⛔ Onboarding Mode: Project Baru vs Adopsi
 
-**Lihat apakah `planning/` dan `revamp/` ada di root project. Cek juga apakah ada `planning/PROJECT_BRIEF.md`.**
+**Lihat apakah `planning/`, `revamp/`, dan `planning/PROJECT_BRIEF.md` ada di root project.**
 
 | Kondisi | Mode | Yang Dilakukan AI |
 |---------|------|------------------|
-| `planning/PROJECT_BRIEF.md` ada, file planning lain kosong | **New via Brief** | Baca PROJECT_BRIEF.md → isi semua `planning/*.md` + `dev-docs/ai/*.md` → mulai coding |
-| `planning/` terisi + `revamp/` ada | **New / Revamp** | Baca planning docs dulu, baru mulai coding |
-| Hanya `dev-docs/` ada | **Adopsi** (project existing) | AI WAJIB lakukan **onboarding analysis** dulu |
+| `planning/` ada tapi kosong, tidak ada `PROJECT_BRIEF.md` | **New (Interaktif)** | AI WAJIB bertanya ke user (lihat Mode B di bawah) |
+| `planning/PROJECT_BRIEF.md` sudah terisi | **New via Brief** | Baca brief → isi planning + dev-docs/ai → mulai coding |
+| `planning/` terisi + `revamp/` ada | **Revamp** | Baca planning + revamp docs dulu, baru mulai coding |
+| Hanya `dev-docs/` ada | **Adopsi** | AI WAJIB lakukan onboarding analysis 10-step |
 
-### Mode New via PROJECT_BRIEF (Wajib untuk AI!)
+### Mode A: New via PROJECT_BRIEF (Brief sudah ada)
 
-Jika `planning/PROJECT_BRIEF.md` ditemukan dan file planning lain (`prd.md`, `architecture.md`, dll) masih template kosong, AI WAJIB:
+Jika `planning/PROJECT_BRIEF.md` sudah terisi (user mengisi manual), AI WAJIB:
 
-1. **Baca `planning/PROJECT_BRIEF.md`** — ini brief dari user tentang project yang akan dibangun
-2. **Isi semua `planning/*.md`** berdasarkan brief:
-   - `prd.md` — user stories, feature list, constraints
-   - `architecture.md` — tech stack, system design, project type declaration
-   - `database.md` — schema plan dari fitur yang disebut
-   - `modules.md` — module breakdown dari fitur brief
-   - `timeline.md` — milestone dari target brief
-   - `api-contract.md` — hanya jika fullstack
-   - `wireframe.md` — jika ada UI
-3. **Isi `dev-docs/ai/`** berdasarkan brief + planning yang baru diisi:
-   - `PROJECT_CONTEXT.md` — deklarasi project type, stack, source structure
-   - `PROJECT_MENTAL_MODEL.md` — pola arsitektur, request flow, risk hotspots
-   - `CODING_RULES.md` — konvensi berdasarkan framework yang dipilih
-   - `MODULE_MAP.md` — mapping modul ke struktur direktori
-   - `AGENTS.md` — kontrak spesifik repo
-4. **Konfirmasi ke user** — tampilkan ringkasan planning yang sudah diisi, minta approval sebelum coding
-5. **Mulai coding** setelah user approve
+1. **Baca `planning/PROJECT_BRIEF.md`**
+2. **Isi semua `planning/*.md`** + **`dev-docs/ai/*.md`** berdasarkan brief
+3. **Konfirmasi ke user** — tampilkan ringkasan, minta approval
+4. **Mulai coding** setelah approve
+
+### Mode B: New Interaktif (Brief belum ada — AI WAJIB bertanya!)
+
+Jika `planning/` ada, file planning masih template kosong, dan **tidak ada `PROJECT_BRIEF.md`**, AI WAJIB:
+
+1. **Deteksi:** Tidak ada brief. Jangan langsung isi planning — tanya dulu.
+2. **Ajukan pertanyaan interaktif** satu per satu berdasarkan template brief:
+   - "Apa aplikasi ini dan untuk siapa?"
+   - "Monolith atau fullstack? Framework apa?"
+   - "Fitur utama apa saja? (sebutkan 5-15)"
+   - "User roles apa saja?"
+   - "Ada aturan bisnis khusus?"
+   - "Ada file referensi? (Excel, PDF, SOP)"
+   - "Target rilis? Estimasi user?"
+3. **Tulis `planning/PROJECT_BRIEF.md`** dari jawaban user
+4. **Lanjutkan** ke Mode A — isi semua planning + dev-docs/ai dari brief yang baru dibuat
+5. **Konfirmasi ke user** → approve → mulai coding
+
+AI **TIDAK BOLEH** langsung mengisi planning tanpa brief atau tanpa bertanya.
 
 ### Mode Adopsi: Onboarding Analysis (Wajib!)
 

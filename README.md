@@ -99,22 +99,47 @@ flowchart TB
 
 ### Untuk Project Baru via PROJECT BRIEF (Rekomendasi — Paling Cepat)
 
+**Dua mode — pilih salah satu:**
+
+#### Mode A: Manual (User isi brief sendiri)
+
 ```bash
 # 1. Copy template ke project baru
 cp -r planning/ dev-docs/ AGENTS.md /path/to/new-project/
 
 # 2. Copy & isi template brief
 cp planning/_PROJECT_BRIEF_TEMPLATE.md /path/to/new-project/planning/PROJECT_BRIEF.md
-# Edit PROJECT_BRIEF.md — isi sesuai project kamu (10 menit)
+# Edit PROJECT_BRIEF.md — isi sesuai project kamu (~10 menit)
 
-# 3. Prompt AI pertama kali
+# 3. Prompt AI
 "baca PROJECT_BRIEF.md, lalu isi semua planning/ dan dev-docs/ai/ sesuai brief ini"
-
-# 4. AI akan otomatis mengisi:
-#    - planning/prd.md, architecture.md, database.md, modules.md, timeline.md
-#    - dev-docs/ai/PROJECT_CONTEXT.md, CODING_RULES.md, MODULE_MAP.md, dll.
-# 5. Siap mulai coding
 ```
+
+#### Mode B: Interaktif (AI yang bertanya)
+
+```bash
+# 1. Copy template ke project baru
+cp -r planning/ dev-docs/ AGENTS.md /path/to/new-project/
+
+# 2. Langsung prompt AI tanpa mengisi file apapun:
+"saya mau bikin aplikasi [deskripsi singkat]. Setup project ini untuk vibe coding."
+
+# 3. AI akan mendeteksi tidak ada PROJECT_BRIEF.md, lalu bertanya interaktif:
+#    - "Monolith atau fullstack?"
+#    - "Framework apa?"
+#    - "Fitur utama apa saja?"
+#    - "User roles apa saja?"
+#    - "Ada aturan bisnis khusus?"
+#    - ... (pertanyaan berdasarkan template PROJECT_BRIEF)
+
+# 4. AI menulis PROJECT_BRIEF.md dari jawaban user
+# 5. AI langsung memproses: isi semua planning/ + dev-docs/ai/
+# 6. AI konfirmasi ke user → approve → mulai coding
+```
+
+**Kapan pakai mode A vs B:**
+- Mode A: Kamu sudah jelas visinya, mau nulis sendiri
+- Mode B: Kamu mau interaktif, biar AI yang menggali kebutuhan
 
 ### Untuk Project Baru (Manual)
 

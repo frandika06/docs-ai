@@ -1,7 +1,9 @@
 # PROJECT BRIEF — {Nama Produk}
 
-> **Copy file ini ke `planning/PROJECT_BRIEF.md`** — isi singkat, lalu prompt AI: "baca PROJECT_BRIEF.md dan isi semua planning docs berdasarkan brief ini."
-> **Purpose:** Cara tercepat memulai project baru. Tulis 1 file → AI isi semua `planning/` dan `dev-docs/`.
+> **Status:** OPTIONAL — Bisa diisi manual oleh user, atau dikosongkan dan biarkan AI yang bertanya (mode interaktif).
+> **Dua cara pakai:**
+> - **Mode A (Manual):** Copy & isi file ini → prompt AI: "baca PROJECT_BRIEF.md dan isi planning docs"
+> - **Mode B (Interaktif):** Biarkan file ini kosong/tidak ada → prompt AI bebas. AI akan mendeteksi tidak ada brief lalu bertanya interaktif, menulis file ini, lalu memproses planning.
 
 ---
 
