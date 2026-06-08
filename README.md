@@ -26,13 +26,13 @@ Plus **`AGENTS.md`** di root — kontrak kerja universal yang dibaca pertama kal
 
 ```mermaid
 flowchart TB
-    START["🏠 APA KONDISI PROJECT KAMU?"]
+    START["APA KONDISI PROJECT KAMU?"]
     
-    START --> NEW["🆕 NEW PROJECT<br/>Belum ada kode"]
-    START --> REVAMP["🔄 REVAMP 1:1<br/>1 old app direwrite<br/>ke 1 new app"]
-    START --> MERGER["🧩 MERGER N:1<br/>N apps digabung<br/>ke 1 app utama"]
-    START --> ADOPSI["📋 ADOPSI<br/>Existing app non-vibe<br/>di-adopsi ke vibe coding"]
-    START --> MAINT["🔧 MAINTENANCE<br/>Project mature,<br/>perawatan tahunan"]
+    START --> NEW["NEW PROJECT<br/>Belum ada kode"]
+    START --> REVAMP["REVAMP 1:1<br/>1 old app direwrite<br/>ke 1 new app"]
+    START --> MERGER["MERGER N:1<br/>N apps digabung<br/>ke 1 app utama"]
+    START --> ADOPSI["ADOPSI<br/>Existing app non-vibe<br/>di-adopsi ke vibe coding"]
+    START --> MAINT["MAINTENANCE<br/>Project mature,<br/>perawatan tahunan"]
     
     NEW --> NEW_FLOW["planning/ → coding → dev-docs/"]
     REVAMP --> REVAMP_FLOW["revamp/ → planning/ → coding → dev-docs/"]
