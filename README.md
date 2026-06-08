@@ -1,22 +1,28 @@
 # docs-ai — Template Dokumentasi untuk AI-Assisted Development (Vibe Coding)
 
-> **Status:** Template Project — Copy folder `dev-docs/` dan `planning/` ke project baru untuk memberikan panduan ke AI agent.
+> **Status:** Template Project — Support 5 skenario: New, Revamp, Merger, Adopsi, Maintenance. Lihat [Decision Flowchart](#5-skenario--flow-dan-decision-matrix) di bawah.
 
 ---
 
 ## Apa Ini?
 
-Ini adalah **template dokumentasi** yang akan diisi oleh AI agent selama development project. Template ini dirancang untuk **vibe coding** — development berbantuan AI di mana AI agent bekerja secara mandiri dengan kontrak kerja yang jelas.
+Template dokumentasi untuk **vibe coding** — development berbantuan AI di mana AI agent bekerja mandiri dengan kontrak kerja yang jelas. Mencakup seluruh lifecycle project dari perencanaan hingga maintenance.
 
-Dua set dokumentasi dengan tujuan berbeda:
+**3 folder inti + AGENTS.md:**
 
 | Folder | Purpose | Kapan Dipakai |
 |--------|---------|--------------|
-| **`revamp/`** | Analisis old system + rencana migrasi | Hanya jika project hasil revamp/migrasi dari sistem lama |
-| **`planning/`** | Cetak biru — apa yang akan dibangun | Sebelum development dimulai |
-| **`dev-docs/`** | Living documentation — apa yang sedang/sudah dibangun | Selama development, diupdate AI setiap task |
+| **`AGENTS.md`** | Kontrak kerja AI — dibaca pertama kali oleh AI agent | Selalu (semua skenario) |
+| **`revamp/`** | Analisis old system + rencana migrasi | Revamp 1:1 atau Merger N:1 |
+| **`planning/`** | Cetak biru — apa yang akan dibangun + PROJECT BRIEF | New project atau revamp/merger |
+| **`dev-docs/`** | Living documentation — diupdate AI setiap task | Selalu (semua skenario) |
 
-Plus **`AGENTS.md`** di root — kontrak kerja universal yang dibaca pertama kali oleh AI agent.
+**Output tambahan (dibuat AI saat runtime):**
+
+| Folder | Purpose | Kapan Dibuat |
+|--------|---------|-------------|
+| **`reports/task/`** | Laporan setiap push/merge | Otomatis oleh AI |
+| **`reports/maintenance/`** | Laporan maintenance tahunan | Jika `MAINTENANCE_ACTIVE: true` |
 
 ---
 
@@ -202,10 +208,10 @@ docs-ai/
 │   ├── README.md
 │   ├── old-system.md             ← Audit sistem lama
 │   ├── gap-analysis.md           ← Gap old vs new
-│   ├── migration-strategy.md     ← Strategi transisi
-│   └── data-migration.md         ← Migrasi data
-├── planning/                    ← Cetak biru (8 file)
+│   ├── merger-plan.md          ← Merger N:1
+├── planning/                    ← Cetak biru + PROJECT BRIEF
 │   ├── README.md
+│   ├── _PROJECT_BRIEF_TEMPLATE.md  ← Template brief (optional)
 │   ├── prd.md                   ← Product Requirements Document
 │   ├── architecture.md          ← Tech stack + system design
 │   ├── database.md              ← ERD + schema plan
@@ -213,14 +219,15 @@ docs-ai/
 │   ├── api-contract.md          ← API contract (fullstack)
 │   ├── wireframe.md             ← UI/UX plan
 │   └── timeline.md              ← Milestones + release plan
-└── dev-docs/                    ← Living documentation (36 file)
+└── dev-docs/                    ← Living documentation
     ├── CHANGELOG.md
-    ├── ai/                      ← Onboarding, tracking, laporan
+    ├── ai/                      ← Onboarding, tracking, laporan, commit log
     ├── architecture/            ← API flow, backend, frontend, database
     ├── decisions/               ← ADR template
     ├── deployment/              ← Deploy + SSH + maintenance
     ├── integrations/            ← Third-party API docs
     ├── modules/                 ← Module docs (split-per-concern)
+    ├── reference/               ← Knowledge artifacts dari user
     ├── security/                ← Auth & security guide
     ├── temp/                    ← AI scratchpad
     ├── testing/                 ← Testing guide
@@ -265,4 +272,4 @@ Template ini open-source dan bisa dikembangkan lebih lanjut. Jika ada masukan at
 ---
 
 **Repository:** [github.com/frandika06/docs-ai](https://github.com/frandika06/docs-ai)  
-**Last Updated:** 2026-06-08
+**Last Updated:** 2026-06-08 — v1.0 (5 skenario, fullstack-ready, PROJECT BRIEF)
