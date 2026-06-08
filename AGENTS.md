@@ -56,6 +56,7 @@ project-root/
 │   ├── deployment/
 │   ├── integrations/
 │   ├── modules/
+│   ├── reference/          ← Knowledge artifacts dari user (DB Excel, SOP, form manual)
 │   ├── security/
 │   ├── testing/
 │   ├── troubleshooting/
