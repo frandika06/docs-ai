@@ -12,6 +12,7 @@ Dua set dokumentasi dengan tujuan berbeda:
 
 | Folder | Purpose | Kapan Dipakai |
 |--------|---------|--------------|
+| **`revamp/`** | Analisis old system + rencana migrasi | Hanya jika project hasil revamp/migrasi dari sistem lama |
 | **`planning/`** | Cetak biru — apa yang akan dibangun | Sebelum development dimulai |
 | **`dev-docs/`** | Living documentation — apa yang sedang/sudah dibangun | Selama development, diupdate AI setiap task |
 
@@ -53,6 +54,12 @@ cp AGENTS.md /path/to/existing-project/
 docs-ai/
 ├── README.md                    ← File ini
 ├── AGENTS.md                    ← Kontrak kerja AI (root, dibaca pertama)
+├── revamp/                      ← Analisis old system + rencana migrasi
+│   ├── README.md
+│   ├── old-system.md             ← Audit sistem lama
+│   ├── gap-analysis.md           ← Gap old vs new
+│   ├── migration-strategy.md     ← Strategi transisi
+│   └── data-migration.md         ← Migrasi data
 ├── planning/                    ← Cetak biru (8 file)
 │   ├── README.md
 │   ├── prd.md                   ← Product Requirements Document

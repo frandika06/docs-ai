@@ -48,6 +48,7 @@ File ini adalah kontrak kerja antara **human developer** dan **AI coding agent**
 project-root/
 ├── AGENTS.md              ← THIS FILE — kontrak kerja (di root, dibaca pertama AI)
 ├── planning/               ← Dokumen sebelum development (PRD, wireframe, dll)
+├── revamp/                 ← Dokumen migrasi/rewrite (hanya jika project hasil revamp dari old system)
 ├── dev-docs/               ← Living documentation — diupdate AI setiap task
 │   ├── CHANGELOG.md
 │   ├── ai/
