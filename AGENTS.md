@@ -1,0 +1,413 @@
+# AGENTS.md — AI Agent Working Contract
+
+> **Status:** GUIDANCE FILE — Do NOT replace. This file tells AI agents HOW to work.
+> **When deployed to a real project:** AI akan membaca ini sebagai kontrak kerja, tapi TIDAK boleh mengubah isinya. Yang diubah AI adalah file-file di `dev-docs/`.
+
+---
+
+## ⛔ CRITICAL: Git Location — READ FIRST
+
+**`.git/` TIDAK berada di root project. Git repository ada di sub-folder kode!**
+
+| Project Type | Git Location |
+|------|-------------|
+| Monolith | `apps/` |
+| Fullstack | `backend/` dan `frontend/` |
+
+**WAJIB — Setiap perintah git HARUS dijalankan dari dalam folder tersebut:**
+
+```bash
+# Monolith — cd dulu sebelum git commands
+cd apps
+git status
+git pull --rebase
+
+# Fullstack backend
+cd backend
+git status
+```
+
+**DILARANG KERAS:**
+- ❌ **JANGAN `git init` di root project** — root BUKAN git repository
+- ❌ **JANGAN menjalankan git commands dari root** — akan selalu gagal
+- ❌ **JANGAN membuat `.git` baru di root** — git hanya di `apps/` atau `backend/`/`frontend/`
+
+**Jika `git status` gagal:** Kamu lupa `cd` ke folder kode. Ulangi dengan `cd apps` (monolith) atau `cd backend` (fullstack).
+
+---
+
+## Purpose
+
+File ini adalah kontrak kerja antara **human developer** dan **AI coding agent**. Setiap AI agent yang bekerja di repository ini WAJIB mematuhi aturan di bawah. Aturan ini **tidak dinegosiasikan** oleh AI.
+
+---
+
+## 0) Project Structure
+
+```
+project-root/
+├── AGENTS.md              ← THIS FILE — kontrak kerja (di root, dibaca pertama AI)
+├── planning/               ← Dokumen sebelum development (PRD, wireframe, dll)
+├── dev-docs/               ← Living documentation — diupdate AI setiap task
+│   ├── CHANGELOG.md
+│   ├── ai/
+│   ├── architecture/
+│   ├── decisions/
+│   ├── deployment/
+│   ├── integrations/
+│   ├── modules/
+│   ├── security/
+│   ├── testing/
+│   ├── troubleshooting/
+│   └── temp/
+├── reports/                ← Laporan task & maintenance — di root project
+│   ├── Task/
+│   │   ├── backend/       ← Laporan task backend (YYYY-MM-DD-{task}.txt)
+│   │   └── frontend/      ← Laporan task frontend
+│   └── maintenance/       ← Laporan maintenance tahunan (jika MAINTENANCE_ACTIVE: true)
+│       └── {tahun}/
+│           ├── KAK/
+│           └── Laporan/
+└── apps/                   ← Kode monolith — DI SINI GIT BERADA
+    ├── .git/
+    ├── AGENTS.md           ← Kontrak kerja spesifik repo
+    └── ...source code...
+```
+
+> Untuk fullstack: `apps/` diganti `backend/` dan `frontend/` (masing-masing punya `.git` sendiri).
+
+---
+
+## 0a) Definisi Branch
+
+- **`main`** = stabil / siap rilis / tidak boleh eksperimen.
+- **`dev`** = pengembangan / integrasi.
+- **(Opsional) `feat/<nama-fitur>`** = tempat AI mengerjakan 1 fitur spesifik.
+
+**Kebijakan inti:**
+- AI **tidak pernah** commit langsung ke `main`.
+- Merge ke `main` hanya dari `dev` dan hanya setelah verifikasi.
+
+---
+
+## 0b) Branch Policy Khusus untuk dev-docs/ dan AGENTS.md
+
+**Folder `dev-docs/`, `planning/`, dan file `AGENTS.md` adalah artefak khusus branch development:**
+
+- ❌ **DILARANG** commit/push `dev-docs/`, `planning/`, atau `AGENTS.md` ke branch `main`
+- ✅ **HANYA** boleh ada di branch `dev` dan `feat/*`
+- 📝 **Wajib** dihapus saat merge `dev → main`:
+  ```bash
+  cd apps                                     # atau cd backend (fullstack)
+  git merge --no-commit --no-ff dev
+  git restore --source=HEAD --staged --worktree ../dev-docs ../planning ../AGENTS.md
+  git commit -m "merge: dev -> main (exclude dev-docs + planning + AGENTS)"
+  ```
+- 🗑️ **Wajib** di `.gitignore` untuk mencegah commit:
+  ```gitignore
+  /.commandcode/
+  /.DS_Store/
+  /dev-docs/temp/
+  ```
+
+- ⚠️ **Pengecualian untuk production:**
+  - `FINAL_SYSTEM_HANDOVER.md` **boleh di-include** di `main`
+  - File ini adalah reference handover untuk engineer/AI agent baru
+  - Tidak mengandung data development atau kontrak kerja internal
+
+---
+
+## 1) Aturan Keras (Non‑Negotiable)
+
+1. **DILARANG commit/push ke `main`.**
+2. **DILARANG `git push --force`** ke `main` atau `dev`.
+3. **DILARANG ubah file sensitif** tanpa izin eksplisit user:
+   - `.env`, `.env.*`, file secrets/keys/tokens, config production, credential.
+4. **DILARANG refactor besar / sweeping changes** tanpa permintaan jelas.
+5. **WAJIB batch kecil**: 1 perubahan kecil → 1 commit → push.
+6. Jika requirement tidak jelas / risiko tinggi / perubahan besar:
+   - **STOP → buat rencana singkat → minta persetujuan user.**
+7. **WAJIB sinkronisasi dokumentasi `dev-docs/*` di setiap akhir task/batch**:
+   - review seluruh area `dev-docs/ai`, `dev-docs/architecture`, `dev-docs/decisions`, dan `dev-docs/modules`
+   - update semua file yang terdampak agar tetap up-to-date terhadap implementasi terbaru
+   - jangan lupa update `dev-docs/ai/FINAL_SYSTEM_HANDOVER.md` setelah push ke `dev`
+   - **Jika tidak ada yang perlu diubah, tulis alasan singkat di output akhir**
+8. **WAJIB update `README.md`** di setiap akhir task/batch jika ada:
+   - perubahan fitur/kode di modul terdaftar
+   - update versi modul
+   - perubahan status modul (Planned → Production, dll)
+   - **Hanya update dengan izin eksplisit user**
+
+---
+
+## 2) Preflight Wajib (Sebelum Mulai Kerja)
+
+**Selalu `cd` ke folder kode dulu!** (Lihat section ⛔ CRITICAL di atas)
+
+```bash
+cd apps          # atau cd backend (fullstack)
+git status
+git branch --show-current
+git pull --rebase
+```
+
+**Syarat mulai kerja:**
+- Working tree bersih (atau sudah di-commit / stash)
+- Branch aktif **bukan `main`** (harus `dev` atau `feat/*`)
+
+Jika masih di `main`:
+```bash
+git checkout dev
+git pull --rebase
+```
+
+---
+
+## 2a) Checkpoint Wajib (Sebelum AI Mengubah Apa Pun)
+
+Jika ada perubahan lokal (sekecil apa pun), buat checkpoint:
+
+```bash
+cd apps          # atau cd backend
+git add -A
+git commit -m "chore: checkpoint before AI changes"
+git push
+```
+
+Jika belum siap commit:
+```bash
+git stash push -u -m "WIP before AI"
+```
+
+---
+
+## 3) Cara Kerja (Loop Aman per Batch)
+
+AI wajib mengikuti siklus ini berulang:
+
+### A) Rencana singkat (maks 6 bullet)
+- Apa yang akan dibuat/diubah
+- File target
+- Risiko (DB/auth/config)
+- Cara verifikasi
+
+### B) Implementasi minimal
+- Ubah seperlunya
+- **Jangan** campur fitur + refactor besar dalam 1 batch
+
+### C) Self‑review
+```bash
+cd apps && git diff    # atau cd backend && git diff
+```
+AI wajib menyebut:
+- inti perubahan
+- daftar file yang berubah
+- hal yang perlu dicek manual
+
+### D) Commit & push per milestone
+```bash
+cd apps          # atau cd backend
+git add -A
+git commit -m "feat: <ringkas perubahan>"
+git push
+```
+
+**Contoh pesan commit bagus:**
+- `feat: add survey list page`
+- `fix: handle null response on dashboard`
+- `refactor: simplify auth middleware` (hanya jika diminta)
+- `chore: update deps`
+
+---
+
+## 4) Verifikasi Minimum (Wajib Sebelum Merge ke `main`)
+
+Pilih sesuai stack project. Jika gagal → **jangan merge**.
+
+### Laravel (PHP)
+```bash
+cd apps
+php artisan test
+# atau: vendor/bin/phpunit
+```
+
+### Node / Nuxt
+```bash
+cd apps          # atau cd backend / cd frontend
+npm run lint
+npm run build
+```
+
+### Go
+```bash
+cd apps
+go test ./...
+go vet ./...
+```
+
+---
+
+## 5) Merge Policy: `dev` → `main` (Hanya Jika Sudah Aman)
+
+```bash
+cd apps          # atau cd backend (fullstack)
+
+git checkout dev
+git pull --rebase
+
+git checkout main
+git pull --rebase
+
+git merge --no-commit --no-ff dev
+git restore --source=HEAD --staged --worktree ../dev-docs ../planning ../AGENTS.md
+git commit -m "merge: dev -> main (exclude dev-docs + planning + AGENTS)"
+git push
+```
+
+**Aturan branch khusus:**
+- Folder `dev-docs/`, `planning/`, dan file `AGENTS.md` adalah artefak **khusus branch `dev`**.
+- Saat merge ke `main`, ketiganya **wajib dikecualikan** dengan `git restore --source=HEAD --staged --worktree ../dev-docs ../planning ../AGENTS.md` sebelum commit merge.
+- Jangan pernah menambahkan `dev-docs/`, `planning/`, atau `AGENTS.md` ke staging saat merge ke `main`.
+
+Setelah merge:
+- lakukan smoke test singkat
+- lanjut kerja kembali di `dev`
+
+> Jika kamu pakai `feat/*`: merge `feat/* → dev` dulu, baru `dev → main`.
+
+---
+
+## 6) Scope Guardrails (Batas Perubahan)
+
+AI **tidak boleh** tanpa izin eksplisit:
+- mengubah struktur besar project
+- mengganti framework/library inti
+- mengubah auth/role/permission inti
+- migrasi DB besar tanpa rencana + rollback
+- mengubah konfigurasi production / secrets
+
+Jika perlu:
+- tulis rencana + langkah rollback + daftar file + cara verifikasi
+- minta persetujuan user
+
+---
+
+## 7) Prosedur Darurat (Kalau Terjadi Kerusakan)
+
+### A) Batalkan perubahan yang belum di‑commit
+```bash
+cd apps          # atau cd backend
+git reset --hard HEAD
+```
+
+### B) Kembali ke commit aman sebelumnya (di `dev`/`feat`)
+Cari commit:
+```bash
+cd apps
+git log --oneline --decorate -20
+```
+
+Reset:
+```bash
+git reset --hard <HASH>
+```
+
+> Hindari force push. Jika terpaksa (kasus khusus):
+```bash
+git push --force-with-lease
+```
+
+### C) Jika sudah terlanjur merge ke `main`
+Revert merge commit:
+```bash
+cd apps
+git checkout main
+git log --oneline --decorate -20
+git revert -m 1 <MERGE_COMMIT_HASH>
+git push
+```
+
+---
+
+## 8) Output Wajib dari AI (Akhir Sesi)
+
+AI harus mengeluarkan format ini:
+
+1. **Summary** (1–5 poin)
+2. **Files changed** (list)
+3. **Verify commands** (yang harus dijalankan)
+4. **Merge steps** (jika sudah layak `dev → main`)
+
+**Jika belum aman untuk merge:** sebutkan kenapa dan apa yang perlu diperbaiki.
+
+---
+
+## 9) Quick Commands (Opsional, tapi dianjurkan)
+
+Cek perbedaan sebelum merge:
+```bash
+cd apps && git diff main...dev
+```
+
+Cek branch & commit terakhir:
+```bash
+cd apps && git branch --show-current
+cd apps && git log --oneline --decorate -10
+```
+
+---
+
+## 10) Documentation Maintenance Protocol
+
+### ⛔ Anti-Monster Rule
+
+**DILARANG membiarkan file dokumentasi tumbuh tanpa batas.** Setiap file yang melebihi ~50-100 baris HARUS di-split atau di-arsipkan.
+
+| Area | File | Strategi Anti-Monster |
+|------|------|----------------------|
+| `dev-docs/modules/` | `{modul}/README.md` | Split per aspek: `routes.md`, `controllers.md`, `models.md`, dll. README hanya indeks (maks 30 baris) |
+| `dev-docs/integrations/` | `README.md` | README hanya indeks. Detail per service di file sendiri (`midtrans.md`, dll) |
+| `dev-docs/ai/` | `COMMIT_LOG.md` + `commit-logs/` | Hanya indeks. Detail commit split per hari: `commit-logs/YYYY-MM-DD.md` |
+| `dev-docs/ai/` | `TASKS.md` | Hanya task aktif. Done >1 minggu → pindah ke `TASKS-ARCHIVE.md` |
+| `dev-docs/ai/` | `KNOWN_ISSUES.md` | Hanya issue OPEN. Resolved >2 minggu → pindah ke `RESOLVED.md` |
+| `dev-docs/troubleshooting/` | `README.md` | Quick reference + open issues. Resolved → pindah ke `resolved.md` |
+| `dev-docs/` | `CHANGELOG.md` | Hanya tahun berjalan. Arsip per tahun: `CHANGELOG-{YYYY}.md` |
+
+**Prinsip:** "Ketika AI membaca file, ia hanya membaca apa yang relevan, bukan semuanya."
+
+### Maintenance Table
+
+Setiap akhir task, AI WAJIB mengecek dan mengupdate file-file berikut (bila terdampak):
+
+| Area | File | Kapan Diupdate |
+|------|------|---------------|
+| `dev-docs/ai/` | `COMMIT_LOG.md` (indeks) + `commit-logs/YYYY-MM-DD.md` (detail) | SETIAP kali commit+push — wajib |
+| `dev-docs/ai/` | `CURRENT_STATE.md` | Setiap selesai task |
+| `dev-docs/ai/` | `TASKS.md` | Setiap task baru/selesai |
+| `dev-docs/ai/` | `KNOWN_ISSUES.md` | Saat ada issue baru/terselesaikan |
+| `dev-docs/ai/` | `FINAL_SYSTEM_HANDOVER.md` | Setelah push ke dev |
+| `dev-docs/ai/` | `MODULE_MAP.md` | Saat ada modul baru/berubah |
+| `dev-docs/ai/` | `TECHNICAL_DEBT.md` | Saat ada tech debt baru/terselesaikan |
+| `dev-docs/ai/` | `PROJECT_CONTEXT.md` | Saat ada perubahan stack/struktur |
+| `dev-docs/ai/` | `PROJECT_MENTAL_MODEL.md` | Saat pola arsitektur berubah |
+| `dev-docs/architecture/` | Semua file | Saat ada perubahan desain sistem |
+| `dev-docs/decisions/` | ADR files | Saat ada keputusan arsitektur baru |
+| `dev-docs/modules/` | `*/README.md` + file split (`routes.md`, `controllers.md`, dll) | Saat modul terdampak — IKUTI split-per-concern rule, jangan buat README monster |
+| `dev-docs/testing/` | `README.md` | Saat test framework/setup berubah |
+| `dev-docs/security/` | `README.md` | Saat auth/permission/role berubah |
+| `dev-docs/integrations/` | `README.md` | Saat third-party API/integrasi berubah |
+| `dev-docs/deployment/` | `README.md`, `ssh-access.md` (jika ada) | Saat environment/infra/deploy step berubah, atau aturan SSH berubah |
+| `dev-docs/troubleshooting/` | `README.md` | SETIAP kali menemukan error non-obvious |
+| `dev-docs/CHANGELOG.md` | — | Setiap milestone/sprint selesai |
+| `reports/Task/` | `YYYY-MM-DD-{task}.txt` | Setiap selesai push ke dev / merge ke main — WAJIB |
+| `reports/maintenance/` | `{tahun}/Laporan/` | Setiap scope maintenance selesai (jika MAINTENANCE_ACTIVE: true) |
+
+**Jika tidak ada perubahan dokumentasi:** sebutkan alasannya secara eksplisit di output akhir.
+
+---
+
+# END
+
+**Reminder:** 
+- `main` harus tetap bersih & stabil. Semua kerja AI = `dev` / `feat/*`.
+- **GIT SELALU dari dalam `apps/` (monolith) atau `backend/`/`frontend/` (fullstack).** Jangan dari root!

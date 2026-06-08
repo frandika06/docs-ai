@@ -1,0 +1,75 @@
+# START_HERE
+
+> **Status:** GUIDANCE + DATA FILE — AI mengisi data project, tapi TIDAK mengubah instruksi di bawah "---" divider.
+> **Purpose:** Titik masuk pertama untuk AI agent. Dibaca pertama kali saat onboarding.
+
+---
+
+## Instructions for AI (Do NOT modify below this line)
+
+**What to fill:** Ini adalah halaman onboarding untuk AI agent baru. Setelah menganalisis repository, AI WAJIB mengisi section di bawah dengan:
+1. **Best reading order** — urutan baca file dokumentasi agar agent baru paham project secepat mungkin
+2. **Repository quick facts** — fakta penting dalam format tabel
+3. **High-priority current work** — apa yang sedang dikerjakan sekarang
+4. **Safety notes** — hal-hal yang harus dihindari
+
+**When to update:**
+- Pertama kali setup project
+- Saat ada modul besar baru
+- Saat ada perubahan arsitektur fundamental
+- Saat pivot produk
+
+---
+
+## Quick Facts
+
+| Item | Value |
+|------|-------|
+| Repository | `{nama_repository}` |
+| Project Type | `{Monolith / Fullstack}` |
+| Git Location | `{apps/ | backend/ + frontend/}` |
+| Stack | `{backend_framework} + {frontend_framework}` |
+| DB | `{database_type}` |
+| Branch dev | `{nama_branch_dev}` |
+| Branch main | `main` |
+| Testing | `{test_framework}` |
+
+---
+
+## Recommended Reading Order
+
+Untuk memahami codebase ini, baca dengan urutan:
+
+1. `PROJECT_CONTEXT.md` — Overview sistem dan stack
+2. `PROJECT_MENTAL_MODEL.md` — Cara berpikir tentang codebase ini
+3. `MODULE_MAP.md` — Mapping modul ke kode
+4. `../architecture/api-flow.md` — Flow request
+5. `../architecture/backend-structure.md` — Struktur backend
+6. `../architecture/database.md` — Arsitektur database
+7. `../architecture/frontend-structure.md` — Struktur frontend
+8. `CURRENT_STATE.md` — Kondisi terkini development
+9. `TASKS.md` — Task aktif dan prioritas
+10. `KNOWN_ISSUES.md` — Issue yang diketahui
+11. `TECHNICAL_DEBT.md` — Utang teknis
+12. `../decisions/` — ADR untuk keputusan arsitektur
+13. `../modules/` — Dokumentasi per modul
+
+---
+
+## High-Priority Current Work
+
+**Deskripsikan di sini — AI saat onboarding akan mengisi:**
+
+- `{prioritas_1}` — `{deskripsi singkat}`
+- `{prioritas_2}` — `{deskripsi singkat}`
+- `{prioritas_3}` — `{deskripsi singkat}`
+
+---
+
+## Safety Notes for Agents
+
+**Isi oleh AI setelah analisis risiko codebase:**
+
+- `{catatan_keamanan_1}`
+- `{catatan_keamanan_2}`
+- `{catatan_keamanan_3}`

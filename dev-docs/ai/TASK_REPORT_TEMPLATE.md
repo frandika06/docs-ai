@@ -1,0 +1,58 @@
+# LAPORAN TASK {BACKEND/FRONTEND}
+Tanggal: {YYYY-MM-DD}
+Task: {nama-task}
+Repo: {nama-repo}
+Branch: {dev atau feat/nama}
+Commit: {hash}
+
+1) Deskripsi Perubahan
+
+{deskripsi detail apa yang diubah — fitur, fix, refactor, dll. Jelaskan dengan kalimat jelas dan ringkas.}
+
+2) Tujuan dan Manfaat
+
+- {tujuan_1}
+- {tujuan_2}
+- {manfaat_1}
+
+3) Daftar File yang Diubah
+
+- {path/file_1}
+- {path/file_2}
+
+4) Snapshot Kode (Before → After)
+
+4.1 {judul section — contoh: "Konfigurasi service google"}
+
+File: {path/file}
+
+Before:
+```
+{kode sebelum perubahan — dari git history atau deskripsi}
+```
+
+After:
+```
+{kode setelah perubahan}
+```
+
+4.2 {judul section jika ada perubahan lain}
+
+File: {path/file}
+
+Before:
+```
+{kode sebelum}
+```
+
+After:
+```
+{kode setelah}
+```
+
+5) Verifikasi UAT (User Acceptance Test)
+
+| # | Tes | Hasil | Detail |
+|---|-----|-------|--------|
+| 1 | {deskripsi tes} | ✅ / ❌ | {detail} |
+| 2 | {deskripsi tes edge case} | ✅ / ❌ | {detail} |
