@@ -127,12 +127,11 @@ cp .env.example .env
 
 ## Contributing
 
-Project ini menggunakan **Vibe Coding** — AI-assisted development dengan kontrak kerja di `../AGENTS.md`.
-
 - **Branch:** `dev` untuk development, `main` untuk production
-- **Commit:** Format `type: judul`. Lihat `../dev-docs/ai/COMMIT_LOG.md`
-- **Review:** Semua task wajib melalui UAT mandiri sebelum merge
+- **Commit:** Format `type: judul` (contoh: `feat: add user authentication`)
+- **Review:** Semua perubahan wajib melalui code review dan testing sebelum merge
 
 ---
 
 **Last Updated:** {YYYY-MM-DD}
+dated:** {YYYY-MM-DD}
