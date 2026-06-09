@@ -11,12 +11,18 @@
 
 | Jenis File | Maksimal Baris | Rekomendasi |
 |------------|----------------|-------------|
-| Controller | 300 baris | 200 baris |
-| Service/Business Logic | 400 baris | 250 baris |
-| Model/Entity | 200 baris | 150 baris |
-| Repository | 300 baris | 200 baris |
-| Helper/Utility | 200 baris | 150 baris |
-| Test File | 500 baris | 300 baris |
+| Controller | 1000 baris | 500 baris |
+| Service/Business Logic | 800 baris | 400 baris |
+| Model/Entity | 300 baris | 150 baris |
+| Repository | 500 baris | 300 baris |
+| Helper/Utility | 400 baris | 200 baris |
+| Test File | 800 baris | 500 baris |
+
+**Catatan Penting:**
+- Batas di atas adalah **maksimal absolut**. Jika file mendekati batas, pertimbangkan refactor.
+- **Separation of Concerns lebih penting dari line count**. Controller 800 baris dengan logic yang terstruktur lebih baik dari controller 200 baris yang campur aduk.
+- Untuk project kompleks (multi-tenant, many roles, complex workflows), controller bisa lebih panjang selama tetap maintainable.
+- Jika controller >1000 baris, **WAJIB** extract ke Service layer dan pertimbangkan split controller.
 
 ### Jika File Melebihi Batas
 
