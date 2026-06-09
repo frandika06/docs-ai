@@ -198,6 +198,19 @@ project-root/
       - Cache warming / preloading
       - File storage sync (S3, MinIO)
       - Email queue / notification worker
+12. **DILARANG menggunakan icons/emojis di kode atau dokumentasi**, kecuali:
+    - ✅ dan ❌ **HANYA boleh** di dokumentasi untuk checklist/status
+    - ❌ **DILARANG** menggunakan icons di kode (comments, variable names, UI text, dll)
+    - ❌ **DILARANG** menggunakan decorative emojis (🔗🔒🛠️🎨📮🔄📊🚀📝🤖👨‍💻⛔🗑️⚠️ dll)
+    - **Alasan:** Konsistensi, profesionalisme, dan compatibility lintas platform
+13. **WAJIB mengikuti Coding Standards** (`dev-docs/ai/CODING_STANDARDS.md`) untuk clean code:
+    - **File size limits:** Controller max 300 baris, Service max 400 baris, Model max 200 baris
+    - **Separation of Concerns:** Controller → Service → Repository → Model
+    - **Framework conventions:** WAJIB ikuti pattern framework (Laravel Resource Controller, Express middleware, dll)
+    - **Refactoring checklist:** WAJIB check sebelum commit (file size, function size, class responsibilities)
+    - **Anti-patterns:** DILARANG God Controller, Fat Model, deep nesting, magic numbers
+    - AI WAJIB **proaktif refactor** jika menemukan code smell
+    - Jika file existing melanggar standar, laporkan di task report dan usulkan refactoring plan
       - WebSocket server
       - Real-time event processor
     - **Dokumentasi WAJIB include:**
