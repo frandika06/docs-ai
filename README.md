@@ -351,24 +351,30 @@ AI WAJIB membuat `production-readiness.md` saat:
 
 ### Workflow Bridge Document
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│  DEVELOPMENT (dev-docs/)                                     │
-│  ├── AI mengerjakan coding                                  │
-│  ├── Update dev-docs/ setiap task                           │
-│  └── Buat production-readiness.md sebelum launch            │
-└─────────────────────────────────────────────────────────────┘
-                            ↓
-                    production-readiness.md
-                    (bridge document)
-                            ↓
-┌─────────────────────────────────────────────────────────────┐
-│  PRODUCTION (prod-docs/)                                     │
-│  ├── AI/DevOps baca production-readiness.md                 │
-│  ├── Setup server sesuai checklist                          │
-│  ├── Fill prod-docs/ dengan informasi aktual server         │
-│  └── Maintain server dengan dokumentasi lengkap             │
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph DEV["🔧 DEVELOPMENT (dev-docs/)"]
+        D1[AI mengerjakan coding]
+        D2[Update dev-docs/ setiap task]
+        D3[Buat production-readiness.md<br/>sebelum launch]
+        D1 --> D2 --> D3
+    end
+    
+    BRIDGE[📄 production-readiness.md<br/>Bridge Document]
+    
+    subgraph PROD["🚀 PRODUCTION (prod-docs/)"]
+        P1[AI/DevOps baca<br/>production-readiness.md]
+        P2[Setup server sesuai checklist]
+        P3[Fill prod-docs/ dengan<br/>informasi aktual server]
+        P4[Maintain server dengan<br/>dokumentasi lengkap]
+        P1 --> P2 --> P3 --> P4
+    end
+    
+    DEV --> BRIDGE --> PROD
+    
+    style DEV fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    style PROD fill:#e8f5e9,stroke:#388e3c,stroke-width:2px
+    style BRIDGE fill:#fff3e0,stroke:#f57c00,stroke-width:2px
 ```
 
 ### 2 Skenario Penggunaan
