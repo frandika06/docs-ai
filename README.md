@@ -8,11 +8,11 @@
 
 Template dokumentasi untuk **vibe coding** — development berbantuan AI di mana AI agent bekerja mandiri dengan kontrak kerja yang jelas. Mencakup seluruh lifecycle project dari perencanaan hingga maintenance.
 
-**3 folder inti + AGENTS.md:**
+**3 folder inti + AGENTS.md.example:**
 
 | Folder | Purpose | Kapan Dipakai |
 |--------|---------|--------------|
-| **`AGENTS.md`** | Kontrak kerja AI — dibaca pertama kali oleh AI agent | Selalu (semua skenario) |
+| **`AGENTS.md.example`** | Kontrak kerja AI — rename ke `AGENTS.md` saat dicopy ke project | Selalu (semua skenario) |
 | **`revamp/`** | Analisis old system + rencana migrasi | Revamp 1:1 atau Merger N:1 |
 | **`planning/`** | Cetak biru — apa yang akan dibangun + PROJECT BRIEF | New project atau revamp/merger |
 | **`dev-docs/`** | Living documentation — diupdate AI setiap task | Selalu (semua skenario) |
@@ -111,7 +111,8 @@ flowchart TB
 
 ```bash
 # 1. Copy template ke project baru
-cp -r planning/ dev-docs/ AGENTS.md /path/to/new-project/
+cp -r planning/ dev-docs/ /path/to/new-project/
+cp AGENTS.md.example /path/to/new-project/AGENTS.md
 
 # 2. Copy & isi template brief
 cp planning/_PROJECT_BRIEF_TEMPLATE.md /path/to/new-project/planning/PROJECT_BRIEF.md
@@ -125,7 +126,8 @@ cp planning/_PROJECT_BRIEF_TEMPLATE.md /path/to/new-project/planning/PROJECT_BRI
 
 ```bash
 # 1. Copy template ke project baru
-cp -r planning/ dev-docs/ AGENTS.md /path/to/new-project/
+cp -r planning/ dev-docs/ /path/to/new-project/
+cp AGENTS.md.example /path/to/new-project/AGENTS.md
 
 # 2. Langsung prompt AI tanpa mengisi file apapun:
 "saya mau bikin aplikasi [deskripsi singkat]. Setup project ini untuk vibe coding."
@@ -149,7 +151,7 @@ cp -r planning/ dev-docs/ AGENTS.md /path/to/new-project/
 # 1. Copy template ke project baru
 cp -r planning/ /path/to/new-project/
 cp -r dev-docs/ /path/to/new-project/
-cp AGENTS.md /path/to/new-project/
+cp AGENTS.md.example /path/to/new-project/AGENTS.md
 
 # 2. Isi planning/ secara manual atau prompt AI per file
 # 3. AI agent akan membaca AGENTS.md + planning/ pertama kali
@@ -160,7 +162,8 @@ cp AGENTS.md /path/to/new-project/
 
 ```bash
 # 1. Copy semua ke project root
-cp -r revamp/ planning/ dev-docs/ AGENTS.md /path/to/project/
+cp -r revamp/ planning/ dev-docs/ /path/to/project/
+cp AGENTS.md.example /path/to/project/AGENTS.md
 
 # 2. AI baca revamp/old-system.md → isi audit sistem lama
 # 3. AI isi revamp/gap-analysis.md + migration-strategy.md
@@ -172,9 +175,9 @@ cp -r revamp/ planning/ dev-docs/ AGENTS.md /path/to/project/
 ### Untuk Adopsi Project Existing (Non-Vibe → Vibe)
 
 ```bash
-# 1. Copy hanya dev-docs/ dan AGENTS.md (planning/ dan revamp/ tidak perlu)
+# 1. Copy hanya dev-docs/ dan AGENTS.md.example (planning/ dan revamp/ tidak perlu)
 cp -r dev-docs/ /path/to/existing-project/
-cp AGENTS.md /path/to/existing-project/
+cp AGENTS.md.example /path/to/existing-project/AGENTS.md
 
 # 2. AI membaca AGENTS.md pertama kali
 # 3. AI melakukan "onboarding analysis":
@@ -204,7 +207,7 @@ cd /root
 mv prod-docs docs-ai  # atau nama lain sesuai preferensi
 
 # 3. Fill in server information
-nano docs-ai/AGENTS.md  # Update server info di bagian atas
+nano docs-ai/AGENTS.md  # (file ini adalah hasil rename dari AGENTS.md.example)
 nano docs-ai/docs/README.md  # Update quick reference
 
 # 4. Fill in documentation (ikuti checklist di prod-docs/README.md)
@@ -237,7 +240,7 @@ nano docs-ai/docs/README.md  # Update quick reference
 ```
 docs-ai/
 ├── README.md                    ← File ini
-├── AGENTS.md                    ← Kontrak kerja AI (root, dibaca pertama)
+├── AGENTS.md.example            ← Kontrak kerja AI (rename ke AGENTS.md saat deploy ke project)
 ├── prod-docs/                   ← Template dokumentasi server production
 │   ├── README.md                ← Cara pakai template production
 │   ├── AGENTS.md                ← Kontrak kerja AI di server production
@@ -304,7 +307,7 @@ docs-ai/
 
 ###  Untuk AI Agent
 - **Onboarding cepat** — `START_HERE.md` sebagai titik masuk
-- **Kontrak kerja jelas** — `AGENTS.md` root menetapkan batasan dan aturan
+- **Kontrak kerja jelas** — `AGENTS.md.example` (rename ke `AGENTS.md` saat dicopy ke project) menetapkan batasan dan aturan
 - **Split-per-concern** — file dokumentasi dipecah per aspek agar AI tidak kehabisan context window
 - **Anti-monster rule** — arsip otomatis untuk file yang tumbuh tak terbatas (commit log per hari, changelog per tahun, task archive)
 - **Laporan wajib** — setiap push/merge wajib buat laporan task dengan before-vs-after snapshot
@@ -509,7 +512,7 @@ AI WAJIB membuat dokumentasi operations saat membuat fitur yang:
 
 ##  UI/UX Template Rules
 
-**File:** `AGENTS.md` (Rule #10)
+**File:** `AGENTS.md.example` (Rule #10) — rename ke `AGENTS.md` di project
 
 AI WAJIB mengikuti aturan penggunaan template UI/UX:
 
@@ -664,7 +667,8 @@ nano docs-ai/docs/README.md
 
 ```bash
 # 1. Copy template
-cp -r planning/ dev-docs/ AGENTS.md /path/to/new-project/
+cp -r planning/ dev-docs/ /path/to/new-project/
+cp AGENTS.md.example /path/to/new-project/AGENTS.md
 
 # 2. Setup PROJECT_BRIEF
 cp planning/_PROJECT_BRIEF_TEMPLATE.md /path/to/new-project/planning/PROJECT_BRIEF.md
