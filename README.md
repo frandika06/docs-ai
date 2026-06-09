@@ -38,7 +38,7 @@ flowchart TB
     START --> REVAMP["REVAMP 1:1<br/>1 old app direwrite<br/>ke 1 new app"]
     START --> MERGER["MERGER N:1<br/>N apps digabung<br/>ke 1 app utama"]
     START --> ADOPSI["ADOPSI<br/>Existing app non-vibe<br/>di-adopsi ke vibe coding"]
-    START --> MAINT["MAINTENANCE<br/>Project mature,<br/>perawatan tahunan"]
+    START --> MAINT["MAINTENANCE<br/>Project mature,<br/>scheduled maintenance"]
     
     NEW --> NEW_FLOW["planning/ → coding → dev-docs/"]
     REVAMP --> REVAMP_FLOW["revamp/ → planning/ → coding → dev-docs/"]
@@ -72,7 +72,7 @@ flowchart TB
 | 2 | **Revamp 1:1** | 1 old system direwrite ke 1 new system | `revamp/` → `planning/` → `dev-docs/` | Audit old → gap analysis → blueprint → coding | "Kenapa rewrite? Apa yg berubah?" |
 | 3 | **Merger N:1** | Beberapa aplikasi terpisah digabung ke 1 | `revamp/` (merger-plan) → `planning/` → `dev-docs/` | Audit all apps → overlap check → merge plan → coding | "Mana app target? Mana yg di-drop?" |
 | 4 | **Adopsi** | Existing app, sebelumnya non-vibe | `dev-docs/` saja | Onboarding analysis 10-step → coding | "Monolith atau fullstack? Stack apa?" |
-| 5 | **Maintenance** | Project mature, perawatan tahunan | `dev-docs/deployment/` + `reports/` | Baca KAK → eksekusi scope → laporan | "MAINTENANCE_ACTIVE? Scope apa?" |
+| 5 | **Maintenance** | Project mature, scheduled maintenance | `dev-docs/deployment/` + `reports/` | Baca maintenance plan → eksekusi scope → laporan | "MAINTENANCE_ACTIVE? Scope apa?" |
 
 ### Folder Selection Matrix
 
@@ -93,9 +93,9 @@ flowchart TB
 | **End state** | 1 app baru (monolith atau fullstack) | 1 app baru (fullstack: BE+FE dari 1 old monolith) | 1 app (dari N) | 1+ app (sama) | Sama (di-upgrade) |
 | **Old system** | — | READ-ONLY | READ-ONLY | Aktif | Aktif |
 | **New system** | Baru | Baru | App target + modul baru | Sama | Sama |
-| **AI task pertama** | Isi planning | Audit old system | Audit semua apps | Onboarding analysis | Baca KAK |
+| **AI task pertama** | Isi planning | Audit old system | Audit semua apps | Onboarding analysis | Baca maintenance plan |
 | **Data migration** | — | ✅ | ✅ (multi-source) | — | — |
-| **Backup production** | — | Optional | ✅ Wajib | — | ✅ Scope A wajib |
+| **Backup production** | — | Optional | ✅ Wajib | — | ✅ Wajib |
 | **Decommission old** | — | ✅ | ✅ (N apps) | — | — |
 | **Dokumen kunci** | prd.md | old-system.md | merger-plan.md | START_HERE.md | backup-procedure.md |
 
@@ -317,7 +317,7 @@ docs-ai/
 - **Planning docs** — PRD, arsitektur, database plan, API contract, wireframe
 - **Visibility** — lihat semua yang dikerjakan AI via `reports/task/`
 - **Rollback safety** — `COMMIT_LOG.md` dengan hash tiap commit, bisa minta revert spesifik
-- **Maintenance mode** — template KAK dan SOP backup untuk project pemerintah/tahunan
+- **Maintenance mode** — template maintenance plan dan SOP backup untuk scheduled maintenance
 - **SSH/devops** — aturan akses server via `deployment/ssh-access.md`
 - **Production readiness** — bridge document untuk handover dari development ke operations
 
