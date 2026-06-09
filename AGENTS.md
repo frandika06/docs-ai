@@ -57,11 +57,16 @@ project-root/
 │   ├── deployment/
 │   ├── integrations/
 │   ├── modules/
+│   ├── operations/         ← Server setup & maintenance templates
 │   ├── reference/          ← Knowledge artifacts dari user (DB Excel, SOP, form manual)
 │   ├── security/
 │   ├── testing/
 │   ├── troubleshooting/
 │   └── temp/
+├── prod-docs/              ← Template dokumentasi server production (opsional)
+│   ├── AGENTS.md           ← Kontrak kerja AI di server production
+│   ├── docs/               ← Dokumentasi teknis server (architecture, tech-stack, operations)
+│   └── reports-agents/     ← Audit log tasks di server
 ├── reports/                ← Laporan task & maintenance — di root project
 │   ├── task/
 │   │   ├── backend/       ← Laporan task backend (YYYY-MM-DD-{task}.txt)
@@ -76,6 +81,21 @@ project-root/
 ```
 
 > Untuk fullstack: `apps/` diganti `backend/` dan `frontend/` (masing-masing punya `.git` sendiri).
+
+### Perbedaan dev-docs/ vs prod-docs/
+
+| Aspek | dev-docs/ | prod-docs/ |
+|-------|-----------|------------|
+| **Lokasi** | Di project repository | Di server production |
+| **Konteks** | Development (kode, arsitektur aplikasi) | Operations (infrastruktur, deployment) |
+| **Audience** | Developer | DevOps/SysAdmin/AI agent di server |
+| **Isi** | Modules, decisions, integrations | Server specs, network topology, deployment process |
+| **Update** | Setiap task development | Setiap perubahan di server |
+
+**Kapan pakai prod-docs/:**
+- Copy `prod-docs/` ke server production (biasanya ke `/root/` atau `/opt/docs/`)
+- AI agent yang maintenance server akan baca dokumentasi ini
+- Berisi informasi aktual server (IP, credentials, topology, backup schedule, dll)
 
 ---
 
