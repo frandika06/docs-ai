@@ -133,10 +133,14 @@ project-root/
    - update semua file yang terdampak agar tetap up-to-date terhadap implementasi terbaru
    - jangan lupa update `dev-docs/ai/FINAL_SYSTEM_HANDOVER.md` setelah push ke `dev`
    - **Jika tidak ada yang perlu diubah, tulis alasan singkat di output akhir**
-8. **WAJIB update `README.md`** di setiap akhir task/batch jika ada:
+8. **WAJIB update `README.md` di folder kode** di setiap akhir task/batch jika ada:
    - perubahan fitur/kode di modul terdaftar
    - update versi modul
    - perubahan status modul (Planned → Production, dll)
+   - **Ini adalah README yang muncul di GitHub repo — bukan `dev-docs/`**
+   - **Monolith:** `{apps}/README.md`
+   - **Fullstack:** `{backend}/README.md` dan `{frontend}/README.md`
+   - Lihat template di `dev-docs/ai/REPO_README_TEMPLATE.md`
    - **Hanya update dengan izin eksplisit user**
 
 ---
@@ -400,6 +404,7 @@ Setiap akhir task, AI WAJIB mengecek dan mengupdate file-file berikut (bila terd
 | `dev-docs/deployment/` | `README.md`, `ssh-access.md` (jika ada) | Saat environment/infra/deploy step berubah, atau aturan SSH berubah |
 | `dev-docs/troubleshooting/` | `README.md` | SETIAP kali menemukan error non-obvious |
 | `dev-docs/CHANGELOG.md` | — | Setiap milestone/sprint selesai |
+| `{apps}/README.md` (monolith) atau `{backend}/README.md` + `{frontend}/README.md` (fullstack) | Repo README | Setiap milestone / perubahan modul signifikan — lihat template di `dev-docs/ai/REPO_README_TEMPLATE.md` |
 | `reports/task/` | `YYYY-MM-DD-{task}.txt` | Setiap selesai push ke dev / merge ke main — WAJIB |
 | `reports/maintenance/` | `{tahun}/Laporan/` | Setiap scope maintenance selesai (jika MAINTENANCE_ACTIVE: true) |
 

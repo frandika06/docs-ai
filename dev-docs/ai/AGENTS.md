@@ -127,7 +127,29 @@ Co-authored-by: {nama_model_AI}
 
 ---
 
-## 4) Task Reporting Rules
+## 4) Repo README Maintenance (Wajib!)
+
+**Untuk semua project type (monolith & fullstack):**
+
+```markdown
+## Repo README Maintenance
+
+Setiap repo kode (apps/ atau backend/ + frontend/) WAJIB punya `README.md`
+yang selalu up-to-date. Ini adalah GitHub repo README — wajah project di GitHub.
+
+- **Template:** Lihat `REPO_README_TEMPLATE.md`
+- **Kapan update:** Setiap milestone / perubahan signifikan selesai
+- **Minimal isi:** tech stack, cara setup, struktur project, module list
+- **Monolith:** `{apps}/README.md`
+- **Fullstack:** `{backend}/README.md` dan `{frontend}/README.md`
+
+README repo harus bisa dijadikan panduan onboarding engineer baru tanpa membaca
+seluruh dev-docs/.
+```
+
+---
+
+## 5) Task Reporting Rules
 
 **Untuk semua project type (monolith & fullstack):**
 
