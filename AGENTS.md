@@ -124,6 +124,8 @@ project-root/
 2. **DILARANG `git push --force`** ke `main` atau `dev`.
 3. **DILARANG ubah file sensitif** tanpa izin eksplisit user:
    - `.env`, `.env.*`, file secrets/keys/tokens, config production, credential.
+   - **Pengecualian:** jika user memberi izin eksplisit, AI boleh mengubah `.env` untuk task tersebut.
+   - Jika menambah key sensitif/operasional ke `.env`, AI **wajib** menambahkan placeholder key yang sesuai di `.env.example` pada batch yang sama.
 4. **DILARANG refactor besar / sweeping changes** tanpa permintaan jelas.
 5. **WAJIB batch kecil**: 1 perubahan kecil → 1 commit → push.
 6. Jika requirement tidak jelas / risiko tinggi / perubahan besar:
@@ -142,6 +144,13 @@ project-root/
    - **Fullstack:** `{backend}/README.md` dan `{frontend}/README.md`
    - Lihat template di `dev-docs/ai/REPO_README_TEMPLATE.md`
    - **Hanya update dengan izin eksplisit user**
+9. **WAJIB mengikuti Security Standard** (`dev-docs/security/README.md`) di SEMUA project:
+   - **Credential management:** SEMUA secret/credential di `.env` — DILARANG hardcode di kode. Cek Part A.
+   - **HTTP security headers:** AI WAJIB setup tanpa diminta (CSP, HSTS, X-Frame-Options, dll). Cek Part B.
+   - **Input validation:** Semua endpoint POST/PUT/DELETE WAJIB validasi input. Cek Part D.
+   - **File upload:** Validasi MIME, batasi size, random filename, simpan di luar `public/`. Cek Part D.
+   - **Pre-merge checklist:** Jalankan Security Pre-Merge Checklist (Part I) sebelum merge ke `main`.
+   - AI WAJIB **proaktif** menerapkan security — bukan menunggu user meminta.
 
 ---
 
