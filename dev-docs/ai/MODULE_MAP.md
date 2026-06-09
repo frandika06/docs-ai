@@ -9,7 +9,7 @@
 
 **What to fill:** Peta hubungan antara modul bisnis dan file kode aktual.
 
-### ⛔ CRITICAL: Dual-Repo Support
+###  CRITICAL: Dual-Repo Support
 
 **Lihat deklarasi project type di `PROJECT_CONTEXT.md`.**
 

@@ -5,7 +5,7 @@
 
 ---
 
-## ⛔ CRITICAL: Git Location — READ FIRST
+##  CRITICAL: Git Location — READ FIRST
 
 **`.git/` TIDAK berada di root project. Git repository ada di sub-folder kode!**
 
@@ -117,7 +117,7 @@ project-root/
 
 - ❌ **DILARANG** commit/push `dev-docs/`, `planning/`, atau `AGENTS.md` ke branch `main`
 - ✅ **HANYA** boleh ada di branch `dev` dan `feat/*`
-- 📝 **Wajib** dihapus saat merge `dev → main`:
+-  **Wajib** dihapus saat merge `dev → main`:
   ```bash
   cd apps                                     # atau cd backend (fullstack)
   git merge --no-commit --no-ff dev
@@ -217,7 +217,7 @@ project-root/
 
 ## 2) Preflight Wajib (Sebelum Mulai Kerja)
 
-**Selalu `cd` ke folder kode dulu!** (Lihat section ⛔ CRITICAL di atas)
+**Selalu `cd` ke folder kode dulu!** (Lihat section  CRITICAL di atas)
 
 ```bash
 cd apps          # atau cd backend (fullstack)
@@ -434,7 +434,7 @@ cd apps && git log --oneline --decorate -10
 
 ## 10) Documentation Maintenance Protocol
 
-### ⛔ Anti-Monster Rule
+### Anti-Monster Rule
 
 **DILARANG membiarkan file dokumentasi tumbuh tanpa batas.** Setiap file yang mulai membengkak HARUS di-split atau di-arsipkan. Tujuannya: AI tidak membaca semua isi sekaligus — hanya apa yang relevan.
 

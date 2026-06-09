@@ -9,7 +9,7 @@
 
 **What to fill:** Tracking board untuk semua task development.
 
-### ⛔ CRITICAL: Anti-Monster Rule
+###  CRITICAL: Anti-Monster Rule
 
 **DILARANG** menumpuk task history di file ini. Hanya task **aktif** yang dicatat di sini. Task yang sudah **Done >1 minggu** → pindahkan ke arsip.
 

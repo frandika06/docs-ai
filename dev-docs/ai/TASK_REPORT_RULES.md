@@ -7,7 +7,7 @@
 
 ## Instructions for AI (Do NOT modify below this line)
 
-### ⛔ CRITICAL: Setiap Selesai Push/PR/Merge, WAJIB Buat Laporan
+###  CRITICAL: Setiap Selesai Push/PR/Merge, WAJIB Buat Laporan
 
 **PR/merge ke main** adalah milestone. Setiap kali AI:
 - push ke `dev`

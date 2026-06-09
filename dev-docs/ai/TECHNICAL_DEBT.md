@@ -9,7 +9,7 @@
 
 **What to fill:** Inventaris utang teknis. Jangan langsung memperbaiki tech debt tanpa permintaan user. Cukup catat agar agent berikutnya sadar.
 
-### ⛔ Dual-Repo: Tanda Repo
+###  Dual-Repo: Tanda Repo
 
 Untuk fullstack, tiap debt entry Wajib mencantumkan repo (`backend` / `frontend`). Debt backend (query N+1) beda konteks dengan debt frontend (bundle size).
 

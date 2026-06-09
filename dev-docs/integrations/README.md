@@ -9,7 +9,7 @@
 
 **What to fill:** Semua integrasi dengan layanan eksternal — API, webhook, SDK, database eksternal.
 
-### ⛔ CRITICAL: Anti-Monster Rule
+###  CRITICAL: Anti-Monster Rule
 
 **DILARANG** menumpuk semua detail integrasi dalam satu file ini. `README.md` hanya berisi **indeks + ringkasan 1 baris per integrasi**. Detail lengkap di file terpisah.
 

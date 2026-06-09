@@ -7,7 +7,7 @@
 
 ## Instructions for AI (Do NOT modify below this line)
 
-### ⛔ CRITICAL: Anti-Monster Rule + Daily Split
+###  CRITICAL: Anti-Monster Rule + Daily Split
 
 **DILARANG** menulis detail commit di file ini. File ini hanya **indeks**.
 
@@ -18,7 +18,7 @@
 | `COMMIT_LOG.md` (this file) | Hanya indeks — daftar hari + link ke file harian |
 | `commit-logs/YYYY-MM-DD.md` | Detail commit untuk hari itu (1 file per hari) |
 
-### ⛔ Dual-Repo: Tanda Repo di Setiap Entry
+###  Dual-Repo: Tanda Repo di Setiap Entry
 
 Untuk fullstack, tiap entry commit wajib mencantumkan repo (`backend` / `frontend`). AI harus tahu repo mana yang di-commit.
 

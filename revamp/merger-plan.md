@@ -7,7 +7,7 @@
 
 ## Instructions for AI (Do NOT modify below this line)
 
-### ⛔ Kapan File Ini Dibuat
+###  Kapan File Ini Dibuat
 
 HANYA untuk skenario:
 - Ada beberapa aplikasi terpisah yang akan digabung ke 1 aplikasi utama

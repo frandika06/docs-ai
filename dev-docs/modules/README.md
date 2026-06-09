@@ -7,7 +7,7 @@
 
 ## Instructions for AI (Do NOT modify below this line)
 
-### ⛔ CRITICAL: Split-Per-Concern Rule
+###  CRITICAL: Split-Per-Concern Rule
 
 **DILARANG** membuat satu file `README.md` raksasa per modul. AI akan kehabisan context window saat membaca file panjang untuk mencari info spesifik.
 

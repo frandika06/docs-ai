@@ -9,7 +9,7 @@
 
 **What to fill:** Catatan kronologis perubahan signifikan. Satu entry per milestone/sprint/rilis besar.
 
-### ⛔ CRITICAL: Anti-Monster Rule
+###  CRITICAL: Anti-Monster Rule
 
 JANGAN biarkan file ini tumbuh tanpa batas. Setelah satu tahun penuh, **arsipkan entry lama ke file terpisah**:
 

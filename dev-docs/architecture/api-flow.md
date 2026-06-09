@@ -9,7 +9,7 @@
 
 **What to fill:** Dokumentasikan bagaimana request mengalir di sistem.
 
-### ⛔ Dual-Repo: Flow Berbeda
+###  Dual-Repo: Flow Berbeda
 
 - **Monolith** → satu flow dari browser ke controller ke view
 - **Fullstack** → dua flow: (1) browser ke frontend (SSR/SPA), (2) frontend ke backend (API call)

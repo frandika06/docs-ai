@@ -9,7 +9,7 @@
 
 **What to fill:** Ini adalah dokumen "handover" — ringkasan kondisi akhir aplikasi untuk engineer atau AI agent yang akan melanjutkan pekerjaan.
 
-### ⛔ Dual-Repo: Handover Per Repo
+###  Dual-Repo: Handover Per Repo
 
 - **Monolith** → isi 1 System Identity + 1 set module status
 - **Fullstack** → 2 baris di System Identity (backend + frontend), module status per repo

@@ -19,7 +19,7 @@
 
 ---
 
-## ⛔ CRITICAL: SSH Context
+##  CRITICAL: SSH Context
 
 SSH config terdaftar di `~/.ssh/config` local MacBook. AI bisa mengakses server langsung dengan perintah `ssh <config-name>`.
 

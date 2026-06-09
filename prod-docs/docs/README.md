@@ -77,7 +77,7 @@ docs/
 
 ---
 
-## 🔗 Sumber Informasi dari Development (dev-docs/)
+##  Sumber Informasi dari Development (dev-docs/)
 
 **Dokumentasi di folder ini diisi berdasarkan informasi dari development team.**
 

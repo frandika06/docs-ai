@@ -7,7 +7,7 @@
 
 ## Instructions for AI (Do NOT modify below this line)
 
-### ⛔ CRITICAL: Read-Only Primary Sources
+###  CRITICAL: Read-Only Primary Sources
 
 **DILARANG KERAS mengubah file di folder ini.** File di sini adalah artifact asli dari user — primary source of truth untuk development. AI hanya boleh **membaca**, bukan mengubah.
 

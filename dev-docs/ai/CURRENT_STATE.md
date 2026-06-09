@@ -9,7 +9,7 @@
 
 **What to fill:** Update setiap selesai task/batch. Ini adalah "dashboard" kondisi project saat ini.
 
-### ⛔ Dual-Repo: Snapshot Per Repo
+###  Dual-Repo: Snapshot Per Repo
 
 **Lihat deklarasi project type di `PROJECT_CONTEXT.md`.**
 

@@ -82,7 +82,7 @@ Ikuti checklist berikut untuk mengisi dokumentasi:
 
 ---
 
-## 🔗 Integrasi dengan Development Documentation (dev-docs/)
+##  Integrasi dengan Development Documentation (dev-docs/)
 
 **Template ini tidak berdiri sendiri.** Ada informasi dari development yang harus mengalir ke production.
 

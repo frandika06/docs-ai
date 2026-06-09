@@ -12,7 +12,7 @@
 
 **What to fill:** Semua informasi tentang bagaimana aplikasi ini di-deploy. AI harus tahu ini sebelum menyarankan atau melakukan deployment.
 
-### ⛔ Dual-Repo: Deploy Per Repo
+###  Dual-Repo: Deploy Per Repo
 
 Untuk fullstack, backend dan frontend mungkin deploy terpisah (beda server, beda pipeline). Isi environment matrix dan build steps untuk masing-masing.
 

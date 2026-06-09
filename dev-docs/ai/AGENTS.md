@@ -7,7 +7,7 @@
 
 ## Instructions for AI (Do NOT modify below this line)
 
-### ⛔ CRITICAL: Project Type
+###  CRITICAL: Project Type
 
 **Lihat deklarasi di `PROJECT_CONTEXT.md` section "Project Type Declaration".** Jika project ini:
 - **Monolith** → hanya ada 1 repo (`apps/`) → isi 1 kontrak di bawah

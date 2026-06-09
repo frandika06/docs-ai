@@ -302,7 +302,7 @@ docs-ai/
 
 ## Fitur Utama Template
 
-### 🤖 Untuk AI Agent
+###  Untuk AI Agent
 - **Onboarding cepat** — `START_HERE.md` sebagai titik masuk
 - **Kontrak kerja jelas** — `AGENTS.md` root menetapkan batasan dan aturan
 - **Split-per-concern** — file dokumentasi dipecah per aspek agar AI tidak kehabisan context window
@@ -313,7 +313,7 @@ docs-ai/
 - **UI/UX template rules** — AI WAJIB gunakan template HTML yang disediakan atau framework UI established
 - **Operations documentation** — AI otomatis buat dokumentasi setup server (supervisor, cronjob, backup) untuk fitur yang butuh deployment
 
-### 👨‍💻 Untuk Human Developer
+###  Untuk Human Developer
 - **Planning docs** — PRD, arsitektur, database plan, API contract, wireframe
 - **Visibility** — lihat semua yang dikerjakan AI via `reports/task/`
 - **Rollback safety** — `COMMIT_LOG.md` dengan hash tiap commit, bisa minta revert spesifik
@@ -323,7 +323,7 @@ docs-ai/
 
 ---
 
-## 🔗 Bridge Document: Development → Production
+##  Bridge Document: Development → Production
 
 **File kunci:** `dev-docs/deployment/production-readiness.md`
 
@@ -394,7 +394,7 @@ ssh user@server
 
 ---
 
-## 🔒 Security Standards (Mandatory)
+##  Security Standards (Mandatory)
 
 **File:** `dev-docs/security/README.md`
 
@@ -433,7 +433,7 @@ Sebelum merge ke `main`, AI WAJIB jalankan Security Pre-Merge Checklist (Part Q)
 
 ---
 
-## 🛠️ Operations Templates
+##  Operations Templates
 
 **Folder:** `dev-docs/operations/_templates/`
 
@@ -501,7 +501,7 @@ AI WAJIB membuat dokumentasi operations saat membuat fitur yang:
 
 ---
 
-## 🎨 UI/UX Template Rules
+##  UI/UX Template Rules
 
 **File:** `AGENTS.md` (Rule #10)
 
@@ -543,7 +543,7 @@ Sebelum mulai coding UI, AI WAJIB verifikasi:
 
 ---
 
-## 📮 Postman Templates
+## Postman Templates
 
 **Folder:** `dev-docs/postman/`
 
@@ -567,7 +567,7 @@ AI WAJIB membuat Postman documentation jika ada developer eksternal yang akan co
 
 ---
 
-## 🔄 Production Server Documentation
+##  Production Server Documentation
 
 **Folder:** `prod-docs/`
 
@@ -639,7 +639,7 @@ nano docs-ai/docs/README.md
 
 ---
 
-## 📊 Prinsip Desain
+##  Prinsip Desain
 
 1. **AI membaca seminimal mungkin** — split-per-concern + anti-monster rule
 2. **AI tidak mengubah kontrak** — file `GUIDANCE` tidak boleh di-overwrite AI
@@ -652,7 +652,7 @@ nano docs-ai/docs/README.md
 
 ---
 
-## 🚀 Quick Start
+##  Quick Start
 
 ### Untuk Project Baru (Recommended)
 
@@ -696,7 +696,7 @@ cd /root && mv prod-docs docs-ai
 
 ---
 
-## 📝 Kontribusi
+##  Kontribusi
 
 Template ini open-source dan bisa dikembangkan lebih lanjut. Jika ada masukan atau perbaikan, silahkan buat issue atau PR di repository ini.
 

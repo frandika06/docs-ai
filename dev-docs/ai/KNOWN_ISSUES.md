@@ -9,7 +9,7 @@
 
 **What to fill:** Tracking board untuk semua issue teknis. Bukan pengganti Jira/GitHub Issues — catatan internal untuk konteks development.
 
-### ⛔ CRITICAL: Anti-Monster Rule
+###  CRITICAL: Anti-Monster Rule
 
 **DILARANG** menumpuk semua issue di satu file. Hanya issue **OPEN** yang dicatat di sini. Issue yang sudah **Resolved >2 minggu** → pindahkan ke arsip. Detail issue yang kompleks → file terpisah.
 

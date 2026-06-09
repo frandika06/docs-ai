@@ -7,7 +7,7 @@
 
 ## Instructions for AI (Do NOT modify below this line)
 
-### ⛔ Kapan Folder Ini Dibuat
+###  Kapan Folder Ini Dibuat
 
 Folder `revamp/` HANYA untuk skenario:
 - Migrasi dari monolith → fullstack (1 old → 1 new)

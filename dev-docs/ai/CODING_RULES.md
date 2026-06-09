@@ -9,7 +9,7 @@
 
 **What to fill:** Setelah menganalisis codebase, ekstrak semua konvensi coding yang terlihat. Ini bukan "best practice" generik — ini adalah aturan yang SUDAH diterapkan di codebase ini.
 
-### ⛔ Dual-Repo: Pisahkan Backend & Frontend Rules
+###  Dual-Repo: Pisahkan Backend & Frontend Rules
 
 **Lihat deklarasi project type di `PROJECT_CONTEXT.md`.**
 

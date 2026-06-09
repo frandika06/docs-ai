@@ -13,7 +13,7 @@
 3. **High-priority current work** — apa yang sedang dikerjakan sekarang
 4. **Safety notes** — hal-hal yang harus dihindari
 
-### ⛔ Onboarding Mode: Project Baru vs Adopsi
+###  Onboarding Mode: Project Baru vs Adopsi
 
 **Lihat apakah `planning/`, `revamp/`, dan `planning/PROJECT_BRIEF.md` ada di root project.**
 

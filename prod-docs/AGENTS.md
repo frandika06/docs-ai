@@ -18,7 +18,7 @@
 
 ---
 
-## 🔗 PRE-DEPLOYMENT: Informasi dari Development
+##  PRE-DEPLOYMENT: Informasi dari Development
 
 **WAJIB dibaca SEBELUM setup server atau deployment pertama kali.**
 
@@ -93,7 +93,7 @@ Jika kamu AI agent yang hanya handle server production (tidak terlibat developme
 
 ---
 
-## ⛔ CRITICAL: Production Environment Rules
+##  CRITICAL: Production Environment Rules
 
 ### 1. READ-FIRST Protocol (WAJIB Setiap Sesi Baru)
 

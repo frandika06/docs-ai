@@ -7,7 +7,7 @@
 
 ## Instructions for AI (Do NOT modify below this line)
 
-### ⛔ CRITICAL: Security is NOT Optional
+###  CRITICAL: Security is NOT Optional
 
 Standar di bawah ini adalah **minimum security baseline**. AI WAJIB menerapkannya tanpa diminta. Jika ada yang belum diterapkan di project existing, AI WAJIB mengusulkan ke user.
 
@@ -21,7 +21,7 @@ Standar di bawah ini adalah **minimum security baseline**. AI WAJIB menerapkanny
 
 ## Part A — Credential & Secret Management (Mandatory)
 
-### ⛔ HARD RULES — Jangan Dilanggar
+###  HARD RULES — Jangan Dilanggar
 
 1. **SEMUA credential WAJIB di `.env`** — API keys, DB password, token, secret key, OAuth client secret, SMTP password, S3 access key. Tidak ada pengecualian.
 2. **`.env` WAJIB di `.gitignore`** — pastikan tidak pernah ter-commit. Cek: `cd {folder_kode} && git status` tidak menampilkan `.env`.
@@ -112,7 +112,7 @@ Thumbs.db
 
 ## Part B — HTTP Security Headers (Mandatory — Setup by AI)
 
-### ⛔ AI WAJIB Setup di Setiap Project
+###  AI WAJIB Setup di Setiap Project
 
 Security headers HARUS dikonfigurasi di web server atau middleware framework. AI WAJIB mengaktifkannya tanpa diminta user.
 
@@ -257,7 +257,7 @@ app.Use(func(c *fiber.Ctx) error {
 
 ## Part E — Code Security Standards (Mandatory)
 
-### ⛔ AI WAJIB mengikuti saat menulis kode:
+###  AI WAJIB mengikuti saat menulis kode:
 
 1. **Dependency audit:** Jalankan audit sebelum install package baru.
    ```bash
@@ -407,7 +407,7 @@ app.Use(func(c *fiber.Ctx) error {
 
 ## Part H — Sensitive Operations (Mandatory)
 
-### ⛔ Audit Trail & Logging
+###  Audit Trail & Logging
 
 **WAJIB log semua sensitive operations dengan detail:**
 
@@ -529,7 +529,7 @@ class DataMasker {
 
 ## Part I — Security Pre-Merge Checklist (Mandatory)
 
-### ⛔ WAJIB sebelum merge ke main:
+###  WAJIB sebelum merge ke main:
 
 **Credential & Environment:**
 - [ ] Secret scanning: `trufflehog filesystem --since-commit HEAD~10` atau `gitleaks detect --source .`
@@ -587,7 +587,7 @@ class DataMasker {
 
 ## Part J — Incident Response (Mandatory)
 
-### ⛔ Incident Response Plan
+###  Incident Response Plan
 
 **WAJIB dokumentasikan dan test:**
 
@@ -629,7 +629,7 @@ LOW: Minor security event, informational → Response time: 24 jam
 
 ## Part K — Data Protection & Privacy (Mandatory)
 
-### ⛔ GDPR & PII Compliance
+###  GDPR & PII Compliance
 
 **Personally Identifiable Information (PII) yang WAJIB dilindungi:**
 - Nama lengkap + alamat/phone/email
@@ -680,7 +680,7 @@ DELETE /api/user/account
 
 ## Part L — Backup & Disaster Recovery Security (Mandatory)
 
-### ⛔ Backup Security
+###  Backup Security
 
 **Requirements:**
 1. **Encryption:** Semua backup WAJIB encrypted (AES-256)
@@ -716,7 +716,7 @@ DELETE /api/user/account
 
 ## Part M — Container & Deployment Security (Mandatory if using Docker/K8s)
 
-### ⛔ Container Security
+###  Container Security
 
 **Docker:**
 ```dockerfile
@@ -761,7 +761,7 @@ USER root
 
 ## Part N — WebSocket Security (Mandatory if using WebSocket)
 
-### ⛔ WebSocket Security
+###  WebSocket Security
 
 **Requirements:**
 1. **Authentication:**
@@ -857,7 +857,7 @@ wss.on('connection', (ws, req) => {
 
 ## Part O — GraphQL Security (Mandatory if using GraphQL)
 
-### ⛔ GraphQL-Specific Security
+###  GraphQL-Specific Security
 
 **Vulnerabilities:**
 1. **Introspection Query:** Exposes schema (disable di production)
@@ -916,7 +916,7 @@ const resolvers = {
 
 ## Part P — Network Security (Mandatory)
 
-### ⛔ Network Security Controls
+###  Network Security Controls
 
 **Requirements:**
 1. **Firewall Rules:**
@@ -973,7 +973,7 @@ Outbound:
 
 ## Part Q — Security Monitoring & Alerting (Mandatory)
 
-### ⛔ Security Monitoring
+###  Security Monitoring
 
 **WAJIB monitor dan alert:**
 

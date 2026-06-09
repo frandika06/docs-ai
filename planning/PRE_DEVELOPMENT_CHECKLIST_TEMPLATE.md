@@ -18,7 +18,7 @@
 
 ---
 
-## ⛔ CRITICAL: UI/UX Template Readiness
+##  CRITICAL: UI/UX Template Readiness
 
 ### A. Template Declaration Check
 
@@ -168,7 +168,7 @@ Halaman: Dashboard Admin
 
 ---
 
-## 🔗 Referensi
+##  Referensi
 
 - **Template Declaration:** `planning/PROJECT_BRIEF.md` section "2b. UI/UX Template & Design System"
 - **Template Context:** `dev-docs/ai/PROJECT_CONTEXT.md` section "UI/UX Template & Framework"

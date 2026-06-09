@@ -7,7 +7,7 @@
 
 ## Instructions for AI (Do NOT modify below this line)
 
-### ⛔ Kapan Folder Ini Dibuat
+###  Kapan Folder Ini Dibuat
 
 Folder `dev-docs/postman/` HANYA dibuat jika:
 1. **User meminta secara eksplisit:** "buatkan postman collection untuk API ini"

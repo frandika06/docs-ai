@@ -29,7 +29,7 @@
 
 ---
 
-## ⛔ Project Type Declaration
+##  Project Type Declaration
 
 | Item | Value |
 |------|-------|

@@ -7,7 +7,7 @@
 
 ## Instructions for AI (Do NOT modify below this line)
 
-### ⛔ CRITICAL: Operations Documentation is Mandatory
+###  CRITICAL: Operations Documentation is Mandatory
 
 Setiap kali AI membuat fitur yang **butuh setup di server**, AI **WAJIB** membuat dokumentasi operations yang lengkap.
 
