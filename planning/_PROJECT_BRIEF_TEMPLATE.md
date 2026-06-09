@@ -55,6 +55,61 @@ Contoh: "EAG adalah platform Virtual Engineering Team yang memungkinkan satu dev
 
 ---
 
+## 2b. UI/UX Template & Design System ⭐
+
+**PENTING: Section ini menentukan bagaimana AI membuat frontend UI.**
+
+### Apakah ada HTML Template yang disediakan?
+
+**Pilih salah satu:**
+
+| Opsi | Deskripsi | Konsekuensi |
+|------|-----------|-------------|
+| **YA** | User menyediakan template HTML siap pakai (contoh: Metronic 8, AdminLTE, Stisla) | AI **WAJIB** menggunakan template, **DILARANG** membuat UI sendiri dari nol |
+| **TIDAK** | Tidak ada template HTML | AI **BOLEH** membuat UI, tapi **WAJIB** pakai framework UI established (Bootstrap, Tailwind, Material UI, dll), **DILARANG** buat custom CSS dari nol |
+
+**Jawaban:** `{YA / TIDAK}`
+
+### Jika YA — Detail Template HTML
+
+| Item | Value |
+|------|-------|
+| Nama Template | `{contoh: Metronic 8, AdminLTE 3, Stisla}` |
+| Versi | `{versi template}` |
+| Lokasi Template | `{path ke folder template — contoh: dev-docs/reference/template/metronic/}` |
+| Dokumentasi Template | `{URL dokumentasi resmi atau path ke file dokumentasi lokal}` |
+| Lisensi | `{Regular License / Extended License / Custom}` |
+| Komponen yang Akan Dipakai | `{contoh: Dashboard, Tables, Forms, Charts, Auth pages}` |
+
+**Aturan untuk AI:**
+- **WAJIB** menggunakan struktur HTML, CSS, dan komponen dari template
+- **WAJIB** mengikuti naming convention dan class names dari template
+- **DILARANG** membuat UI components sendiri yang sudah ada di template
+- **DILARANG** override styling template kecuali sangat diperlukan
+- **BOLEH** extend/customize komponen template jika fitur tidak tersedia
+
+### Jika TIDAK — Framework UI yang Harus Dipakai
+
+| Item | Value |
+|------|-------|
+| Framework UI | `{Bootstrap 5 / Tailwind CSS / Material UI / Ant Design / Bulma / Foundation}` |
+| Versi | `{versi framework}` |
+| Theme/Style Guide | `{jika ada — contoh: "Gunakan Bootstrap dengan style default"}` |
+| Custom Components | `{jika perlu — contoh: "Buat custom navbar dan sidebar"}` |
+
+**Aturan untuk AI:**
+- **WAJIB** menggunakan framework UI yang dipilih
+- **WAJIB** mengikuti best practices framework (contoh: Bootstrap grid system, Tailwind utility classes)
+- **DILARANG** membuat CSS framework custom dari nol
+- **BOLEH** membuat custom CSS hanya untuk komponen yang tidak ada di framework
+- **BOLEH** menggunakan pre-built components dari framework
+
+### Catatan Tambahan (Opsional)
+
+`{Preferensi UI/UX khusus, style guide, color palette, typography, atau referensi desain lainnya}`
+
+---
+
 ## 3. Core Features (MVP) ⭐
 
 **{List SEMUA fitur yang HARUS ada di rilis pertama. Bukan abstrak — sebutkan nama fitur konkret yang akan jadi modul.}**

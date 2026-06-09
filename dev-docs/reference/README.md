@@ -53,8 +53,33 @@ reference/
 ├── instrumen/                   ← Kuesioner, instrumen audit/evaluasi
 ├── regulasi/                    ← Perda, permen, aturan hukum
 ├── branding/                    ← Logo, style guide, font
-└── laporan-template/            ← Template laporan dari user
+├── laporan-template/            ← Template laporan dari user
+└── template/                    ← HTML template UI (Metronic, AdminLTE, dll)
+    ├── metronic-8/              ← Contoh: Metronic 8 template
+    │   ├── README.md            ← Dokumentasi template (struktur, komponen, cara pakai)
+    │   ├── dist/                ← Compiled assets (CSS, JS)
+    │   ├── src/                 ← Source HTML templates
+    │   └── docs/                ← Dokumentasi resmi dari vendor
+    └── adminlte-3/              ← Contoh: AdminLTE 3 template
+        └── ...
 ```
+
+### 📁 Subfolder `template/` — HTML Template untuk UI
+
+**WAJIB ada jika user menyediakan HTML template** (lihat `planning/PROJECT_BRIEF.md` section "UI/UX Template & Design System").
+
+**Isi folder ini:**
+- HTML template lengkap dari vendor (Metronic, AdminLTE, Stisla, dll)
+- Dokumentasi template (README.md yang menjelaskan struktur, komponen available, cara customize)
+- Source files (HTML, CSS, JS, assets)
+- Contoh implementasi komponen (jika ada)
+
+**Aturan AI saat menggunakan template:**
+1. **BACA** `template/{nama}/README.md` sebelum mulai membuat UI
+2. **GUNAKAN** komponen yang sudah ada di template (jangan buat ulang)
+3. **IKUTI** struktur HTML dan naming convention dari template
+4. **CUSTOMIZE** hanya jika fitur yang dibutuhkan tidak tersedia di template
+5. **DOKUMENTASIKAN** komponen template mana yang dipakai di `dev-docs/modules/{modul}/views.md`
 
 ---
 

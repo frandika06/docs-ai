@@ -151,6 +151,19 @@ project-root/
    - **File upload:** Validasi MIME, batasi size, random filename, simpan di luar `public/`. Cek Part D.
    - **Pre-merge checklist:** Jalankan Security Pre-Merge Checklist (Part I) sebelum merge ke `main`.
    - AI WAJIB **proaktif** menerapkan security — bukan menunggu user meminta.
+10. **WAJIB mengikuti UI/UX Template Rules** (`planning/PROJECT_BRIEF.md` section "UI/UX Template & Design System"):
+    - **Jika user menyediakan HTML template** (contoh: Metronic 8, AdminLTE, Stisla):
+      - ✅ **WAJIB** menggunakan struktur HTML, CSS, dan komponen dari template
+      - ✅ **WAJIB** mengikuti naming convention dan class names dari template
+      - ❌ **DILARANG** membuat UI components sendiri yang sudah ada di template
+      - ❌ **DILARANG** override styling template kecuali sangat diperlukan
+      - ✅ **BOLEH** extend/customize komponen template jika fitur tidak tersedia
+    - **Jika user TIDAK menyediakan HTML template**:
+      - ✅ **WAJIB** menggunakan framework UI established (Bootstrap, Tailwind, Material UI, dll)
+      - ✅ **WAJIB** mengikuti best practices framework
+      - ❌ **DILARANG** membuat CSS framework custom dari nol
+      - ✅ **BOLEH** membuat custom CSS hanya untuk komponen yang tidak ada di framework
+    - Lihat detail di `dev-docs/ai/PROJECT_CONTEXT.md` section "UI/UX Template & Framework".
 
 ---
 

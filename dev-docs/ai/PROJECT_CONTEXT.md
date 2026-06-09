@@ -56,6 +56,49 @@
 
 ---
 
+## UI/UX Template & Framework
+
+**Isi berdasarkan deklarasi di `planning/PROJECT_BRIEF.md` section "UI/UX Template & Design System".**
+
+### Template Status
+
+| Item | Value |
+|------|-------|
+| Template HTML Provided? | `{YA / TIDAK}` |
+| Template Name | `{nama template atau "N/A"}` |
+| Template Version | `{versi atau "N/A"}` |
+| Template Location | `{path ke folder template atau "N/A"}` |
+| UI Framework | `{Bootstrap 5 / Tailwind / Material UI / dll}` |
+| Framework Version | `{versi}` |
+
+### AI Rules (Based on Template Status)
+
+**Jika Template HTML = YA:**
+- ✅ **WAJIB** menggunakan struktur HTML, CSS, dan komponen dari template
+- ✅ **WAJIB** mengikuti naming convention dan class names dari template
+- ❌ **DILARANG** membuat UI components sendiri yang sudah ada di template
+- ❌ **DILARANG** override styling template kecuali sangat diperlukan
+- ✅ **BOLEH** extend/customize komponen template jika fitur tidak tersedia
+
+**Jika Template HTML = TIDAK:**
+- ✅ **WAJIB** menggunakan framework UI yang dipilih (lihat tabel di atas)
+- ✅ **WAJIB** mengikuti best practices framework
+- ❌ **DILARANG** membuat CSS framework custom dari nol
+- ✅ **BOLEH** membuat custom CSS hanya untuk komponen yang tidak ada di framework
+- ✅ **BOLEH** menggunakan pre-built components dari framework
+
+### Template Components Mapping (Jika Template HTML = YA)
+
+**Isi setelah analisis template:**
+
+| Component Needed | Template Component | Location in Template |
+|------------------|-------------------|---------------------|
+| `{contoh: Login Page}` | `{contoh: authentication/login.html}` | `{path}` |
+| `{contoh: Dashboard}` | `{contoh: dashboards/default.html}` | `{path}` |
+| `{contoh: Data Table}` | `{contoh: tables/datatables.html}` | `{path}` |
+
+---
+
 ## Database Topology
 
 | Connection | Domain / Schema | Notes |
