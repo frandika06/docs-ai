@@ -18,6 +18,81 @@
 
 ---
 
+## 🔗 PRE-DEPLOYMENT: Informasi dari Development
+
+**WAJIB dibaca SEBELUM setup server atau deployment pertama kali.**
+
+### Skenario 1: AI Agent yang Sama (Development + Deployment)
+
+Jika kamu adalah AI agent yang juga mengerjakan development project ini:
+
+1. **Baca dev-docs/ dari project repository:**
+   - `dev-docs/ai/PROJECT_CONTEXT.md` — Tech stack dan arsitektur aplikasi
+   - `dev-docs/architecture/` — Diagram arsitektur, API flow, database schema
+   - `dev-docs/deployment/production-readiness.md` — **BRIDGE DOCUMENT** (checklist lengkap)
+   - `dev-docs/operations/` — Setup supervisor, cronjob, backup scripts
+   - `dev-docs/security/README.md` — Security requirements dan hardening
+
+2. **Extract informasi untuk mengisi prod-docs/:**
+   - Tech stack versions → `~/docs/tech-stack/`
+   - Architecture diagram → `~/docs/architecture/overview.md`
+   - Deployment process → `~/docs/operations/deployment.md`
+   - Security requirements → `~/docs/operations/security.md`
+
+3. **Verifikasi production-readiness.md:**
+   - Jalankan semua checklist di `dev-docs/deployment/production-readiness.md`
+   - Dokumentasikan hasil setiap step di `~/reports-agents/`
+
+### Skenario 2: AI Agent Berbeda (Hanya Deployment/Operations)
+
+Jika kamu AI agent yang hanya handle server production (tidak terlibat development):
+
+1. **Minta dokumen berikut dari development team:**
+   - `production-readiness.md` — Checklist lengkap requirements
+   - `.env.example` — Template environment variables
+   - `docker-compose.yml` — Container configuration
+   - Application repository access
+
+2. **Baca production-readiness.md:**
+   - Pahami system requirements (CPU, RAM, disk)
+   - Pahami software requirements (versions yang harus diinstall)
+   - Pahami architecture (komponen apa saja yang harus di-setup)
+   - Pahami security requirements (hardening yang harus dilakukan)
+
+3. **Setup server sesuai checklist:**
+   - Ikuti step-by-step di production-readiness.md
+   - Dokumentasikan setiap step di `~/reports-agents/`
+   - Update `~/docs/` dengan informasi aktual server
+
+### Informasi Kunci yang Harus Didapat
+
+| Kategori | Sumber (dev-docs) | Target (prod-docs) |
+|----------|-------------------|-------------------|
+| Tech stack versions | `ai/PROJECT_CONTEXT.md` | `docs/tech-stack/*.md` |
+| Architecture | `architecture/` | `docs/architecture/overview.md` |
+| Database schema | `architecture/database.md` | `docs/tech-stack/database.md` |
+| Deployment process | `deployment/` | `docs/operations/deployment.md` |
+| Operations setup | `operations/` | `docs/operations/*.md` |
+| Security requirements | `security/README.md` | `docs/operations/security.md` |
+| Environment variables | `.env.example` (repo) | `docs/operations/deployment.md` |
+
+### Checklist Pre-Deployment
+
+**Sebelum mulai setup server, pastikan:**
+
+- [ ] Sudah baca `production-readiness.md` (jika ada)
+- [ ] Sudah paham tech stack yang harus diinstall
+- [ ] Sudah paham arsitektur aplikasi
+- [ ] Sudah punya akses ke application repository
+- [ ] Sudah punya `.env.example` untuk referensi
+- [ ] Sudah tahu domain yang akan digunakan
+- [ ] Sudah tahu SSL certificate strategy
+- [ ] Sudah tahu backup strategy
+
+**Jika ada informasi yang kurang, TANYA ke user sebelum lanjut.**
+
+---
+
 ## ⛔ CRITICAL: Production Environment Rules
 
 ### 1. READ-FIRST Protocol (WAJIB Setiap Sesi Baru)

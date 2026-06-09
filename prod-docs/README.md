@@ -82,6 +82,125 @@ Ikuti checklist berikut untuk mengisi dokumentasi:
 
 ---
 
+## 🔗 Integrasi dengan Development Documentation (dev-docs/)
+
+**Template ini tidak berdiri sendiri.** Ada informasi dari development yang harus mengalir ke production.
+
+### Konsep Bridge Document
+
+`prod-docs/` dan `dev-docs/` terhubung melalui **bridge document**:
+
+```
+dev-docs/ (development)          prod-docs/ (production)
+├── ai/PROJECT_CONTEXT.md   →    ├── docs/tech-stack/*.md
+├── architecture/           →    ├── docs/architecture/overview.md
+├── deployment/             →    ├── docs/operations/deployment.md
+├── operations/             →    ├── docs/operations/*.md
+├── security/README.md      →    └── docs/operations/security.md
+└── deployment/
+    └── production-readiness.md ← BRIDGE DOCUMENT (checklist lengkap)
+```
+
+**File kunci:** `dev-docs/deployment/production-readiness.md`
+- Berisi semua informasi yang harus di-transfer dari development ke production
+- Checklist lengkap requirements server, tech stack, architecture, security
+- Step-by-step deployment process
+
+### Skenario 1: AI Agent yang Sama (Development + Deployment)
+
+Jika AI agent yang mengerjakan development juga diminta setup server:
+
+```bash
+# 1. Di project repository (local)
+cd /path/to/project
+cat dev-docs/deployment/production-readiness.md  # Baca checklist
+
+# 2. SSH ke server production
+ssh user@server
+
+# 3. Setup server sesuai checklist
+# AI sudah punya konteks dari dev-docs, tinggal execute
+```
+
+**Keuntungan:**
+- AI sudah paham tech stack, architecture, security requirements
+- Tidak perlu transfer knowledge manual
+- Lebih cepat dan akurat
+
+### Skenario 2: AI Agent Berbeda (Hanya Deployment/Operations)
+
+Jika AI agent hanya handle server (tidak terlibat development):
+
+```bash
+# 1. Minta dari development team:
+#    - production-readiness.md
+#    - .env.example
+#    - docker-compose.yml
+#    - Application repository access
+
+# 2. Baca production-readiness.md
+cat production-readiness.md
+
+# 3. Setup server sesuai checklist
+# AI mengikuti step-by-step dari dokumen
+```
+
+**Keuntungan:**
+- Tidak perlu akses ke dev-docs/
+- Semua informasi sudah di-extract ke satu file
+- Bisa di-handover ke tim operations
+
+### Informasi yang Harus Di-Transfer
+
+| Kategori | Sumber (dev-docs) | Target (prod-docs) |
+|----------|-------------------|-------------------|
+| **Tech Stack** | `ai/PROJECT_CONTEXT.md` | `docs/tech-stack/*.md` |
+| **Architecture** | `architecture/` | `docs/architecture/overview.md` |
+| **Database** | `architecture/database.md` | `docs/tech-stack/database.md` |
+| **Deployment** | `deployment/` | `docs/operations/deployment.md` |
+| **Operations** | `operations/` | `docs/operations/*.md` |
+| **Security** | `security/README.md` | `docs/operations/security.md` |
+| **Environment** | `.env.example` (repo) | `docs/operations/deployment.md` |
+
+### Checklist Pre-Deployment
+
+**Sebelum mulai setup server, pastikan sudah punya:**
+
+- [ ] `production-readiness.md` dari development team
+- [ ] Application repository access
+- [ ] `.env.example` untuk referensi environment variables
+- [ ] `docker-compose.yml` atau deployment configuration
+- [ ] Domain name yang akan digunakan
+- [ ] SSL certificate strategy
+- [ ] Backup strategy
+- [ ] Monitoring strategy
+
+**Jika ada informasi yang kurang, TANYA ke development team sebelum lanjut.**
+
+### Workflow Lengkap
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  DEVELOPMENT (dev-docs/)                                     │
+│  ├── AI mengerjakan coding                                  │
+│  ├── Update dev-docs/ setiap task                           │
+│  └── Buat production-readiness.md sebelum launch            │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+                    production-readiness.md
+                    (bridge document)
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│  PRODUCTION (prod-docs/)                                     │
+│  ├── AI/DevOps baca production-readiness.md                 │
+│  ├── Setup server sesuai checklist                          │
+│  ├── Fill prod-docs/ dengan informasi aktual server         │
+│  └── Maintain server dengan dokumentasi lengkap             │
+└─────────────────────────────────────────────────────────────┘
+```
+
+---
+
 ## Structure
 
 ```

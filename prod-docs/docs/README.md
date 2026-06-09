@@ -77,6 +77,130 @@ docs/
 
 ---
 
+## 🔗 Sumber Informasi dari Development (dev-docs/)
+
+**Dokumentasi di folder ini diisi berdasarkan informasi dari development team.**
+
+### Initial Setup: Bridge Document
+
+Saat pertama kali setup server, gunakan **`production-readiness.md`** dari development team:
+
+**Lokasi:** `dev-docs/deployment/production-readiness.md` (di project repository)
+
+**Isi bridge document:**
+- Tech stack versions yang harus diinstall
+- Architecture diagram dan komponen
+- Database schema dan requirements
+- Deployment process step-by-step
+- Operations setup (supervisor, cronjob, backup)
+- Security requirements dan hardening
+- Environment variables yang diperlukan
+
+### Cara Mengisi Dokumentasi dari Bridge Document
+
+| File di `~/docs/` | Sumber dari `production-readiness.md` |
+|-------------------|--------------------------------------|
+| `architecture/overview.md` | Section "Architecture Diagram" + "Component Overview" |
+| `architecture/network-topology.md` | Section "Network Requirements" + "Firewall rules" |
+| `tech-stack/{app}.md` | Section "Tech Stack" + "Software Requirements" |
+| `tech-stack/database.md` | Section "Database Schema" + "Database Requirements" |
+| `operations/deployment.md` | Section "Deployment Process" |
+| `operations/backup.md` | Section "Backup Strategy" |
+| `operations/security.md` | Section "Security Hardening" |
+| `operations/monitoring.md` | Section "Monitoring & Alerting" |
+
+### Workflow Pengisian Dokumentasi
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  1. Terima production-readiness.md dari development team    │
+│     (atau baca dari dev-docs/ jika AI yang sama)            │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│  2. Setup server sesuai checklist di production-readiness   │
+│     - Install software requirements                         │
+│     - Configure network & firewall                          │
+│     - Setup SSL certificate                                 │
+│     - Deploy application                                    │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│  3. Fill ~/docs/ dengan informasi aktual server             │
+│     - Copy informasi dari production-readiness.md           │
+│     - Sesuaikan dengan kondisi aktual (IP, port, dll)       │
+│     - Tambahkan detail spesifik server                      │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│  4. Verify semua checklist di production-readiness.md       │
+│     - Pastikan semua requirements terpenuhi                 │
+│     - Test deployment process                               │
+│     - Test backup & restore                                 │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Contoh: Mengisi tech-stack/nginx.md
+
+**Dari production-readiness.md:**
+```markdown
+## Software Requirements
+| Software | Version | Purpose |
+|----------|---------|---------|
+| Nginx | 1.24 | Reverse proxy |
+```
+
+**Ke ~/docs/tech-stack/nginx.md:**
+```markdown
+# Nginx — Web Server & Reverse Proxy
+
+> **Version:** 1.24.0
+> **Last Updated:** 2026-06-09
+
+## Overview
+Nginx digunakan sebagai reverse proxy untuk:
+- {app-1} (port 3000)
+- {app-2} (port 3001)
+
+## Configuration
+**File:** `/etc/nginx/sites-available/{domain}`
+
+[Detail konfigurasi aktual server...]
+
+## Useful Commands
+[Commands untuk manage Nginx...]
+```
+
+### Jika Tidak Ada Bridge Document
+
+Jika development team tidak menyediakan `production-readiness.md`:
+
+1. **Minta informasi berikut:**
+   - Tech stack versions (PHP, Node.js, database, dll)
+   - Architecture diagram
+   - Database schema
+   - Deployment process
+   - Environment variables (`.env.example`)
+
+2. **Atau akses dev-docs/ langsung** (jika punya akses):
+   ```bash
+   # Di project repository
+   cat dev-docs/ai/PROJECT_CONTEXT.md        # Tech stack
+   cat dev-docs/architecture/overview.md     # Architecture
+   cat dev-docs/architecture/database.md     # Database
+   cat dev-docs/deployment/README.md         # Deployment
+   cat dev-docs/operations/README.md         # Operations
+   ```
+
+3. **Dokumentasikan asumsi** jika informasi tidak lengkap:
+   ```markdown
+   ## Assumptions (perlu konfirmasi)
+   - Nginx version: 1.24 (assumed, perlu konfirmasi)
+   - Database: PostgreSQL 15 (assumed, perlu konfirmasi)
+   ```
+
+---
+
 ## Cara Pakai untuk AI Agent
 
 1. **Sesi baru**: Baca `~/AGENTS.md` (entry point) → `~/docs/README.md` (index) → `~/reports-agents/changelog.md` (audit log)
