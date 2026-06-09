@@ -22,7 +22,7 @@ Template dokumentasi untuk **vibe coding** — development berbantuan AI di mana
 | Folder | Purpose | Kapan Dibuat |
 |--------|---------|-------------|
 | **`reports/task/`** | Laporan setiap push/merge | Otomatis oleh AI |
-| **`reports/maintenance/`** | Laporan maintenance tahunan | Jika `MAINTENANCE_ACTIVE: true` |
+| **`reports/maintenance/`** | Laporan maintenance terjadwal | Jika `MAINTENANCE_ACTIVE: true` |
 
 ---
 
@@ -717,3 +717,4 @@ Template ini open-source dan bisa dikembangkan lebih lanjut. Jika ada masukan at
 - v1.2.0 — Bridge document (production-readiness.md), security enforcement (Part A-Q), operations templates, UI/UX template rules, Postman templates
 - v1.1.0 — Production server documentation (prod-docs/), operations documentation system
 - v1.0.0 — Initial release dengan 5 skenario (New, Revamp, Merger, Adopsi, Maintenance)
+, Maintenance)
