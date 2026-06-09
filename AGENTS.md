@@ -164,6 +164,34 @@ project-root/
       - ❌ **DILARANG** membuat CSS framework custom dari nol
       - ✅ **BOLEH** membuat custom CSS hanya untuk komponen yang tidak ada di framework
     - Lihat detail di `dev-docs/ai/PROJECT_CONTEXT.md` section "UI/UX Template & Framework".
+11. **WAJIB membuat Operations Documentation** (`dev-docs/operations/README.md`) untuk setiap fitur yang butuh setup server:
+    - **Fitur yang WAJIB punya dokumentasi operations:**
+      - Queue worker (Redis, RabbitMQ, SQS)
+      - Scheduler / Cronjob (daily cleanup, report generation, dll)
+      - Supervisor / Process manager
+      - Database backup script
+      - SSL certificate renewal
+      - Log rotation
+      - Third-party service integration (webhook, API callback)
+      - Health check endpoint
+      - Monitoring setup (Prometheus, Grafana)
+      - Cache warming / preloading
+      - File storage sync (S3, MinIO)
+      - Email queue / notification worker
+      - WebSocket server
+      - Real-time event processor
+    - **Dokumentasi WAJIB include:**
+      - Apa (nama service/fitur)
+      - Kenapa (kenapa butuh setup di server)
+      - Prerequisites (apa yang harus ada sebelum setup)
+      - Step-by-step setup (cara setup lengkap)
+      - Verifikasi (cara cek apakah setup berhasil)
+      - Troubleshooting (masalah umum dan solusinya)
+      - Maintenance (cara update / restart / stop)
+    - **Lokasi:** `{apps|backend|frontend}/docs/operations/` (di repo kode, bukan dev-docs)
+    - **Template:** Gunakan template di `dev-docs/operations/_templates/`
+    - **Mode:** Default manual-setup (AI buat docs, user jalankan). Auto-setup hanya jika `AUTO_SETUP_OPERATIONS: true` di `dev-docs/deployment/ssh-access.md`
+    - AI WAJIB **proaktif** membuat dokumentasi operations — bukan menunggu user meminta.
 
 ---
 
