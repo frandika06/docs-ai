@@ -218,13 +218,17 @@ docs-ai/
 └── dev-docs/                    ← Living documentation
     ├── CHANGELOG.md
     ├── ai/                      ← Onboarding, tracking, laporan, commit log
+    │   ├── REPO_README_TEMPLATE.md  ← Template README untuk folder kode (apps/backend/frontend)
+    │   └── PRE_DEVELOPMENT_CHECKLIST_TEMPLATE.md  ← Checklist template & UI readiness
     ├── architecture/            ← API flow, backend, frontend, database
     ├── decisions/               ← ADR template
     ├── deployment/              ← Deploy + SSH + maintenance
     ├── integrations/            ← Third-party API docs
     ├── modules/                 ← Module docs (split-per-concern)
+    ├── postman/                 ← Postman collection & environment templates
     ├── reference/               ← Knowledge artifacts dari user
-    ├── security/                ← Auth & security guide
+    │   └── template/            ← HTML template UI (Metronic, AdminLTE, dll)
+    ├── security/                ← Auth & security guide (Part A-Q, comprehensive)
     ├── temp/                    ← AI scratchpad
     ├── testing/                 ← Testing guide
     └── troubleshooting/         ← Known gotchas & fixes
