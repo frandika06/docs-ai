@@ -71,6 +71,62 @@ sudo systemctl start auto-deploy.service
 
 ---
 
+## Initial Server Setup (Pertama Kali — Gantikan SFTP/Drag-Drop)
+
+> **Jika sebelumnya deploy via SFTP/FileZilla drag-drop, ikuti prosedur ini untuk migrasi ke git-based deploy.**
+
+### Step 1: Clone Repository ke Server
+
+```bash
+# 1. SSH to server
+ssh {user}@{server}
+
+# 2. Backup existing code (SAFETY FIRST!)
+sudo cp -r /var/www/{app_name} /var/www/{app_name}.backup.$(date +%Y%m%d)
+
+# 3. Clone dari repository
+cd /var/www
+sudo git clone {CLONE_URL} {app_name}
+
+# 4. Restore .env dan uploads dari backup
+sudo cp /var/www/{app_name}.backup.*/.env /var/www/{app_name}/.env
+sudo cp -r /var/www/{app_name}.backup.*/storage/app/public /var/www/{app_name}/storage/app/ 2>/dev/null || true
+
+# 5. Set permissions
+sudo chown -R www-data:www-data /var/www/{app_name}
+```
+
+### Step 2: Setup Git Authentication di Server
+
+> **Pilih salah satu. Lihat [repository-access.md](./repository-access.md) untuk detail.**
+
+**Opsi A: Deploy Key (SSH — Recommended)**
+
+```bash
+ssh-keygen -t ed25519 -C "deploy@{server_name}" -f ~/.ssh/id_ed25519_deploy -N ""
+cat ~/.ssh/id_ed25519_deploy.pub
+# Tambahkan public key ke GitHub/GitLab sebagai Deploy Key
+ssh -T git@github.com  # Test koneksi
+```
+
+**Opsi B: Token HTTPS (Jika SSH diblokir)**
+
+```bash
+git config --global credential.helper store
+git clone https://{username}:{token}@github.com/{owner}/{repo}.git /var/www/{app_name}
+```
+
+### Step 3: Verifikasi Setup
+
+```bash
+cd /var/www/{app_name}
+git fetch origin
+git log --oneline -5
+echo "SUCCESS: Git-based deploy ready"
+```
+
+---
+
 ## Manual Deployment
 
 ### Application Deploy Steps
@@ -80,7 +136,7 @@ sudo systemctl start auto-deploy.service
 ssh {user}@{server}
 
 # 2. Navigate to application
-cd /opt/{app_name}
+cd /var/www/{app_name}
 
 # 3. Pull latest code
 git pull origin main

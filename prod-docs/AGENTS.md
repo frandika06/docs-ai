@@ -83,7 +83,8 @@ Jika kamu AI agent yang hanya handle server production (tidak terlibat developme
 - [ ] Sudah baca `production-readiness.md` (jika ada)
 - [ ] Sudah paham tech stack yang harus diinstall
 - [ ] Sudah paham arsitektur aplikasi
-- [ ] Sudah punya akses ke application repository
+- [ ] Sudah punya akses ke application repository — **clone URL + credential (SSH key atau token)**
+- [ ] Sudah setup git di server — lihat [repository-access.md](../docs/operations/repository-access.md)
 - [ ] Sudah punya `.env.example` untuk referensi
 - [ ] Sudah tahu domain yang akan digunakan
 - [ ] Sudah tahu SSL certificate strategy

@@ -466,9 +466,10 @@ journalctl -u docker -f
 ### 10.1 Information to Provide
 
 1. **Repository access:**
-   - Git repository URL
+   - Git repository URL → lihat [git-remote.md](./git-remote.md) untuk auto-detection dan credential
    - Branch strategy (main = production, dev = staging)
-   - Deployment credentials
+   - Deployment credentials (SSH deploy key atau HTTPS token)
+   - **Server git setup:** [prod-docs/docs/operations/repository-access.md](../../prod-docs/docs/operations/repository-access.md)
 
 2. **Server access:**
    - SSH credentials (key-based)

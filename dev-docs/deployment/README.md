@@ -3,7 +3,9 @@
 > **Status:** GUIDANCE + DATA FILE — AI mengisi data deployment spesifik project, tapi TIDAK mengubah instruksi di bawah "---" divider.
 > **Purpose:** Panduan deployment agar AI agent paham environment, build steps, dan prosedur release.
 > **Related:**
+> - Git remote & repo credentials → [git-remote.md](./git-remote.md) (WAJIB — auto-detection dari local project atau manual input)
 > - SSH access rules → [ssh-access.md](./ssh-access.md) (hanya jika project punya server)
+> - Production readiness checklist → [production-readiness.md](./production-readiness.md)
 > - Maintenance KAK & laporan templates → [maintenance/](./maintenance/) (hanya jika MAINTENANCE_ACTIVE: true)
 
 ---

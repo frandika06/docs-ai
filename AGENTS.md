@@ -99,7 +99,27 @@ project-root/
 
 ---
 
-## 0a) Definisi Branch
+## 0a) Git Remote & Repository Credentials
+
+**AI WAJIB mengisi `dev-docs/deployment/git-remote.md`** sebelum setup deployment. File ini mendokumentasikan:
+
+| Item | Purpose |
+|------|---------|
+| Repository URL (SSH + HTTPS) | Clone URL untuk development dan server production |
+| Authentication mode | SSH key atau HTTPS token — pilih salah satu |
+| Credential setup | Deploy key (server) atau git credential store |
+| Auto-detection | AI membaca `git remote -v` dari local project untuk auto-fill |
+
+**Menggantikan SFTP/drag-drop deployment:**
+- Deployment berbasis git (`git pull` via SSH) menggantikan upload manual via FileZilla
+- Rollback instan dengan `git reset --hard <hash>`
+- AI bisa otomatis deploy: local push → server pull
+
+> **File:** `dev-docs/deployment/git-remote.md` (local template) → `prod-docs/docs/operations/repository-access.md` (server aktual)
+
+---
+
+## 0b) Definisi Branch
 
 - **`main`** = stabil / siap rilis / tidak boleh eksperimen.
 - **`dev`** = pengembangan / integrasi.
@@ -111,7 +131,7 @@ project-root/
 
 ---
 
-## 0b) Branch Policy Khusus untuk dev-docs/ dan AGENTS.md
+## 0c) Branch Policy Khusus untuk dev-docs/ dan AGENTS.md
 
 **Folder `dev-docs/`, `planning/`, dan file `AGENTS.md` adalah artefak khusus branch development:**
 
@@ -477,6 +497,7 @@ Setiap akhir task, AI WAJIB mengecek dan mengupdate file-file berikut (bila terd
 | `dev-docs/ai/` | `MODULE_MAP.md` | Saat ada modul baru/berubah |
 | `dev-docs/ai/` | `TECHNICAL_DEBT.md` | Saat ada tech debt baru/terselesaikan |
 | `dev-docs/ai/` | `PROJECT_CONTEXT.md` | Saat ada perubahan stack/struktur |
+| `dev-docs/ai/` | `VERSION.md` | Saat mengisi/menutup `[Unreleased]` di CHANGELOG — rekomendasikan versi sebelum rilis |
 | `dev-docs/ai/` | `PROJECT_MENTAL_MODEL.md` | Saat pola arsitektur berubah |
 | `dev-docs/architecture/` | Semua file | Saat ada perubahan desain sistem |
 | `dev-docs/decisions/` | ADR files | Saat ada keputusan arsitektur baru |
@@ -484,7 +505,8 @@ Setiap akhir task, AI WAJIB mengecek dan mengupdate file-file berikut (bila terd
 | `dev-docs/testing/` | `README.md` | Saat test framework/setup berubah |
 | `dev-docs/security/` | `README.md` | Saat auth/permission/role berubah |
 | `dev-docs/integrations/` | `README.md` | Saat third-party API/integrasi berubah |
-| `dev-docs/deployment/` | `README.md`, `ssh-access.md` (jika ada) | Saat environment/infra/deploy step berubah, atau aturan SSH berubah |
+| `dev-docs/deployment/` | `README.md`, `git-remote.md`, `ssh-access.md` (jika ada) | Saat environment/infra/deploy step berubah, repository URL berubah, atau aturan SSH berubah |
+| `prod-docs/docs/operations/` | `repository-access.md` | Saat setup git/deploy key di server production berubah |
 | `dev-docs/troubleshooting/` | `README.md` | SETIAP kali menemukan error non-obvious |
 | `dev-docs/postman/` | Collection + Environment + Developer Guide | Saat user minta atau ada developer eksternal yang consume API (mobile/frontend) |
 | `dev-docs/CHANGELOG.md` | — | Setiap milestone/sprint selesai |

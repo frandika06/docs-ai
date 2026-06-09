@@ -1,13 +1,28 @@
 # CHANGELOG
 
 > **Status:** DATA FILE — AI WAJIB mencatat perubahan signifikan per milestone/sprint.
-> **Purpose:** Log historis. Beda dengan CURRENT_STATE yang snapshot, ini catatan kronologis.
+> **Purpose:** Log historis perubahan. File ini adalah **sumber input** untuk rekomendasi versi rilis di `dev-docs/ai/VERSION.md`.
 
 ---
 
 ## Instructions for AI (Do NOT modify below this line)
 
-**What to fill:** Catatan kronologis perubahan signifikan. Satu entry per milestone/sprint/rilis besar.
+**What to fill:** Catatan kronologis perubahan signifikan. Satu entry per milestone/sprint/rilis besar. Setiap entry dikategorikan (Added/Changed/Fixed/Deprecated/Removed/Security) untuk mempermudah penentuan versi rilis.
+
+###  CRITICAL: Hubungan dengan VERSION.md
+
+CHANGELOG dan VERSION.md bekerja bersama:
+
+| Step | File | Action |
+|------|------|--------|
+| 1 | **CHANGELOG** | AI mencatat perubahan di `[Unreleased]` setiap selesai task |
+| 2 | **VERSION.md** | AI menganalisis `[Unreleased]` → rekomendasikan versi berikutnya |
+| 3 | **User** | Approve rekomendasi versi |
+| 4 | **CHANGELOG** | AI menutup `[Unreleased]` → rename ke `[{versi_baru}]` |
+| 5 | **CHANGELOG** | AI membuat section `[Unreleased]` baru untuk sprint berikutnya |
+| 6 | **VERSION.md** | AI update Current Version + Version History |
+
+**AI WAJIB** mengisi rekomendasi versi di `VERSION.md` **sebelum** menutup `[Unreleased]`. Lihat `VERSION.md` untuk aturan SemVer lengkap (MAJOR.MINOR.PATCH).
 
 ###  CRITICAL: Anti-Monster Rule
 
@@ -24,19 +39,18 @@ Prosedur arsip:
 3. Tambahkan link arsip di bagian bawah file baru
 
 **When to update:**
-- Setiap selesai milestone/sprint
-- Setiap kali merge `feat/*` ke `dev` yang signifikan
+- Setiap selesai task → tambahkan entry di `[Unreleased]`
+- Setiap selesai milestone/sprint → rekomendasikan versi di `VERSION.md`
+- Sebelum merge `dev` → `main` → tutup `[Unreleased]` dengan versi final
 - Setiap kali ada rilis/deploy ke production
 
-**Versioning:** Ikuti SemVer jika project sudah pakai. Jika belum, gunakan `[YYYY-MM-DD]` sebagai identifier.
-
 **Format per entry:**
-- Added: fitur baru
-- Changed: perubahan fitur yang sudah ada
-- Fixed: bug fix
-- Deprecated: fitur yang akan dihapus
-- Removed: fitur yang dihapus
-- Security: perbaikan keamanan
+- Added: fitur baru → trigger MINOR
+- Changed: perubahan fitur yang sudah ada → bisa MINOR atau MAJOR (jika breaking)
+- Fixed: bug fix → trigger PATCH
+- Deprecated: fitur yang akan dihapus → trigger MINOR
+- Removed: fitur yang dihapus → trigger MAJOR
+- Security: perbaikan keamanan → trigger PATCH
 
 ---
 

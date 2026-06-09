@@ -150,10 +150,13 @@ Folder maintenance ada di **root project** (bukan di dalam `dev-docs/`):
 | Berlaku s/d | `{expiry}` |
 | Koneksi | HTTPS |
 
+> **Lihat dokumentasi lengkap:** [git-remote.md](./git-remote.md) — auto-detection remote, mode SSH vs HTTPS, deploy key setup, credential store, webhook auto-deploy.
+
 **Aturan Token:**
 1. Token dipasang di server via `git credential store`
 2. Token **tidak boleh** di-commit ke repository manapun
 3. Token disimpan di file ini sebagai referensi (file ini di luar repo git — di root project)
+4. **AI WAJIB:** deteksi remote URL dari `cd {folder_kode} && git remote -v` → isi ke `git-remote.md`
 
 ---
 

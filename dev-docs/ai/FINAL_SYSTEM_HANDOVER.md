@@ -23,9 +23,9 @@
 
 ## System Identity
 
-| Repo | Branch | Last Commit |
-|------|--------|------------|
-| `{apps — monolith} / {backend — fullstack} / {frontend — fullstack}` | `dev` | `{hash}` |
+| Repo | Branch | Version | Last Commit |
+|------|--------|---------|------------|
+| `{apps — monolith} / {backend — fullstack} / {frontend — fullstack}` | `dev` | `{versi_terbaru}` | `{hash}` |
 
 | Project Type | `{Monolith / Fullstack}` |
 | Last Updated | `{YYYY-MM-DD HH:mm}` |
