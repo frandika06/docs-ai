@@ -44,7 +44,7 @@ flowchart TB
     REVAMP --> REVAMP_FLOW["revamp/ → planning/ → coding → dev-docs/"]
     MERGER --> MERGER_FLOW["revamp/ (merger-plan) → planning/ → coding → dev-docs/"]
     ADOPSI --> ADOPSI_FLOW["dev-docs/ onboarding analysis → coding"]
-    MAINT --> MAINT_FLOW["dev-docs/deployment/ → baca KAK → eksekusi scope"]
+    MAINT --> MAINT_FLOW["dev-docs/deployment/ → baca maintenance plan → eksekusi scope"]
     
     NEW_FLOW --> HUB["dev-docs/ (Living Docs)<br/>AI update setiap task"]
     REVAMP_FLOW --> HUB
