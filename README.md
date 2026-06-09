@@ -302,38 +302,418 @@ docs-ai/
 
 ## Fitur Utama Template
 
-### Untuk AI Agent
+### 🤖 Untuk AI Agent
 - **Onboarding cepat** — `START_HERE.md` sebagai titik masuk
 - **Kontrak kerja jelas** — `AGENTS.md` root menetapkan batasan dan aturan
 - **Split-per-concern** — file dokumentasi dipecah per aspek agar AI tidak kehabisan context window
 - **Anti-monster rule** — arsip otomatis untuk file yang tumbuh tak terbatas (commit log per hari, changelog per tahun, task archive)
 - **Laporan wajib** — setiap push/merge wajib buat laporan task dengan before-vs-after snapshot
 - **Commit log** — tracking commit harian untuk referensi rollback
+- **Security enforcement** — AI WAJIB mematuhi security standards (Part A-Q) tanpa diminta
+- **UI/UX template rules** — AI WAJIB gunakan template HTML yang disediakan atau framework UI established
+- **Operations documentation** — AI otomatis buat dokumentasi setup server (supervisor, cronjob, backup) untuk fitur yang butuh deployment
 
-### Untuk Human Developer
+### 👨‍💻 Untuk Human Developer
 - **Planning docs** — PRD, arsitektur, database plan, API contract, wireframe
 - **Visibility** — lihat semua yang dikerjakan AI via `reports/task/`
 - **Rollback safety** — `COMMIT_LOG.md` dengan hash tiap commit, bisa minta revert spesifik
 - **Maintenance mode** — template KAK dan SOP backup untuk project pemerintah/tahunan
 - **SSH/devops** — aturan akses server via `deployment/ssh-access.md`
+- **Production readiness** — bridge document untuk handover dari development ke operations
 
 ---
 
-## Prinsip Desain
+## 🔗 Bridge Document: Development → Production
+
+**File kunci:** `dev-docs/deployment/production-readiness.md`
+
+Bridge document adalah mekanisme untuk mentransfer informasi dari development ke production. File ini berisi semua informasi yang dibutuhkan untuk setup server production.
+
+### Kapan Bridge Document Dibuat?
+
+AI WAJIB membuat `production-readiness.md` saat:
+- Project siap launch ke production
+- User meminta dokumentasi untuk handover ke tim operations
+- Ada perubahan besar yang perlu didokumentasikan untuk production
+
+### Isi Bridge Document
+
+| Section | Sumber (dev-docs) | Purpose |
+|---------|-------------------|---------|
+| **Tech Stack Requirements** | `ai/PROJECT_CONTEXT.md` | Versi software yang harus diinstall |
+| **Architecture Diagram** | `architecture/` | Diagram komponen dan network topology |
+| **Database Schema** | `architecture/database.md` | Struktur database dan relasi |
+| **Deployment Process** | `deployment/` | Step-by-step deployment |
+| **Operations Setup** | `operations/` | Supervisor, cronjob, backup scripts |
+| **Security Hardening** | `security/README.md` | Security requirements dan checklist |
+| **Environment Variables** | `.env.example` | Template environment variables |
+| **Pre-Launch Checklist** | - | Checklist lengkap sebelum go-live |
+
+### Workflow Bridge Document
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  DEVELOPMENT (dev-docs/)                                     │
+│  ├── AI mengerjakan coding                                  │
+│  ├── Update dev-docs/ setiap task                           │
+│  └── Buat production-readiness.md sebelum launch            │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+                    production-readiness.md
+                    (bridge document)
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│  PRODUCTION (prod-docs/)                                     │
+│  ├── AI/DevOps baca production-readiness.md                 │
+│  ├── Setup server sesuai checklist                          │
+│  ├── Fill prod-docs/ dengan informasi aktual server         │
+│  └── Maintain server dengan dokumentasi lengkap             │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### 2 Skenario Penggunaan
+
+**Skenario 1: AI Agent yang Sama (Development + Deployment)**
+```bash
+# AI sudah punya konteks dari dev-docs
+# Langsung setup server sesuai production-readiness.md
+ssh user@server
+# Setup server...
+```
+
+**Skenario 2: AI Agent Berbeda (Hanya Deployment/Operations)**
+```bash
+# Minta dari development team:
+# - production-readiness.md
+# - .env.example
+# - docker-compose.yml
+# - Application repository access
+
+# Baca production-readiness.md dan setup server
+```
+
+---
+
+## 🔒 Security Standards (Mandatory)
+
+**File:** `dev-docs/security/README.md`
+
+AI WAJIB mematuhi security standards di SEMUA project tanpa diminta. Security standards terdiri dari 17 bagian (Part A-Q):
+
+| Part | Focus | Key Rules |
+|------|-------|-----------|
+| **A** | Credential Management | Semua secret di `.env`, DILARANG hardcode |
+| **B** | HTTP Security Headers | CSP, HSTS, X-Frame-Options — auto-setup by AI |
+| **C** | Authentication | Password hashing (bcrypt/argon2), MFA untuk admin |
+| **D** | Input Validation | Semua endpoint POST/PUT/DELETE WAJIB validasi |
+| **E** | Output Sanitization | Escape output, prevent XSS |
+| **F** | SQL Injection | Gunakan ORM/prepared statements |
+| **G** | File Upload | Validasi MIME, size limit, simpan di luar `public/` |
+| **H** | Mass Assignment | Gunakan `$fillable` / DTO pattern |
+| **I** | CSRF Protection | Token untuk semua state-changing operations |
+| **J** | CORS Configuration | Whitelist domain, DILARANG wildcard `*` |
+| **K** | Rate Limiting | Semua endpoint WAJIB rate limit |
+| **L** | Logging | Jangan log credentials/sensitive data |
+| **M** | Error Handling | Generic error di production, detail di development |
+| **N** | Dependency Management | Regular audit, update dependencies |
+| **O** | HTTPS Enforcement | Production WAJIB HTTPS |
+| **P** | Security Monitoring | Log security events, setup alerts |
+| **Q** | Incident Response | Dokumentasi prosedur incident response |
+
+### Pre-Merge Security Checklist
+
+Sebelum merge ke `main`, AI WAJIB jalankan Security Pre-Merge Checklist (Part Q) yang mencakup:
+- Secret scanning (trufflehog/gitleaks)
+- SAST tools (PHPStan, ESLint security plugin, gosec)
+- Dependency audit (`npm audit`, `composer audit`)
+- Security headers verification
+- Input validation check
+- File upload security check
+- Dan 20+ checklist items lainnya
+
+---
+
+## 🛠️ Operations Templates
+
+**Folder:** `dev-docs/operations/_templates/`
+
+AI WAJIB membuat dokumentasi operations untuk setiap fitur yang butuh setup di server. Template tersedia untuk:
+
+### 1. Supervisor Template (`supervisor.md`)
+Untuk background process (queue worker, scheduler, dll):
+- Configuration file (`/etc/supervisor/conf.d/`)
+- Setup steps
+- Verification commands
+- Troubleshooting guide
+- Auto-setup script
+
+**Contoh use case:**
+- Laravel queue worker
+- Node.js background job
+- Go worker process
+
+### 2. Cronjob Template (`cronjob.md`)
+Untuk scheduled tasks:
+- Cron expression reference
+- Setup steps (crontab -e)
+- Verification commands
+- Troubleshooting guide
+- Auto-setup script
+
+**Contoh use case:**
+- Daily database cleanup
+- Weekly report generation
+- Monthly backup
+
+### 3. Scheduler Template (`scheduler.md`)
+Untuk application-level scheduler:
+- Laravel Scheduler setup
+- Node.js node-cron setup
+- Go gocron setup
+- Python APScheduler setup
+
+### 4. Backup Template (`backup.md`)
+Untuk database dan application backup:
+- Backup script (MySQL, PostgreSQL, MongoDB)
+- Cloud storage setup (S3, MinIO)
+- Retention policy
+- Restore procedure
+- Verification steps
+
+### 5. Monitoring Template (`monitoring.md`)
+Untuk monitoring dan alerting:
+- Prometheus + Grafana setup
+- Application metrics endpoint
+- Alert rules
+- Dashboard examples
+- Troubleshooting guide
+
+### Kapan AI Harus Buat Operations Documentation?
+
+AI WAJIB membuat dokumentasi operations saat membuat fitur yang:
+- Butuh background process (queue, worker)
+- Butuh scheduled task (cronjob, scheduler)
+- Butuh backup routine
+- Butuh monitoring khusus
+- Butuh third-party integration (webhook, API callback)
+- Butuh WebSocket server
+- Butuh real-time event processor
+
+---
+
+## 🎨 UI/UX Template Rules
+
+**File:** `AGENTS.md` (Rule #10)
+
+AI WAJIB mengikuti aturan penggunaan template UI/UX:
+
+### Jika User Menyediakan HTML Template
+
+**Contoh:** Metronic 8, AdminLTE, Stisla
+
+| Rule | Detail |
+|------|--------|
+| ✅ **WAJIB** | Gunakan struktur HTML, CSS, dan komponen dari template |
+| ✅ **WAJIB** | Ikuti naming convention dan class names dari template |
+| ❌ **DILARANG** | Buat UI components sendiri yang sudah ada di template |
+| ❌ **DILARANG** | Override styling template kecuali sangat diperlukan |
+| ✅ **BOLEH** | Extend/customize komponen template jika fitur tidak tersedia |
+
+**Lokasi template:** `dev-docs/reference/template/`
+
+### Jika User TIDAK Menyediakan HTML Template
+
+| Rule | Detail |
+|------|--------|
+| ✅ **WAJIB** | Gunakan framework UI established (Bootstrap, Tailwind, Material UI, dll) |
+| ✅ **WAJIB** | Ikuti best practices framework |
+| ❌ **DILARANG** | Buat CSS framework custom dari nol |
+| ✅ **BOLEH** | Buat custom CSS hanya untuk komponen yang tidak ada di framework |
+
+### Pre-Development Checklist
+
+**File:** `planning/PRE_DEVELOPMENT_CHECKLIST_TEMPLATE.md`
+
+Sebelum mulai coding UI, AI WAJIB verifikasi:
+- [ ] Template HTML sudah disediakan (YA/TIDAK)
+- [ ] Jika YA: Template files sudah ada di `dev-docs/reference/template/`
+- [ ] Jika TIDAK: Framework UI sudah dipilih (Bootstrap/Tailwind/dll)
+- [ ] Design system sudah dipahami (color palette, typography, spacing)
+- [ ] Komponen yang akan digunakan sudah di-identify
+
+---
+
+## 📮 Postman Templates
+
+**Folder:** `dev-docs/postman/`
+
+AI WAJIB membuat Postman documentation jika ada developer eksternal yang akan consume API:
+
+| File | Purpose |
+|------|---------|
+| `README.md` | Panduan setup dan aturan sinkronisasi |
+| `_template-collection.json` | Template Postman collection |
+| `_template-environment.json` | Template environment variables |
+| `_template-developer-guide.md` | Panduan lengkap untuk developer eksternal |
+
+### Kapan Buat Postman Documentation?
+
+| Kondisi | Action |
+|---------|--------|
+| AI mengerjakan BE + FE (same repo) | ❌ Tidak perlu Postman |
+| Ada mobile app developer eksternal | ✅ Buat Postman collection |
+| Ada frontend developer eksternal | ✅ Buat Postman collection |
+| API akan dikonsumsi third-party | ✅ Buat Postman collection |
+
+---
+
+## 🔄 Production Server Documentation
+
+**Folder:** `prod-docs/`
+
+Template dokumentasi untuk server production yang akan digunakan oleh AI agent atau DevOps team untuk maintain server.
+
+### Struktur prod-docs/
+
+```
+prod-docs/
+├── AGENTS.md                              # Kontrak kerja AI di server
+├── README.md                              # Panduan penggunaan
+├── docs/
+│   ├── README.md                          # Index dokumentasi teknis
+│   ├── architecture/
+│   │   ├── overview.md                    # Arsitektur server
+│   │   └── network-topology.md            # Network setup
+│   ├── tech-stack/
+│   │   ├── _TEMPLATE.md                   # Template dokumentasi komponen
+│   │   └── {app}.md                       # Dokumentasi per aplikasi
+│   ├── operations/
+│   │   ├── deployment.md                  # Deployment process
+│   │   ├── backup.md                      # Backup strategy
+│   │   ├── monitoring.md                  # Monitoring & alerting
+│   │   └── security.md                    # Security hardening
+│   ├── changelog.md                       # Log perubahan
+│   └── troubleshooting.md                 # Common issues & solutions
+└── reports-agents/
+    ├── changelog.md                       # Audit log semua tasks
+    ├── _TASK_TEMPLATE.md                  # Template laporan task
+    ├── _DAILY_SUMMARY_TEMPLATE.md         # Template daily summary
+    └── YYYY-MM-DD/                        # Folder per tanggal
+        ├── 00-summary.md                  # Daily summary
+        └── {task-name}.md                 # Laporan task detail
+```
+
+### Perbedaan dev-docs vs prod-docs
+
+| Aspek | dev-docs/ | prod-docs/ |
+|-------|-----------|------------|
+| **Lokasi** | Di project repository | Di server production |
+| **Konteks** | Development (kode, arsitektur aplikasi) | Operations (infrastruktur, deployment) |
+| **Audience** | Developer | DevOps/SysAdmin/AI agent di server |
+| **Isi** | Modules, decisions, integrations | Server specs, network topology, deployment process |
+| **Update** | Setiap task development | Setiap perubahan di server |
+
+### Cara Pakai prod-docs/
+
+```bash
+# 1. Copy ke server production
+scp -r prod-docs/ user@server:/root/
+
+# 2. SSH ke server
+ssh user@server
+
+# 3. Rename folder
+cd /root
+mv prod-docs docs-ai
+
+# 4. Fill in server information
+nano docs-ai/AGENTS.md
+nano docs-ai/docs/README.md
+
+# 5. Fill in documentation (ikuti checklist)
+# Phase 1: Architecture (overview, network-topology)
+# Phase 2: Tech stack (per komponen)
+# Phase 3: Operations (deployment, backup, monitoring, security)
+# Phase 4: Troubleshooting & changelog
+```
+
+---
+
+## 📊 Prinsip Desain
 
 1. **AI membaca seminimal mungkin** — split-per-concern + anti-monster rule
 2. **AI tidak mengubah kontrak** — file `GUIDANCE` tidak boleh di-overwrite AI
 3. **Human tetap in control** — semua keputusan besar tetap minta persetujuan
 4. **Dokumentasi adalah side-effect** — AI otomatis update docs setiap selesai task
 5. **Stack-agnostic** — placeholder `{cd apps|cd backend}` untuk monolith dan fullstack
+6. **Security by default** — AI WAJIB terapkan security standards tanpa diminta
+7. **Bridge document** — mekanisme transfer informasi dari development ke production
+8. **Operations-first** — setiap fitur yang butuh deployment WAJIB punya dokumentasi operations
 
 ---
 
-## Kontribusi
+## 🚀 Quick Start
+
+### Untuk Project Baru (Recommended)
+
+```bash
+# 1. Copy template
+cp -r planning/ dev-docs/ AGENTS.md /path/to/new-project/
+
+# 2. Setup PROJECT_BRIEF
+cp planning/_PROJECT_BRIEF_TEMPLATE.md /path/to/new-project/planning/PROJECT_BRIEF.md
+# Edit PROJECT_BRIEF.md
+
+# 3. Prompt AI
+"baca PROJECT_BRIEF.md, lalu isi semua planning/ dan dev-docs/ai/ sesuai brief ini"
+
+# 4. AI mulai coding
+# AI akan:
+# - Isi semua planning docs dari brief
+# - Setup dev-docs/ai/ (PROJECT_CONTEXT, MODULE_MAP, dll)
+# - Mulai coding sesuai planning
+# - Update dev-docs/ setiap task
+# - Buat production-readiness.md sebelum launch
+```
+
+### Untuk Server Production
+
+```bash
+# 1. Copy prod-docs/ ke server
+scp -r prod-docs/ user@server:/root/
+
+# 2. SSH dan setup
+ssh user@server
+cd /root && mv prod-docs docs-ai
+
+# 3. Jika AI yang sama (sudah punya dev-docs context)
+# AI langsung setup server sesuai production-readiness.md
+
+# 4. Jika AI berbeda (hanya ops)
+# Minta production-readiness.md dari development team
+# Setup server sesuai checklist
+```
+
+---
+
+## 📝 Kontribusi
 
 Template ini open-source dan bisa dikembangkan lebih lanjut. Jika ada masukan atau perbaikan, silahkan buat issue atau PR di repository ini.
+
+### Area yang Bisa Dikembangkan
+
+- [ ] Template untuk Kubernetes deployment
+- [ ] Integration dengan CI/CD platforms (GitHub Actions, GitLab CI)
+- [ ] Template untuk microservices architecture
+- [ ] Integration dengan monitoring tools (Datadog, New Relic)
+- [ ] Template untuk compliance (GDPR, PCI-DSS, HIPAA)
 
 ---
 
 **Repository:** [github.com/frandika06/docs-ai](https://github.com/frandika06/docs-ai)  
-**Last Updated:** 2026-06-09 — v1.1 (production server documentation, operations templates, security enforcement)
+**Version:** 1.2.0  
+**Last Updated:** 2026-06-09  
+**Changelog:**
+- v1.2.0 — Bridge document (production-readiness.md), security enforcement (Part A-Q), operations templates, UI/UX template rules, Postman templates
+- v1.1.0 — Production server documentation (prod-docs/), operations documentation system
+- v1.0.0 — Initial release dengan 5 skenario (New, Revamp, Merger, Adopsi, Maintenance)
