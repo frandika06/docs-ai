@@ -403,6 +403,7 @@ Setiap akhir task, AI WAJIB mengecek dan mengupdate file-file berikut (bila terd
 | `dev-docs/integrations/` | `README.md` | Saat third-party API/integrasi berubah |
 | `dev-docs/deployment/` | `README.md`, `ssh-access.md` (jika ada) | Saat environment/infra/deploy step berubah, atau aturan SSH berubah |
 | `dev-docs/troubleshooting/` | `README.md` | SETIAP kali menemukan error non-obvious |
+| `dev-docs/postman/` | Collection + Environment + Developer Guide | Saat user minta atau ada developer eksternal yang consume API (mobile/frontend) |
 | `dev-docs/CHANGELOG.md` | — | Setiap milestone/sprint selesai |
 | `{apps}/README.md` (monolith) atau `{backend}/README.md` + `{frontend}/README.md` (fullstack) | Repo README | Setiap milestone / perubahan modul signifikan — lihat template di `dev-docs/ai/REPO_README_TEMPLATE.md` |
 | `reports/task/` | `YYYY-MM-DD-{task}.txt` | Setiap selesai push ke dev / merge ke main — WAJIB |
