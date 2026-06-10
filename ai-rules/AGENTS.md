@@ -115,7 +115,12 @@ project-root/
 
 ### Aturan Folder Output
 
-1. **AI MEMBUAT folder output** saat pertama kali dibutuhkan (jangan menunggu diminta user)
+1. **AI MEMBUAT folder output** saat pertama kali akan menulis file di dalamnya:
+   - `planning/` → saat akan mengisi file planning pertama kali (New/Revamp/Merger)
+   - `dev-docs/` → saat akan menulis file dokumentasi pertama kali (Semua skenario)
+   - `revamp/` → HANYA jika project adalah revamp/migrasi (Revamp/Merger)
+   - `prod-docs/` → saat akan membuat dokumentasi server (Production-ready)
+   - `reports/` → saat akan menulis laporan task/maintenance pertama kali
 2. **AI TIDAK BOLEH memindahkan** folder output ke dalam folder kode (`apps/`, `backend/`, `frontend/`) atau ke `ai-rules/`
 3. **AI UPDATE** konten folder output setiap selesai task (bukan buat ulang dari nol)
 4. **Semua folder output TETAP di PROJECT ROOT** — paralel dengan `ai-rules/` dan folder kode (`apps/` untuk monolith, `backend/` + `frontend/` untuk fullstack)
@@ -247,7 +252,7 @@ Ini adalah aturan LOKASI paling penting. Salah tempat = project kacau. AI WAJIB 
     - jangan lupa update `dev-docs/ai/FINAL_SYSTEM_HANDOVER.md` setelah push ke `dev`
     - **JANGAN UBAH file di `ai-rules/`** — itu immutable templates
     - **Jika tidak ada yang perlu diubah, tulis alasan singkat di output akhir**
-8. **WAJIB update `README.md` di folder kode** di setiap akhir task/batch jika ada:
+8. **WAJIB MENGUSULKAN update `README.md` di folder kode** di setiap akhir task/batch jika ada:
    - perubahan fitur/kode di modul terdaftar
    - update versi modul
    - perubahan status modul (Planned → Production, dll)
@@ -255,7 +260,8 @@ Ini adalah aturan LOKASI paling penting. Salah tempat = project kacau. AI WAJIB 
    - **Monolith:** `{apps}/README.md`
    - **Fullstack:** `{backend}/README.md` dan `{frontend}/README.md`
    - Lihat template di `ai-rules/REPO_README_TEMPLATE.md`
-   - **Hanya update dengan izin eksplisit user**
+   - **AI WAJIB mengusulkan draft perubahan** — user yang memutuskan apakah akan di-apply
+   - **Jangan langsung mengubah file README tanpa persetujuan user**
 9. **WAJIB mengikuti Security Standard** (`ai-rules/security/README.md`) di SEMUA project:
    - **Credential management:** SEMUA secret/credential di `.env` — DILARANG hardcode di kode. Cek Part A.
    - **HTTP security headers:** AI WAJIB setup tanpa diminta (CSP, HSTS, X-Frame-Options, dll). Cek Part B.
@@ -296,7 +302,7 @@ Ini adalah aturan LOKASI paling penting. Salah tempat = project kacau. AI WAJIB 
     - ❌ **DILARANG** menggunakan decorative emojis (🔗🔒🛠️🎨📮🔄📊🚀📝🤖👨‍💻⛔🗑️⚠️ dll)
     - **Alasan:** Konsistensi, profesionalisme, dan compatibility lintas platform
 13. **WAJIB mengikuti Coding Standards** (`ai-rules/coding-standards/CODING_STANDARDS.md`) untuk clean code:
-    - **File size limits:** Controller max 300 baris, Service max 400 baris, Model max 200 baris
+    - **File size limits:** Controller max 1000, Service max 800, Model max 300, Route max 200
     - **Separation of Concerns:** Controller → Service → Repository → Model
     - **Framework conventions:** WAJIB ikuti pattern framework (Laravel Resource Controller, Express middleware, dll)
     - **Refactoring checklist:** WAJIB check sebelum commit (file size, function size, class responsibilities)
@@ -322,9 +328,15 @@ Ini adalah aturan LOKASI paling penting. Salah tempat = project kacau. AI WAJIB 
 
 ## 2) Preflight Wajib (Sebelum Mulai Kerja)
 
-**Selalu `cd` ke folder kode dulu!** (Lihat section  CRITICAL di atas)
+**Selalu verifikasi folder kode sebelum menjalankan git commands!**
 
 ```bash
+# Verifikasi folder kode (sebelum cd)
+ls apps/.git 2>/dev/null && echo "Monolith OK" || \
+ls backend/.git 2>/dev/null && echo "Fullstack backend OK" || \
+echo "FOLDER KODE TIDAK DITEMUKAN — cek project type di ai-rules/README.md"
+
+# Baru cd ke folder kode
 cd apps          # atau cd backend (fullstack)
 git status
 git branch --show-current
@@ -453,6 +465,14 @@ Setelah merge:
 - lakukan smoke test singkat
 - lanjut kerja kembali di `dev`
 
+**Jika merge conflict saat `dev → main`:**
+1. `git merge --abort` — batalkan merge
+2. Merge `main` ke `dev` dulu untuk resolve conflict: `git checkout dev && git merge main`
+3. Resolve semua conflict di branch `dev`
+4. Commit: `git add -A && git commit -m "merge: main -> dev (resolve conflicts)"`
+5. `git push`
+6. Ulangi merge `dev → main` dari langkah awal
+
 > Jika kamu pakai `feat/*`: merge `feat/* → dev` dulu, baru `dev → main`.
 
 ---
@@ -559,9 +579,19 @@ cd apps && git log --oneline --decorate -10
 
 Setiap akhir task, AI WAJIB mengecek dan mengupdate file-file berikut (bila terdampak):
 
+> **PERHATIKAN:** File di `ai-rules/` adalah IMMUTABLE — AI HANYA MEMBACA. Kolom "Kapan Diupdate" untuk file `ai-rules/` berarti "Kapan AI mereview" (membaca ulang), BUKAN "mengubah".
+
+| Area | File | Kapan Direview / Diupdate |
+|------|------|--------------------------|
+| `ai-rules/security/` | `README.md` + semua Part | Saat ada perubahan auth/permission/role — AI BACA ulang guidance |
+| `ai-rules/coding-standards/` | Semua file | Saat menemukan kode baru dengan pattern tidak dikenal — AI BACA ulang guidance |
+| `ai-rules/deployment/` | `README.md`, `git-remote.md`, `ssh-access.md` | Saat environment/infra/deploy step berubah — AI BACA ulang guidance |
+| `ai-rules/testing/` | `README.md` | Saat test framework/setup berubah — AI BACA ulang guidance |
+| `ai-rules/troubleshooting/` | `README.md` | Saat menemukan error non-obvious — AI BACA ulang guidance |
+
 | Area | File | Kapan Diupdate |
-|------|------|---------------|
-| `dev-docs/ai/` | `COMMIT_LOG.md` (indeks) + `commit-logs/YYYY-MM-DD.md` (detail) | SETIAP kali commit+push — wajib |
+|------|------|--------------------------|
+| `dev-docs/ai/` | `COMMIT_LOG.md` (indeks) + `commit-logs/YYYY-MM-DD.md` (detail) | SETIAP kali commit+push — WAJIB |
 | `dev-docs/ai/` | `CURRENT_STATE.md` | Setiap selesai task |
 | `dev-docs/ai/` | `TASKS.md` | Setiap task baru/selesai |
 | `dev-docs/ai/` | `KNOWN_ISSUES.md` | Saat ada issue baru/terselesaikan |
@@ -569,22 +599,17 @@ Setiap akhir task, AI WAJIB mengecek dan mengupdate file-file berikut (bila terd
 | `dev-docs/ai/` | `MODULE_MAP.md` | Saat ada modul baru/berubah |
 | `dev-docs/ai/` | `TECHNICAL_DEBT.md` | Saat ada tech debt baru/terselesaikan |
 | `dev-docs/ai/` | `PROJECT_CONTEXT.md` | Saat ada perubahan stack/struktur |
-| `dev-docs/ai/` | `VERSION.md` | Saat mengisi/menutup `[Unreleased]` di CHANGELOG — rekomendasikan versi sebelum rilis |
+| `dev-docs/ai/` | `VERSION.md` | Saat mengisi/menutup `[Unreleased]` di CHANGELOG |
 | `dev-docs/ai/` | `PROJECT_MENTAL_MODEL.md` | Saat pola arsitektur berubah |
 | `dev-docs/architecture/` | Semua file | Saat ada perubahan desain sistem |
 | `dev-docs/decisions/` | ADR files | Saat ada keputusan arsitektur baru |
-| `dev-docs/modules/` | `*/README.md` + file split (`routes.md`, `controllers.md`, dll) | Saat modul terdampak — IKUTI split-per-concern rule, jangan buat README monster |
-| `ai-rules/testing/` | `README.md` | Saat test framework/setup berubah (READ-ONLY — AI baca guidance, jangan ubah) |
-| `ai-rules/security/` | `README.md` | Saat auth/permission/role berubah |
+| `dev-docs/modules/` | `*/README.md` + file split | Saat modul terdampak — IKUTI split-per-concern rule |
 | `dev-docs/integrations/` | `README.md` | Saat third-party API/integrasi berubah |
-| `ai-rules/deployment/` | `README.md`, `git-remote.md`, `ssh-access.md` (jika ada) | Saat environment/infra/deploy step berubah, repository URL berubah, atau aturan SSH berubah (READ-ONLY — AI baca guidance, jangan ubah) |
-| `prod-docs/docs/operations/` | `repository-access.md` | Saat setup git/deploy key di server production berubah |
-| `ai-rules/troubleshooting/` | `README.md` | Saat menemukan error non-obvious (READ-ONLY — AI baca guidance, jangan ubah) |
-| `dev-docs/postman/` | Collection + Environment + Developer Guide | Saat user minta atau ada developer eksternal yang consume API (mobile/frontend) |
+| `dev-docs/postman/` | Collection + Environment + Developer Guide | Saat ada developer eksternal yang consume API |
 | `dev-docs/CHANGELOG.md` | — | Setiap milestone/sprint selesai |
-| `{apps}/README.md` (monolith) atau `{backend}/README.md` + `{frontend}/README.md` (fullstack) | Repo README | Setiap milestone / perubahan modul signifikan — lihat template di `ai-rules/REPO_README_TEMPLATE.md` |
+| `{apps}/README.md` (monolith) atau `{backend}/README.md` + `{frontend}/README.md` (fullstack) | Repo README | Setiap milestone / perubahan modul signifikan — lihat template `ai-rules/REPO_README_TEMPLATE.md` |
 | `reports/task/` | `YYYY-MM-DD-{task}.md` | Setiap selesai push ke dev / merge ke main — WAJIB |
-| `reports/maintenance/` | `{tahun}/Laporan/` | Setiap scope maintenance selesai (jika MAINTENANCE_ACTIVE: true) |
+| `reports/maintenance/` | `{tahun}/Laporan/` | Setiap scope maintenance selesai |
 
 **Jika tidak ada perubahan dokumentasi:** sebutkan alasannya secara eksplisit di output akhir.
 

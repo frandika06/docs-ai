@@ -38,3 +38,27 @@ Untuk fullstack, tiap entry commit wajib mencantumkan repo (`backend` / `fronten
 | Date | Repo | Commits | File |
 |------|------|---------|------|
 | `{YYYY-MM-DD}` | `{apps / backend / frontend}` | `{jumlah commit}` | [commit-logs/{YYYY-MM-DD}.md](./commit-logs/{YYYY-MM-DD}.md) |
+
+---
+
+## Daily Commit Log Template
+
+> Gunakan template ini untuk setiap file `commit-logs/YYYY-MM-DD.md`
+
+```markdown
+# Commit Log — {YYYY-MM-DD}
+
+## {Repo: apps / backend / frontend}
+
+| # | Time | Hash | Message | Author |
+|---|------|------|---------|--------|
+| 1 | {HH:MM} | {hash_7char} | {commit message} | {AI_model} |
+| 2 | {HH:MM} | {hash_7char} | {commit message} | {AI_model} |
+
+## Summary
+
+- Total commits: {N}
+- Features: {ringkasan fitur yang ditambahkan}
+- Fixes: {ringkasan bug yang difixed}
+- Refactors: {ringkasan refactoring}
+```
