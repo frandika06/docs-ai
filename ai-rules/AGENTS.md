@@ -1,7 +1,7 @@
 # AGENTS.md — AI Agent Working Contract
 
 > **Status:** GUIDANCE FILE — Do NOT replace. This file tells AI agents HOW to work.
-> **When deployed to a real project:** AI akan membaca ini sebagai kontrak kerja, tapi TIDAK boleh mengubah isinya. Yang diubah AI adalah file-file di `dev-docs/`.
+> **When deployed to a real project:** AI akan membaca ini sebagai kontrak kerja, tapi TIDAK boleh mengubah isinya. Yang diubah AI adalah file-file OUTPUT di `planning/` dan `dev-docs/`. AI TIDAK BOLEH mengubah file di `ai-rules/` (immutable templates).
 
 ---
 
@@ -47,21 +47,34 @@ File ini adalah kontrak kerja antara **human developer** dan **AI coding agent**
 ```
 project-root/
 ├── AGENTS.md              ← THIS FILE — kontrak kerja (di root, dibaca pertama AI)
-├── planning/               ← Dokumen sebelum development (PRD, wireframe, dll)
+├── ai-rules/              ← IMMUTABLE — AI NEVER modifies these
+│   ├── AGENTS.md          ← Root AI contract (this file, always at project root)
+│   ├── planning-templates/    ← AI reads these to CREATE output in planning/
+│   ├── dev-docs-ai-templates/ ← AI reads these to CREATE output in dev-docs/ai/
+│   ├── architecture-templates/← AI reads these to CREATE output in dev-docs/architecture/
+│   ├── modules-template/      ← AI reads this to CREATE output in dev-docs/modules/
+│   ├── coding-standards/      ← IMMUTABLE coding rules
+│   ├── security/              ← IMMUTABLE security rules
+│   ├── operations/            ← IMMUTABLE operations guide
+│   ├── deployment/            ← IMMUTABLE deployment guides/templates
+│   ├── reference/             ← READ-ONLY user knowledge
+│   ├── integrations/          ← Integration template
+│   ├── decisions/             ← ADR template
+│   ├── postman/               ← Postman templates
+│   ├── testing/               ← Testing guide
+│   ├── troubleshooting/       ← Troubleshooting guide
+│   ├── TASK_REPORT_RULES.md   ← IMMUTABLE rule
+│   └── TASK_REPORT_TEMPLATE.md
+├── planning/               ← OUTPUT — AI creates planning docs here from ai-rules templates
 ├── revamp/                 ← Dokumen migrasi/rewrite (hanya jika project hasil revamp dari old system)
-├── dev-docs/               ← Living documentation — diupdate AI setiap task
+├── dev-docs/               ← OUTPUT — Living documentation, AI creates/updates from ai-rules templates
 │   ├── CHANGELOG.md
 │   ├── ai/
 │   ├── architecture/
 │   ├── decisions/
-│   ├── deployment/
 │   ├── integrations/
 │   ├── modules/
-│   ├── operations/         ← Server setup & maintenance templates
-│   ├── reference/          ← Knowledge artifacts dari user (DB Excel, SOP, form manual)
-│   ├── security/
-│   ├── testing/
-│   ├── troubleshooting/
+│   ├── postman/
 │   └── temp/
 ├── prod-docs/              ← Template dokumentasi server production (opsional)
 │   ├── AGENTS.md           ← Kontrak kerja AI di server production
@@ -81,6 +94,16 @@ project-root/
 ```
 
 > Untuk fullstack: `apps/` diganti `backend/` dan `frontend/` (masing-masing punya `.git` sendiri).
+
+### IMMUTABLE vs OUTPUT
+
+| Area | Sifat | Diubah Oleh |
+|------|-------|------------|
+| `ai-rules/` | IMMUTABLE — templates & rules | HANYA oleh human developer |
+| `planning/` | OUTPUT — AI creates from ai-rules/planning-templates/ | AI mengisi dari template |
+| `dev-docs/` | OUTPUT — AI creates/updates from ai-rules/ templates | AI mengisi/mengupdate |
+| `reports/` | OUTPUT — task reports | AI membuat laporan |
+| `revamp/` | DATA — migration analysis | Human + AI kolaborasi |
 
 ### Perbedaan dev-docs/ vs prod-docs/
 
@@ -106,6 +129,7 @@ Ini adalah aturan LOKASI paling penting. Salah tempat = project kacau. AI WAJIB 
 | Item | Lokasi | Bisa Dipindah? |
 |------|--------|:---:|
 | `AGENTS.md` | **Project ROOT** (paralel/sejajar dengan `apps/`) | ❌ JANGAN PERNAH |
+| `ai-rules/` | **Project ROOT** (paralel/sejajar dengan `apps/`) | ❌ JANGAN PERNAH — IMMUTABLE, AI hanya baca |
 | `planning/` | **Project ROOT** (paralel/sejajar dengan `apps/`) | ❌ JANGAN PERNAH |
 | `dev-docs/` | **Project ROOT** (paralel/sejajar dengan `apps/`) | ❌ JANGAN PERNAH |
 | `reports/` | **Project ROOT** (paralel/sejajar dengan `apps/`) | ❌ JANGAN PERNAH |
@@ -115,12 +139,13 @@ Ini adalah aturan LOKASI paling penting. Salah tempat = project kacau. AI WAJIB 
 | `{apps}/README.md` | **DI DALAM folder kode** | ✅ Repo README yang muncul di GitHub |
 
 **Aturan emas:** Jika kamu ragu di mana meletakkan file, tanyakan:
-- "Apakah ini dokumentasi DEVELOPMENT (planning, architecture, modules, AI contracts, changelog, version)?" → **Project root**
+- "Apakah ini TEMPLATE/RULE yang bersifat immutable?" → **`ai-rules/`** (AI hanya baca, tidak boleh ubah)
+- "Apakah ini dokumentasi OUTPUT (planning, architecture, modules, AI contracts, changelog, version)?" → **Project root (`planning/` atau `dev-docs/`)**
 - "Apakah ini file KONFIGURASI SERVER (supervisor, systemd, cronjob)?" → **`{apps}/docs/operations/`**
 - "Apakah ini README yang muncul di GitHub repo?" → **`{apps}/README.md`**
 
 **Kenapa harus begini:**
-- `planning/` + `dev-docs/` adalah artefak **HANYA untuk branch `dev`** — dikecualikan saat merge ke `main`
+- `ai-rules/` + `planning/` + `dev-docs/` adalah artefak **HANYA untuk branch `dev`** — dikecualikan saat merge ke `main`
 - `{apps}/docs/operations/` adalah file konfigurasi server — harus masuk ke `main` bersama kode
 - Pemisahan ini memastikan dokumentasi development tidak mencemari branch `main`
 
@@ -128,7 +153,7 @@ Ini adalah aturan LOKASI paling penting. Salah tempat = project kacau. AI WAJIB 
 
 ## 0b) Git Remote & Repository Credentials
 
-**AI WAJIB mengisi `dev-docs/deployment/git-remote.md`** sebelum setup deployment. File ini mendokumentasikan:
+**AI WAJIB membaca `ai-rules/deployment/git-remote.md`** untuk setup deployment. File ini mendokumentasikan:
 
 | Item | Purpose |
 |------|---------|
@@ -142,7 +167,7 @@ Ini adalah aturan LOKASI paling penting. Salah tempat = project kacau. AI WAJIB 
 - Rollback instan dengan `git reset --hard <hash>`
 - AI bisa otomatis deploy: local push → server pull
 
-> **File:** `dev-docs/deployment/git-remote.md` (local template) → `prod-docs/docs/operations/repository-access.md` (server aktual)
+> **File:** `ai-rules/deployment/git-remote.md` (immutable template) → `prod-docs/docs/operations/repository-access.md` (server aktual)
 
 ---
 
@@ -158,18 +183,18 @@ Ini adalah aturan LOKASI paling penting. Salah tempat = project kacau. AI WAJIB 
 
 ---
 
-## 0d) Branch Policy Khusus untuk dev-docs/ dan AGENTS.md
+## 0d) Branch Policy Khusus untuk ai-rules/, dev-docs/, planning/, dan AGENTS.md
 
-**Folder `dev-docs/`, `planning/`, dan file `AGENTS.md` adalah artefak khusus branch development:**
+**Folder `ai-rules/`, `dev-docs/`, `planning/`, dan file `AGENTS.md` adalah artefak khusus branch development:**
 
-- ❌ **DILARANG** commit/push `dev-docs/`, `planning/`, atau `AGENTS.md` ke branch `main`
+- ❌ **DILARANG** commit/push `ai-rules/`, `dev-docs/`, `planning/`, atau `AGENTS.md` ke branch `main`
 - ✅ **HANYA** boleh ada di branch `dev` dan `feat/*`
 -  **Wajib** dihapus saat merge `dev → main`:
   ```bash
   cd apps                                     # atau cd backend (fullstack)
   git merge --no-commit --no-ff dev
-  git restore --source=HEAD --staged --worktree ../dev-docs ../planning ../AGENTS.md
-  git commit -m "merge: dev -> main (exclude dev-docs + planning + AGENTS)"
+  git restore --source=HEAD --staged --worktree ../ai-rules ../dev-docs ../planning ../AGENTS.md
+  git commit -m "merge: dev -> main (exclude ai-rules + dev-docs + planning + AGENTS)"
   ```
 - 🗑️ **Wajib** di `.gitignore` untuk mencegah commit:
   ```gitignore
@@ -197,11 +222,14 @@ Ini adalah aturan LOKASI paling penting. Salah tempat = project kacau. AI WAJIB 
 5. **WAJIB batch kecil**: 1 perubahan kecil → 1 commit → push.
 6. Jika requirement tidak jelas / risiko tinggi / perubahan besar:
    - **STOP → buat rencana singkat → minta persetujuan user.**
-7. **WAJIB sinkronisasi dokumentasi `dev-docs/*` di setiap akhir task/batch**:
-   - review seluruh area `dev-docs/ai`, `dev-docs/architecture`, `dev-docs/decisions`, dan `dev-docs/modules`
-   - update semua file yang terdampak agar tetap up-to-date terhadap implementasi terbaru
-   - jangan lupa update `dev-docs/ai/FINAL_SYSTEM_HANDOVER.md` setelah push ke `dev`
-   - **Jika tidak ada yang perlu diubah, tulis alasan singkat di output akhir**
+7. **WAJIB sinkronisasi dokumentasi OUTPUT `planning/*` dan `dev-docs/*` di setiap akhir task/batch**:
+    - BACA template dari `ai-rules/planning-templates/`, `ai-rules/dev-docs-ai-templates/`, `ai-rules/architecture-templates/`, `ai-rules/modules-template/`
+    - BUAT/UPDATE file OUTPUT di `planning/`, `dev-docs/ai/`, `dev-docs/architecture/`, `dev-docs/modules/`
+    - review seluruh area `dev-docs/ai`, `dev-docs/architecture`, `dev-docs/decisions`, dan `dev-docs/modules`
+    - update semua file yang terdampak agar tetap up-to-date terhadap implementasi terbaru
+    - jangan lupa update `dev-docs/ai/FINAL_SYSTEM_HANDOVER.md` setelah push ke `dev`
+    - **JANGAN UBAH file di `ai-rules/`** — itu immutable templates
+    - **Jika tidak ada yang perlu diubah, tulis alasan singkat di output akhir**
 8. **WAJIB update `README.md` di folder kode** di setiap akhir task/batch jika ada:
    - perubahan fitur/kode di modul terdaftar
    - update versi modul
@@ -209,9 +237,9 @@ Ini adalah aturan LOKASI paling penting. Salah tempat = project kacau. AI WAJIB 
    - **Ini adalah README yang muncul di GitHub repo — bukan `dev-docs/`**
    - **Monolith:** `{apps}/README.md`
    - **Fullstack:** `{backend}/README.md` dan `{frontend}/README.md`
-   - Lihat template di `dev-docs/ai/REPO_README_TEMPLATE.md`
+   - Lihat template di `ai-rules/REPO_README_TEMPLATE.md`
    - **Hanya update dengan izin eksplisit user**
-9. **WAJIB mengikuti Security Standard** (`dev-docs/security/README.md`) di SEMUA project:
+9. **WAJIB mengikuti Security Standard** (`ai-rules/security/README.md`) di SEMUA project:
    - **Credential management:** SEMUA secret/credential di `.env` — DILARANG hardcode di kode. Cek Part A.
    - **HTTP security headers:** AI WAJIB setup tanpa diminta (CSP, HSTS, X-Frame-Options, dll). Cek Part B.
    - **Input validation:** Semua endpoint POST/PUT/DELETE WAJIB validasi input. Cek Part D.
@@ -231,7 +259,7 @@ Ini adalah aturan LOKASI paling penting. Salah tempat = project kacau. AI WAJIB 
       - ❌ **DILARANG** membuat CSS framework custom dari nol
       - ✅ **BOLEH** membuat custom CSS hanya untuk komponen yang tidak ada di framework
     - Lihat detail di `dev-docs/ai/PROJECT_CONTEXT.md` section "UI/UX Template & Framework".
-11. **WAJIB membuat Operations Documentation** (`dev-docs/operations/README.md`) untuk setiap fitur yang butuh setup server:
+11. **WAJIB membuat Operations Documentation** (`ai-rules/operations/README.md`) untuk setiap fitur yang butuh setup server:
     - **Fitur yang WAJIB punya dokumentasi operations:**
       - Queue worker (Redis, RabbitMQ, SQS)
       - Scheduler / Cronjob (daily cleanup, report generation, dll)
@@ -250,7 +278,7 @@ Ini adalah aturan LOKASI paling penting. Salah tempat = project kacau. AI WAJIB 
     - ❌ **DILARANG** menggunakan icons di kode (comments, variable names, UI text, dll)
     - ❌ **DILARANG** menggunakan decorative emojis (🔗🔒🛠️🎨📮🔄📊🚀📝🤖👨‍💻⛔🗑️⚠️ dll)
     - **Alasan:** Konsistensi, profesionalisme, dan compatibility lintas platform
-13. **WAJIB mengikuti Coding Standards** (`dev-docs/ai/CODING_STANDARDS.md`) untuk clean code:
+13. **WAJIB mengikuti Coding Standards** (`ai-rules/coding-standards/CODING_STANDARDS.md`) untuk clean code:
     - **File size limits:** Controller max 300 baris, Service max 400 baris, Model max 200 baris
     - **Separation of Concerns:** Controller → Service → Repository → Model
     - **Framework conventions:** WAJIB ikuti pattern framework (Laravel Resource Controller, Express middleware, dll)
@@ -269,8 +297,8 @@ Ini adalah aturan LOKASI paling penting. Salah tempat = project kacau. AI WAJIB 
       - Troubleshooting (masalah umum dan solusinya)
       - Maintenance (cara update / restart / stop)
     - **Lokasi:** `{apps|backend|frontend}/docs/operations/` — **PENGECUALIAN KHUSUS: HANYA operations docs yang diletakkan di dalam folder kode** (karena berisi config supervisor/systemd/cronjob yang harus ship bersama kode). `dev-docs/` dan `planning/` **TETAP di PROJECT ROOT**, PARALEL dengan `apps/`, JANGAN PERNAH dipindahkan ke dalam `apps/`.
-    - **Template:** Gunakan template di `dev-docs/operations/_templates/`
-    - **Mode:** Default manual-setup (AI buat docs, user jalankan). Auto-setup hanya jika `AUTO_SETUP_OPERATIONS: true` di `dev-docs/deployment/ssh-access.md`
+    - **Template:** Gunakan template di `ai-rules/operations/_templates/`
+    - **Mode:** Default manual-setup (AI buat docs, user jalankan). Auto-setup hanya jika `AUTO_SETUP_OPERATIONS: true` di `ai-rules/deployment/ssh-access.md`
     - AI WAJIB **proaktif** membuat dokumentasi operations — bukan menunggu user meminta.
 
 ---
@@ -394,15 +422,15 @@ git checkout main
 git pull --rebase
 
 git merge --no-commit --no-ff dev
-git restore --source=HEAD --staged --worktree ../dev-docs ../planning ../AGENTS.md
-git commit -m "merge: dev -> main (exclude dev-docs + planning + AGENTS)"
+git restore --source=HEAD --staged --worktree ../ai-rules ../dev-docs ../planning ../AGENTS.md
+git commit -m "merge: dev -> main (exclude ai-rules + dev-docs + planning + AGENTS)"
 git push
 ```
 
 **Aturan branch khusus:**
-- Folder `dev-docs/`, `planning/`, dan file `AGENTS.md` adalah artefak **khusus branch `dev`**.
-- Saat merge ke `main`, ketiganya **wajib dikecualikan** dengan `git restore --source=HEAD --staged --worktree ../dev-docs ../planning ../AGENTS.md` sebelum commit merge.
-- Jangan pernah menambahkan `dev-docs/`, `planning/`, atau `AGENTS.md` ke staging saat merge ke `main`.
+- Folder `ai-rules/`, `dev-docs/`, `planning/`, dan file `AGENTS.md` adalah artefak **khusus branch `dev`**.
+- Saat merge ke `main`, keempatnya **wajib dikecualikan** dengan `git restore --source=HEAD --staged --worktree ../ai-rules ../dev-docs ../planning ../AGENTS.md` sebelum commit merge.
+- Jangan pernah menambahkan `ai-rules/`, `dev-docs/`, `planning/`, atau `AGENTS.md` ke staging saat merge ke `main`.
 
 Setelah merge:
 - lakukan smoke test singkat
@@ -505,7 +533,7 @@ cd apps && git log --oneline --decorate -10
 | `dev-docs/ai/` | `COMMIT_LOG.md` + `commit-logs/` | Hanya indeks. Detail commit split per hari: `commit-logs/YYYY-MM-DD.md` |
 | `dev-docs/ai/` | `TASKS.md` | Hanya task aktif. Done >1 minggu → pindah ke `TASKS-ARCHIVE.md` |
 | `dev-docs/ai/` | `KNOWN_ISSUES.md` | Hanya issue OPEN. Resolved >2 minggu → pindah ke `RESOLVED.md` |
-| `dev-docs/troubleshooting/` | `README.md` | Quick reference + open issues. Resolved → pindah ke `resolved.md` |
+| `ai-rules/troubleshooting/` | `README.md` | Quick reference + open issues. Resolved → pindah ke `resolved.md` |
 | `dev-docs/` | `CHANGELOG.md` | Hanya tahun berjalan. Arsip per tahun: `CHANGELOG-{YYYY}.md` |
 
 **Prinsip:** "Ketika AI membaca file, ia hanya membaca apa yang relevan, bukan semuanya."
@@ -529,15 +557,15 @@ Setiap akhir task, AI WAJIB mengecek dan mengupdate file-file berikut (bila terd
 | `dev-docs/architecture/` | Semua file | Saat ada perubahan desain sistem |
 | `dev-docs/decisions/` | ADR files | Saat ada keputusan arsitektur baru |
 | `dev-docs/modules/` | `*/README.md` + file split (`routes.md`, `controllers.md`, dll) | Saat modul terdampak — IKUTI split-per-concern rule, jangan buat README monster |
-| `dev-docs/testing/` | `README.md` | Saat test framework/setup berubah |
-| `dev-docs/security/` | `README.md` | Saat auth/permission/role berubah |
+| `ai-rules/testing/` | `README.md` | Saat test framework/setup berubah (READ-ONLY — AI baca guidance, jangan ubah) |
+| `ai-rules/security/` | `README.md` | Saat auth/permission/role berubah |
 | `dev-docs/integrations/` | `README.md` | Saat third-party API/integrasi berubah |
-| `dev-docs/deployment/` | `README.md`, `git-remote.md`, `ssh-access.md` (jika ada) | Saat environment/infra/deploy step berubah, repository URL berubah, atau aturan SSH berubah |
+| `ai-rules/deployment/` | `README.md`, `git-remote.md`, `ssh-access.md` (jika ada) | Saat environment/infra/deploy step berubah, repository URL berubah, atau aturan SSH berubah (READ-ONLY — AI baca guidance, jangan ubah) |
 | `prod-docs/docs/operations/` | `repository-access.md` | Saat setup git/deploy key di server production berubah |
-| `dev-docs/troubleshooting/` | `README.md` | SETIAP kali menemukan error non-obvious |
+| `ai-rules/troubleshooting/` | `README.md` | Saat menemukan error non-obvious (READ-ONLY — AI baca guidance, jangan ubah) |
 | `dev-docs/postman/` | Collection + Environment + Developer Guide | Saat user minta atau ada developer eksternal yang consume API (mobile/frontend) |
 | `dev-docs/CHANGELOG.md` | — | Setiap milestone/sprint selesai |
-| `{apps}/README.md` (monolith) atau `{backend}/README.md` + `{frontend}/README.md` (fullstack) | Repo README | Setiap milestone / perubahan modul signifikan — lihat template di `dev-docs/ai/REPO_README_TEMPLATE.md` |
+| `{apps}/README.md` (monolith) atau `{backend}/README.md` + `{frontend}/README.md` (fullstack) | Repo README | Setiap milestone / perubahan modul signifikan — lihat template di `ai-rules/REPO_README_TEMPLATE.md` |
 | `reports/task/` | `YYYY-MM-DD-{task}.md` | Setiap selesai push ke dev / merge ke main — WAJIB |
 | `reports/maintenance/` | `{tahun}/Laporan/` | Setiap scope maintenance selesai (jika MAINTENANCE_ACTIVE: true) |
 
@@ -550,3 +578,4 @@ Setiap akhir task, AI WAJIB mengecek dan mengupdate file-file berikut (bila terd
 **Reminder:** 
 - `main` harus tetap bersih & stabil. Semua kerja AI = `dev` / `feat/*`.
 - **GIT SELALU dari dalam `apps/` (monolith) atau `backend/`/`frontend/` (fullstack).** Jangan dari root!
+- **AI-rules/ adalah IMMUTABLE** — AI HANYA membaca, TIDAK BOLEH mengubah. Output AI di `planning/` dan `dev-docs/`.

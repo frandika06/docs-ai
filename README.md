@@ -8,14 +8,15 @@
 
 Template dokumentasi untuk **vibe coding** — development berbantuan AI di mana AI agent bekerja mandiri dengan kontrak kerja yang jelas. Mencakup seluruh lifecycle project dari perencanaan hingga maintenance.
 
-**3 folder inti + AGENTS.md.example:**
+**4 folder inti + AGENTS.md:**
 
 | Folder | Purpose | Kapan Dipakai |
 |--------|---------|--------------|
-| **`AGENTS.md.example`** | Kontrak kerja AI — rename ke `AGENTS.md` saat dicopy ke project | Selalu (semua skenario) |
+| **`ai-rules/`** | IMMUTABLE — Templates & rules. AI HANYA membaca, TIDAK BOLEH mengubah | Selalu (semua skenario) |
+| **`AGENTS.md`** | Kontrak kerja AI (hasil rename dari `ai-rules/AGENTS.md`) | Selalu (semua skenario) |
 | **`revamp/`** | Analisis old system + rencana migrasi | Revamp 1:1 atau Merger N:1 |
-| **`planning/`** | Cetak biru — apa yang akan dibangun + PROJECT BRIEF | New project atau revamp/merger |
-| **`dev-docs/`** | Living documentation — diupdate AI setiap task | Selalu (semua skenario) |
+| **`planning/`** | OUTPUT — Cetak biru, diisi AI dari template `ai-rules/planning-templates/` | New project atau revamp/merger |
+| **`dev-docs/`** | OUTPUT — Living documentation, diisi/diupdate AI dari template `ai-rules/` | Selalu (semua skenario) |
 
 **Output tambahan (dibuat AI saat runtime):**
 
@@ -44,7 +45,7 @@ flowchart TB
     REVAMP --> REVAMP_FLOW["revamp/ → planning/ → coding → dev-docs/"]
     MERGER --> MERGER_FLOW["revamp/ (merger-plan) → planning/ → coding → dev-docs/"]
     ADOPSI --> ADOPSI_FLOW["dev-docs/ onboarding analysis → coding"]
-    MAINT --> MAINT_FLOW["dev-docs/deployment/ → baca maintenance plan → eksekusi scope"]
+    MAINT --> MAINT_FLOW["ai-rules/deployment/ → baca maintenance plan → eksekusi scope"]
     
     NEW_FLOW --> HUB["dev-docs/ (Living Docs)<br/>AI update setiap task"]
     REVAMP_FLOW --> HUB
@@ -72,7 +73,7 @@ flowchart TB
 | 2 | **Revamp 1:1** | 1 old system direwrite ke 1 new system | `revamp/` → `planning/` → `dev-docs/` | Audit old → gap analysis → blueprint → coding | "Kenapa rewrite? Apa yg berubah?" |
 | 3 | **Merger N:1** | Beberapa aplikasi terpisah digabung ke 1 | `revamp/` (merger-plan) → `planning/` → `dev-docs/` | Audit all apps → overlap check → merge plan → coding | "Mana app target? Mana yg di-drop?" |
 | 4 | **Adopsi** | Existing app, sebelumnya non-vibe | `dev-docs/` saja | Onboarding analysis 10-step → coding | "Monolith atau fullstack? Stack apa?" |
-| 5 | **Maintenance** | Project mature, scheduled maintenance | `dev-docs/deployment/` + `reports/` | Baca maintenance plan → eksekusi scope → laporan | "MAINTENANCE_ACTIVE? Scope apa?" |
+| 5 | **Maintenance** | Project mature, scheduled maintenance | `ai-rules/deployment/` + `reports/` | Baca maintenance plan → eksekusi scope → laporan | "MAINTENANCE_ACTIVE? Scope apa?" |
 
 ### Folder Selection Matrix
 
@@ -111,8 +112,8 @@ flowchart TB
 
 ```bash
 # 1. Copy template ke project baru
-cp -r planning/ dev-docs/ /path/to/new-project/
-cp AGENTS.md.example /path/to/new-project/AGENTS.md
+cp -r ai-rules/ planning/ dev-docs/ /path/to/new-project/
+cp ai-rules/AGENTS.md /path/to/new-project/AGENTS.md
 
 # 2. Copy & isi template brief
 cp planning/_PROJECT_BRIEF_TEMPLATE.md /path/to/new-project/planning/PROJECT_BRIEF.md
@@ -126,8 +127,8 @@ cp planning/_PROJECT_BRIEF_TEMPLATE.md /path/to/new-project/planning/PROJECT_BRI
 
 ```bash
 # 1. Copy template ke project baru
-cp -r planning/ dev-docs/ /path/to/new-project/
-cp AGENTS.md.example /path/to/new-project/AGENTS.md
+cp -r ai-rules/ planning/ dev-docs/ /path/to/new-project/
+cp ai-rules/AGENTS.md /path/to/new-project/AGENTS.md
 
 # 2. Langsung prompt AI tanpa mengisi file apapun:
 "saya mau bikin aplikasi [deskripsi singkat]. Setup project ini untuk vibe coding."
@@ -149,9 +150,8 @@ cp AGENTS.md.example /path/to/new-project/AGENTS.md
 
 ```bash
 # 1. Copy template ke project baru
-cp -r planning/ /path/to/new-project/
-cp -r dev-docs/ /path/to/new-project/
-cp AGENTS.md.example /path/to/new-project/AGENTS.md
+cp -r ai-rules/ planning/ dev-docs/ /path/to/new-project/
+cp ai-rules/AGENTS.md /path/to/new-project/AGENTS.md
 
 # 2. Isi planning/ secara manual atau prompt AI per file
 # 3. AI agent akan membaca AGENTS.md + planning/ pertama kali
@@ -162,8 +162,8 @@ cp AGENTS.md.example /path/to/new-project/AGENTS.md
 
 ```bash
 # 1. Copy semua ke project root
-cp -r revamp/ planning/ dev-docs/ /path/to/project/
-cp AGENTS.md.example /path/to/project/AGENTS.md
+cp -r ai-rules/ revamp/ planning/ dev-docs/ /path/to/project/
+cp ai-rules/AGENTS.md /path/to/project/AGENTS.md
 
 # 2. AI baca revamp/old-system.md → isi audit sistem lama
 # 3. AI isi revamp/gap-analysis.md + migration-strategy.md
@@ -175,9 +175,9 @@ cp AGENTS.md.example /path/to/project/AGENTS.md
 ### Untuk Adopsi Project Existing (Non-Vibe → Vibe)
 
 ```bash
-# 1. Copy hanya dev-docs/ dan AGENTS.md.example (planning/ dan revamp/ tidak perlu)
-cp -r dev-docs/ /path/to/existing-project/
-cp AGENTS.md.example /path/to/existing-project/AGENTS.md
+# 1. Copy ai-rules/ dan dev-docs/ (planning/ dan revamp/ tidak perlu)
+cp -r ai-rules/ dev-docs/ /path/to/existing-project/
+cp ai-rules/AGENTS.md /path/to/existing-project/AGENTS.md
 
 # 2. AI membaca AGENTS.md pertama kali
 # 3. AI melakukan "onboarding analysis":
@@ -207,7 +207,7 @@ cd /root
 mv prod-docs docs-ai  # atau nama lain sesuai preferensi
 
 # 3. Fill in server information
-nano docs-ai/AGENTS.md  # (file ini adalah hasil rename dari AGENTS.md.example)
+nano docs-ai/AGENTS.md  # Kontrak kerja AI di server
 nano docs-ai/docs/README.md  # Update quick reference
 
 # 4. Fill in documentation (ikuti checklist di prod-docs/README.md)
@@ -229,8 +229,8 @@ nano docs-ai/docs/README.md  # Update quick reference
 - Konteks berbeda: development vs operations
 - Audience berbeda: developer vs DevOps/SysAdmin
 
-**Perbedaan dengan dev-docs/operations/:**
-- `dev-docs/operations/` = panduan umum cara setup (template, best practices)
+**Perbedaan dengan ai-rules/operations/:**
+- `ai-rules/operations/` = panduan umum cara setup (template, best practices)
 - `prod-docs/docs/operations/` = dokumentasi spesifik server ini (konfigurasi aktual, credentials, topology)
 
 ---
@@ -240,65 +240,115 @@ nano docs-ai/docs/README.md  # Update quick reference
 ```
 docs-ai/
 ├── README.md                    ← File ini
-├── AGENTS.md.example            ← Kontrak kerja AI (rename ke AGENTS.md saat deploy ke project)
-├── prod-docs/                   ← Template dokumentasi server production
-│   ├── README.md                ← Cara pakai template production
-│   ├── AGENTS.md                ← Kontrak kerja AI di server production
-│   ├── docs/
-│   │   ├── README.md            ← Index dokumentasi teknis server
-│   │   ├── changelog.md         ← Log perubahan teknologi/arsitektur
-│   │   ├── troubleshooting.md   ← Common issues & solutions
-│   │   ├── architecture/
-│   │   │   ├── overview.md      ← Arsitektur umum server
-│   │   │   └── network-topology.md  ← Network setup & routing
-│   │   ├── tech-stack/
-│   │   │   ├── _TEMPLATE.md     ← Template dokumentasi komponen
-│   │   │   └── {app}.md         ← Dokumentasi per aplikasi/komponen
-│   │   └── operations/
-│   │       ├── deployment.md    ← Deployment process
-│   │       ├── backup.md        ← Backup strategy
-│   │       ├── monitoring.md    ← Monitoring & alerting
-│   │       └── security.md      ← Security hardening
-│   └── reports-agents/
-│       ├── changelog.md         ← Audit log semua tasks
-│       ├── _TASK_TEMPLATE.md    ← Template laporan task
-│       ├── _DAILY_SUMMARY_TEMPLATE.md  ← Template daily summary
-│       └── YYYY-MM-DD/          ← Folder per tanggal
+├── AGENTS.md                    ← Root AI contract (copy dari ai-rules/AGENTS.md)
+├── ai-rules/                    ← IMMUTABLE — AI NEVER modifies these
+│   ├── AGENTS.md                ← Root AI contract template
+│   ├── planning-templates/      ← AI uses these to CREATE planning/ output
+│   │   ├── README.md
+│   │   ├── _PROJECT_BRIEF_TEMPLATE.md
+│   │   ├── prd.md
+│   │   ├── architecture.md
+│   │   ├── database.md
+│   │   ├── modules.md
+│   │   ├── api-contract.md
+│   │   ├── wireframe.md
+│   │   ├── timeline.md
+│   │   └── PRE_DEVELOPMENT_CHECKLIST_TEMPLATE.md
+│   ├── dev-docs-ai-templates/   ← AI uses these to CREATE dev-docs/ai/ output
+│   │   ├── AGENTS-template.md
+│   │   ├── PROJECT_CONTEXT-template.md
+│   │   ├── PROJECT_MENTAL_MODEL-template.md
+│   │   ├── MODULE_MAP-template.md
+│   │   ├── CODING_RULES-template.md
+│   │   ├── CURRENT_STATE-template.md
+│   │   ├── FINAL_SYSTEM_HANDOVER-template.md
+│   │   ├── START_HERE-template.md
+│   │   ├── TASKS-template.md
+│   │   ├── TECHNICAL_DEBT-template.md
+│   │   ├── KNOWN_ISSUES-template.md
+│   │   └── VERSION-template.md
+│   ├── architecture-templates/  ← AI uses these to CREATE dev-docs/architecture/
+│   │   ├── api-flow.md
+│   │   ├── backend-structure.md
+│   │   ├── database.md
+│   │   └── frontend-structure.md
+│   ├── modules-template/        ← AI uses this to CREATE dev-docs/modules/
+│   │   └── _template/
+│   │       ├── README.md
+│   │       ├── controllers.md
+│   │       ├── database.md
+│   │       ├── dependencies.md
+│   │       ├── models.md
+│   │       ├── routes.md
+│   │       ├── services.md
+│   │       └── views.md
+│   ├── coding-standards/        ← IMMUTABLE coding rules
+│   ├── security/                ← IMMUTABLE security rules (Part A-Q)
+│   ├── operations/              ← IMMUTABLE operations templates
+│   │   ├── README.md
+│   │   └── _templates/
+│   ├── deployment/              ← IMMUTABLE deployment templates/rules
+│   │   ├── README.md
+│   │   ├── git-remote.md
+│   │   ├── ssh-access.md
+│   │   ├── production-readiness.md
+│   │   └── maintenance/
+│   ├── reference/               ← READ-ONLY user knowledge
+│   │   ├── README.md
+│   │   ├── branding/
+│   │   ├── data-sources/
+│   │   ├── form-dan-dokumen/
+│   │   ├── instrumen/
+│   │   ├── laporan-template/
+│   │   ├── regulasi/
+│   │   └── sop-dan-aturan/
+│   ├── integrations/            ← Integration template
+│   ├── decisions/               ← ADR template
+│   ├── postman/                 ← Postman templates
+│   │   ├── README.md
+│   │   ├── _template-collection.json
+│   │   ├── _template-environment.json
+│   │   └── _template-developer-guide.md
+│   ├── testing/                 ← Testing guide
+│   ├── troubleshooting/         ← Troubleshooting guide
+│   ├── TASK_REPORT_RULES.md     ← IMMUTABLE rule
+│   ├── TASK_REPORT_TEMPLATE.md
+│   ├── REPO_README_TEMPLATE.md
+│   ├── COMMIT_LOG-template.md
+│   ├── TASKS-ARCHIVE-template.md
+│   └── RESOLVED-template.md
+├── planning/                    ← OUTPUT — AI creates files here
+│   └── README.md
 ├── revamp/                      ← Analisis old system + rencana migrasi
 │   ├── README.md
-│   ├── old-system.md             ← Audit sistem lama
-│   ├── gap-analysis.md           ← Gap old vs new
-│   ├── merger-plan.md          ← Merger N:1
-├── planning/                    ← Cetak biru + PROJECT BRIEF
+│   ├── old-system.md
+│   ├── gap-analysis.md
+│   ├── migration-strategy.md
+│   ├── data-migration.md
+│   └── merger-plan.md
+├── dev-docs/                    ← OUTPUT — Living documentation
+│   ├── CHANGELOG.md
+│   ├── ai/                      ← AI fills from ai-rules/dev-docs-ai-templates/
+│   ├── architecture/            ← AI fills from ai-rules/architecture-templates/
+│   ├── modules/                 ← AI fills from ai-rules/modules-template/
+│   ├── integrations/            ← AI fills from ai-rules/integrations/
+│   ├── decisions/               ← AI fills from ai-rules/decisions/
+│   ├── postman/                 ← AI fills from ai-rules/postman/
+│   └── temp/                    ← AI scratchpad
+├── prod-docs/                   ← Template dokumentasi server production
 │   ├── README.md
-│   ├── _PROJECT_BRIEF_TEMPLATE.md  ← Template brief (optional)
-│   ├── prd.md                   ← Product Requirements Document
-│   ├── architecture.md          ← Tech stack + system design
-│   ├── database.md              ← ERD + schema plan
-│   ├── modules.md               ← Module/feature breakdown
-│   ├── api-contract.md          ← API contract (fullstack)
-│   ├── wireframe.md             ← UI/UX plan
-│   └── timeline.md              ← Milestones + release plan
-└── dev-docs/                    ← Living documentation
-    ├── CHANGELOG.md
-    ├── ai/                      ← Onboarding, tracking, laporan, commit log
-    │   ├── REPO_README_TEMPLATE.md  ← Template README untuk folder kode (apps/backend/frontend)
-    │   └── PRE_DEVELOPMENT_CHECKLIST_TEMPLATE.md  ← Checklist template & UI readiness
-    ├── architecture/            ← API flow, backend, frontend, database
-    ├── decisions/               ← ADR template
-    ├── deployment/              ← Deploy + SSH + maintenance
-    ├── integrations/            ← Third-party API docs
-    ├── modules/                 ← Module docs (split-per-concern)
-    ├── operations/              ← Server setup & maintenance docs (supervisor, cronjob, backup)
-    │   ├── README.md
-    │   └── _templates/          ← Template dokumentasi operations
-    ├── postman/                 ← Postman collection & environment templates
-    ├── reference/               ← Knowledge artifacts dari user
-    │   └── template/            ← HTML template UI (Metronic, AdminLTE, dll)
-    ├── security/                ← Auth & security guide (Part A-Q, comprehensive)
-    ├── temp/                    ← AI scratchpad
-    ├── testing/                 ← Testing guide
-    └── troubleshooting/         ← Known gotchas & fixes
+│   ├── AGENTS.md
+│   ├── docs/
+│   │   ├── README.md
+│   │   ├── changelog.md
+│   │   ├── troubleshooting.md
+│   │   ├── architecture/
+│   │   ├── tech-stack/
+│   │   └── operations/
+│   └── reports-agents/
+└── reports/                     ← Laporan task & maintenance
+    ├── task/
+    └── maintenance/
 ```
 
 ---
@@ -307,7 +357,7 @@ docs-ai/
 
 ###  Untuk AI Agent
 - **Onboarding cepat** — `START_HERE.md` sebagai titik masuk
-- **Kontrak kerja jelas** — `AGENTS.md.example` (rename ke `AGENTS.md` saat dicopy ke project) menetapkan batasan dan aturan
+- **Kontrak kerja jelas** — `AGENTS.md` (hasil copy dari `ai-rules/AGENTS.md`) menetapkan batasan dan aturan
 - **Split-per-concern** — file dokumentasi dipecah per aspek agar AI tidak kehabisan context window
 - **Anti-monster rule** — arsip otomatis untuk file yang tumbuh tak terbatas (commit log per hari, changelog per tahun, task archive)
 - **Laporan wajib** — setiap push/merge wajib buat laporan task dengan before-vs-after snapshot
@@ -321,14 +371,14 @@ docs-ai/
 - **Visibility** — lihat semua yang dikerjakan AI via `reports/task/`
 - **Rollback safety** — `COMMIT_LOG.md` dengan hash tiap commit, bisa minta revert spesifik
 - **Maintenance mode** — template maintenance plan dan SOP backup untuk scheduled maintenance
-- **SSH/devops** — aturan akses server via `deployment/ssh-access.md`
+- **SSH/devops** — aturan akses server via `ai-rules/deployment/ssh-access.md`
 - **Production readiness** — bridge document untuk handover dari development ke operations
 
 ---
 
 ##  Bridge Document: Development → Production
 
-**File kunci:** `dev-docs/deployment/production-readiness.md`
+**File kunci:** `ai-rules/deployment/production-readiness.md`
 
 Bridge document adalah mekanisme untuk mentransfer informasi dari development ke production. File ini berisi semua informasi yang dibutuhkan untuk setup server production.
 
@@ -341,14 +391,14 @@ AI WAJIB membuat `production-readiness.md` saat:
 
 ### Isi Bridge Document
 
-| Section | Sumber (dev-docs) | Purpose |
-|---------|-------------------|---------|
-| **Tech Stack Requirements** | `ai/PROJECT_CONTEXT.md` | Versi software yang harus diinstall |
-| **Architecture Diagram** | `architecture/` | Diagram komponen dan network topology |
-| **Database Schema** | `architecture/database.md` | Struktur database dan relasi |
-| **Deployment Process** | `deployment/` | Step-by-step deployment |
-| **Operations Setup** | `operations/` | Supervisor, cronjob, backup scripts |
-| **Security Hardening** | `security/README.md` | Security requirements dan checklist |
+| Section | Sumber | Purpose |
+|---------|--------|---------|
+| **Tech Stack Requirements** | `dev-docs/ai/PROJECT_CONTEXT.md` (output) | Versi software yang harus diinstall |
+| **Architecture Diagram** | `dev-docs/architecture/` (output) | Diagram komponen dan network topology |
+| **Database Schema** | `dev-docs/architecture/database.md` (output) | Struktur database dan relasi |
+| **Deployment Process** | `ai-rules/deployment/` (template) | Step-by-step deployment |
+| **Operations Setup** | `ai-rules/operations/` (template) | Supervisor, cronjob, backup scripts |
+| **Security Hardening** | `ai-rules/security/README.md` (immutable) | Security requirements dan checklist |
 | **Environment Variables** | `.env.example` | Template environment variables |
 | **Pre-Launch Checklist** | - | Checklist lengkap sebelum go-live |
 
@@ -405,7 +455,7 @@ ssh user@server
 
 ##  Security Standards (Mandatory)
 
-**File:** `dev-docs/security/README.md`
+**File:** `ai-rules/security/README.md`
 
 AI WAJIB mematuhi security standards di SEMUA project tanpa diminta. Security standards terdiri dari 17 bagian (Part A-Q):
 
@@ -444,7 +494,7 @@ Sebelum merge ke `main`, AI WAJIB jalankan Security Pre-Merge Checklist (Part Q)
 
 ##  Operations Templates
 
-**Folder:** `dev-docs/operations/_templates/`
+**Folder:** `ai-rules/operations/_templates/`
 
 AI WAJIB membuat dokumentasi operations untuk setiap fitur yang butuh setup di server. Template tersedia untuk:
 
@@ -512,7 +562,7 @@ AI WAJIB membuat dokumentasi operations saat membuat fitur yang:
 
 ##  UI/UX Template Rules
 
-**File:** `AGENTS.md.example` (Rule #10) — rename ke `AGENTS.md` di project
+**File:** `ai-rules/AGENTS.md` (Rule #10) — copy ke `{project-root}/AGENTS.md`
 
 AI WAJIB mengikuti aturan penggunaan template UI/UX:
 
@@ -528,7 +578,7 @@ AI WAJIB mengikuti aturan penggunaan template UI/UX:
 | ❌ **DILARANG** | Override styling template kecuali sangat diperlukan |
 | ✅ **BOLEH** | Extend/customize komponen template jika fitur tidak tersedia |
 
-**Lokasi template:** `dev-docs/reference/template/`
+**Lokasi template:** `ai-rules/reference/template/`
 
 ### Jika User TIDAK Menyediakan HTML Template
 
@@ -541,11 +591,11 @@ AI WAJIB mengikuti aturan penggunaan template UI/UX:
 
 ### Pre-Development Checklist
 
-**File:** `planning/PRE_DEVELOPMENT_CHECKLIST_TEMPLATE.md`
+**File:** `ai-rules/planning-templates/PRE_DEVELOPMENT_CHECKLIST_TEMPLATE.md`
 
 Sebelum mulai coding UI, AI WAJIB verifikasi:
 - [ ] Template HTML sudah disediakan (YA/TIDAK)
-- [ ] Jika YA: Template files sudah ada di `dev-docs/reference/template/`
+- [ ] Jika YA: Template files sudah ada di `ai-rules/reference/template/`
 - [ ] Jika TIDAK: Framework UI sudah dipilih (Bootstrap/Tailwind/dll)
 - [ ] Design system sudah dipahami (color palette, typography, spacing)
 - [ ] Komponen yang akan digunakan sudah di-identify
@@ -554,7 +604,7 @@ Sebelum mulai coding UI, AI WAJIB verifikasi:
 
 ## Postman Templates
 
-**Folder:** `dev-docs/postman/`
+**Folder:** `ai-rules/postman/` (templates) → `dev-docs/postman/` (output)
 
 AI WAJIB membuat Postman documentation jika ada developer eksternal yang akan consume API:
 
@@ -651,7 +701,7 @@ nano docs-ai/docs/README.md
 ##  Prinsip Desain
 
 1. **AI membaca seminimal mungkin** — split-per-concern + anti-monster rule
-2. **AI tidak mengubah kontrak** — file `GUIDANCE` tidak boleh di-overwrite AI
+2. **Immutable templates, mutable output** — `ai-rules/` tidak pernah diubah AI; AI membuat output di `planning/` dan `dev-docs/`
 3. **Human tetap in control** — semua keputusan besar tetap minta persetujuan
 4. **Dokumentasi adalah side-effect** — AI otomatis update docs setiap selesai task
 5. **Stack-agnostic** — placeholder `{cd apps|cd backend}` untuk monolith dan fullstack
@@ -667,11 +717,11 @@ nano docs-ai/docs/README.md
 
 ```bash
 # 1. Copy template
-cp -r planning/ dev-docs/ /path/to/new-project/
-cp AGENTS.md.example /path/to/new-project/AGENTS.md
+cp -r ai-rules/ planning/ dev-docs/ /path/to/new-project/
+cp ai-rules/AGENTS.md /path/to/new-project/AGENTS.md
 
 # 2. Setup PROJECT_BRIEF
-cp planning/_PROJECT_BRIEF_TEMPLATE.md /path/to/new-project/planning/PROJECT_BRIEF.md
+cp ai-rules/planning-templates/_PROJECT_BRIEF_TEMPLATE.md /path/to/new-project/planning/PROJECT_BRIEF.md
 # Edit PROJECT_BRIEF.md
 
 # 3. Prompt AI
@@ -721,10 +771,10 @@ Template ini open-source dan bisa dikembangkan lebih lanjut. Jika ada masukan at
 ---
 
 **Repository:** [github.com/frandika06/docs-ai](https://github.com/frandika06/docs-ai)  
-**Version:** 1.2.0  
-**Last Updated:** 2026-06-09  
+**Version:** 1.3.0  
+**Last Updated:** 2026-06-10  
 **Changelog:**
+- v1.3.0 — Restructured: `ai-rules/` (immutable templates) + `planning/` + `dev-docs/` (output). Separated AI guidance from AI output.
 - v1.2.0 — Bridge document (production-readiness.md), security enforcement (Part A-Q), operations templates, UI/UX template rules, Postman templates
 - v1.1.0 — Production server documentation (prod-docs/), operations documentation system
 - v1.0.0 — Initial release dengan 5 skenario (New, Revamp, Merger, Adopsi, Maintenance)
-, Maintenance)
