@@ -2,6 +2,7 @@
 
 > **Status:** DATA FILE — AI WAJIB mengupdate setelah push ke dev. Ini ringkasan kondisi akhir untuk engineer/AI berikutnya.
 > **Note:** File ini **BOLEH di-include di `main`** sebagai referensi handover untuk deployment/production.
+> **SECURITY:** File ini bisa masuk ke git repo (main branch). **DILARANG** mengandung credential, IP server, password, token, SSH key, connection string, atau secret apapun. Gunakan referensi ke `.env` atau `prod-docs/`.
 
 ---
 
@@ -92,12 +93,14 @@
 
 ## Verification Commands
 
+> **DILARANG** menggunakan IP server atau credential di command. Gunakan `localhost` untuk local commands, atau referensi ke `prod-docs/` untuk server commands.
+
 ```bash
-# Backend
+# Backend (local)
 { cd backend && curl http://localhost:8000/health }
 { cd backend && php artisan about | npm run test | ... }
 
-# Frontend
+# Frontend (local)
 { cd frontend && curl http://localhost:3000 }
 { cd frontend && npm run build | ... }
 ```

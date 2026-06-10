@@ -83,6 +83,18 @@
 | `reports/task/frontend/YYYY-MM-DD-{task}.md` | `ai-rules/TASK_REPORT_TEMPLATE.md` | Laporan task frontend |
 | `reports/maintenance/{tahun}/KAK/*` | `ai-rules/reports-templates/README.md` | KAK maintenance |
 
+### Skenario: Docs Migration (Existing Unstructured Docs)
+
+| File/Folder Output | Template Source | Keterangan |
+|--------------------|----------------|------------|
+| `dev-docs/ai/DOCS_MIGRATION_REPORT.md` | `ai-rules/migration/_OLD_DOCS_AUDIT_TEMPLATE.md` | Laporan audit + mapping + status |
+| `dev-docs/ai/START_HERE.md` | `ai-rules/dev-docs-ai-templates/START_HERE-template.md` | Diupdate dengan info migrasi |
+| `backup/old-docs/` | (tanpa template — copy dari existing) | Backup semua dokumen existing |
+| Semua file output lainnya | `ai-rules/planning-templates/`, `ai-rules/dev-docs-ai-templates/`, dll | Dibuat sesuai mapping konten dari old docs |
+
+> **Panduan lengkap:** `ai-rules/migration/README.md`
+> **Mapping konten:** `ai-rules/migration/_DOCS_MAPPING_TEMPLATE.md`
+
 ## Aturan Emas
 
 1. **AI TIDAK BOLEH mengubah file apapun di `ai-rules/`** -- baca, jangan tulis

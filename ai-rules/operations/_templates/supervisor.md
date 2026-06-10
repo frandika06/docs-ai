@@ -4,6 +4,7 @@
 
 > **Status:** WAJIB jika menggunakan supervisor untuk background process
 > **Purpose:** Dokumentasi setup supervisor untuk {service name}
+> **Output Location:** `{apps|backend|frontend}/docs/operations/supervisor/` — **INSIDE git repo. DILARANG menulis credential aktual. Gunakan referensi .env atau prod-docs/.**
 
 ---
 

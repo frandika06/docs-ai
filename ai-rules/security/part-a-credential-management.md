@@ -16,6 +16,7 @@
 8. **Environment separation** — gunakan `.env.development`, `.env.staging`, `.env.production` yang berbeda. Jangan pakai credential production di development.
 9. **Secret rotation policy** — semua credential sensitif (API keys, JWT secret) WAJIB di-rotate setiap 90 hari untuk production.
 10. **Encryption at rest** — data sensitif di database (PII, financial data, health data) WAJIB di-encrypt menggunakan AES-256 atau setara.
+11. **DILARANG menulis credential aktual di file .md yang ada di dalam folder kode (`apps/`, `backend/`, `frontend/`)** — termasuk file di `{apps}/docs/operations/`, README.md, dan file dokumentasi lainnya. Credential (password, token, API key, SSH key, secret, database username, connection string, server IP) HANYA boleh di `.env`. File .md di folder kode WAJIB menggunakan referensi: `"Lihat .env"` atau `"Stored in .env"` atau placeholder `{value_from_env}`. Pengecualian: file .md di folder documentation di project root (`dev-docs/`, `prod-docs/`, `planning/`, `revamp/`, `reports/`) BOLEH mengandung credential karena berada DI LUAR git repository.
 
 ```bash
 # Contoh benar (.env):
@@ -51,6 +52,24 @@ User::create([
 ```javascript
 // Contoh benar (Node.js):
 const apiKey = process.env.API_KEY; // BUKAN: const apiKey = 'sk-abc123...'
+```
+
+```markdown
+# Contoh benar (.md di dalam folder kode — apps/docs/operations/):
+| Setting | Value |
+|---------|-------|
+| DB Host | localhost |
+| DB Password | See .env: DB_PASSWORD |
+| API Key | See .env: API_KEY |
+| Server IP | See prod-docs/docs/architecture/overview.md |
+
+# Contoh SALAH (.md di dalam folder kode):
+| Setting | Value |
+|---------|-------|
+| DB Host | 10.35.4.60 |          ← DILARANG — IP di .md di git repo
+| DB Password | MyP@ssw0rd123 |    ← DILARANG — password di .md di git repo
+| API Key | sk-abc123... |          ← DILARANG — key di .md di git repo
+| Server IP | 203.0.113.5 |        ← DILARANG — IP di .md di git repo
 ```
 
 **6. File sensitif yang WAJIB di `.gitignore`:**

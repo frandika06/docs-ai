@@ -4,6 +4,7 @@
 
 > **Status:** GUIDANCE FILE — Do NOT replace. File ini adalah kontrak kerja AI agent di server production.
 > **Purpose:** Entry point utama yang dibaca oleh AI agent saat sesi dimulai di server production.
+> **Output Location:** `prod-docs/` — **DI LUAR git repo, di-copy ke server production. Credential dan IP BOLEH di dokumentasi ini karena tidak di-push ke GitHub. Tapi DILARANG di file .md di dalam folder kode (apps/, backend/, frontend/).**
 
 ---
 

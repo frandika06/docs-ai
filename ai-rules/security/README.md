@@ -23,7 +23,7 @@ Standar di bawah ini adalah **minimum security baseline**. AI WAJIB menerapkanny
 
 | Part | Focus | File | Key Rules |
 |------|-------|------|-----------|
-| **A** | Credential & Secret Management | [part-a-credential-management.md](./part-a-credential-management.md) | Semua secret di `.env`, DILARANG hardcode |
+| **A** | Credential & Secret Management | [part-a-credential-management.md](./part-a-credential-management.md) | Semua secret di `.env`, DILARANG hardcode, DILARANG credential di .md di folder kode |
 | **B** | HTTP Security Headers | [part-b-http-security-headers.md](./part-b-http-security-headers.md) | CSP, HSTS, X-Frame-Options — auto-setup by AI |
 | **C** | Authentication & Authorization | [part-c-authentication-authorization.md](./part-c-authentication-authorization.md) | Password hashing, MFA, RBAC |
 | **D** | Input Validation & Output Sanitization | [part-d-input-validation-output-sanitization.md](./part-d-input-validation-output-sanitization.md) | Semua endpoint POST/PUT/DELETE WAJIB validasi |

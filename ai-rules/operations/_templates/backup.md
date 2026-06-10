@@ -2,7 +2,7 @@
 
 > **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
 
-> **Status:** WAJIB untuk semua production database
+> **Output Location:** `{apps|backend|frontend}/docs/operations/scripts/` — **INSIDE git repo. DILARANG menulis credential aktual (password, token, API key, server IP). Gunakan referensi .env atau prod-docs/.**
 > **Purpose:** Dokumentasi setup automatic database backup
 
 ---
@@ -26,8 +26,8 @@
 
 **Check prerequisites:**
 ```bash
-# Check database connection
-mysql -u{user} -p{password} -e "SHOW DATABASES;"
+# Check database connection (credentials from .env)
+source {project_path}/.env && mysql -u$DB_USERNAME -p$DB_PASSWORD -e "SHOW DATABASES;"
 
 # Check compression tool
 which gzip
@@ -155,17 +155,17 @@ ls -lh {backup_directory}/*.sql.gz
 
 **Test restore (IMPORTANT - test on separate database):**
 ```bash
-# Create test database
-mysql -u{user} -p -e "CREATE DATABASE {database_name}_test;"
+# Create test database (credentials from .env)
+source {project_path}/.env && mysql -u$DB_USERNAME -p$DB_PASSWORD -e "CREATE DATABASE ${DB_DATABASE}_test;"
 
 # Restore backup
-gunzip < {backup_file}.sql.gz | mysql -u{user} -p {database_name}_test
+gunzip < {backup_file}.sql.gz | mysql -u$DB_USERNAME -p$DB_PASSWORD ${DB_DATABASE}_test
 
 # Verify data
-mysql -u{user} -p {database_name}_test -e "SHOW TABLES;"
+mysql -u$DB_USERNAME -p$DB_PASSWORD ${DB_DATABASE}_test -e "SHOW TABLES;"
 
 # Cleanup test database
-mysql -u{user} -p -e "DROP DATABASE {database_name}_test;"
+mysql -u$DB_USERNAME -p$DB_PASSWORD -e "DROP DATABASE ${DB_DATABASE}_test;"
 ```
 
 **Check backup logs:**
@@ -189,8 +189,8 @@ sudo ./aws/install
 **Configure AWS credentials:**
 ```bash
 aws configure
-# AWS Access Key ID: {your_access_key}
-# AWS Secret Access Key: {your_secret_key}
+# AWS Access Key ID: See .env: AWS_ACCESS_KEY_ID
+# AWS Secret Access Key: See .env: AWS_SECRET_ACCESS_KEY
 # Default region name: {your_region}
 # Default output format: json
 ```
@@ -223,7 +223,8 @@ sudo mv mc /usr/local/bin/
 
 **Configure MinIO:**
 ```bash
-mc alias set myminio {minio_endpoint} {access_key} {secret_key}
+# Credentials from .env: MINIO_ACCESS_KEY, MINIO_SECRET_KEY
+mc alias set myminio ${MINIO_ENDPOINT} ${MINIO_ACCESS_KEY} ${MINIO_SECRET_KEY}
 ```
 
 **Add to backup script:**
@@ -246,9 +247,9 @@ done
 **Symptom:** Backup file created but size is 0
 
 **Solutions:**
-1. Check database credentials:
+1. Check database credentials (from .env):
    ```bash
-   mysql -u$DB_USER -p$DB_PASS -h$DB_HOST -e "SHOW DATABASES;"
+   source {project_path}/.env && mysql -u$DB_USERNAME -p$DB_PASSWORD -h$DB_HOST -e "SHOW DATABASES;"
    ```
 
 2. Check disk space:
@@ -256,9 +257,9 @@ done
    df -h
    ```
 
-3. Check mysqldump errors:
+3. Check mysqldump errors (credentials from .env):
    ```bash
-   mysqldump -u$DB_USER -p$DB_PASS $DB_NAME > test.sql 2> error.log
+   source {project_path}/.env && mysqldump -u$DB_USERNAME -p$DB_PASSWORD $DB_DATABASE > test.sql 2> error.log
    cat error.log
    ```
 

@@ -44,9 +44,11 @@ MAINTENANCE_YEAR: 2026
 
 ## Server Registry
 
-| SSH Config | Server | IP / Host | Purpose |
-|-----------|--------|-----------|---------|
-| `{ssh-config-name}` | `{deskripsi server}` | `{ip atau hostname}` | `{aplikasi / database / keduanya}` |
+> **SECURITY:** File ini berada di `ai-rules/` (IMMUTABLE template). Output akan dibuat di `prod-docs/` (DI LUAR git repo). IP dan credential BOLEH di prod-docs/ karena tidak di-push ke GitHub. Tapi DILARANG menulis IP/credential di file .md di dalam folder kode (`apps/`, `backend/`, `frontend/`).
+
+| SSH Config | Server | Purpose | Detail Location |
+|-----------|--------|---------|----------------|
+| `{ssh-config-name}` | `{deskripsi server}` | `{aplikasi / database / keduanya}` | See prod-docs/docs/architecture/overview.md |
 
 ---
 
@@ -61,7 +63,7 @@ MAINTENANCE_YEAR: 2026
 1. **DILARANG** mengubah password database di server manapun.
 2. **DILARANG** mengedit file kode langsung di server — semua perubahan via local → git push → server pull.
 3. **DILARANG** menghapus file/data tanpa konfirmasi user.
-4. **DILARANG** menyebutkan SSH config name, IP, atau credential server di laporan manapun (dokumentasi, commit message, output AI). Gunakan istilah generik: "Akses ke server aplikasi" atau "Via akses server database".
+4. **DILARANG** menyebutkan SSH config name, IP, atau credential server di file .md yang ada DI DALAM folder kode (`apps/`, `backend/`, `frontend/`). BOLEH di folder documentation di project root (`prod-docs/`, `dev-docs/`, `reports/`) karena DI LUAR git repo. Gunakan istilah generik di folder kode: "Akses ke server aplikasi" atau "See prod-docs/ for details".
 5. **DILARANG** mengubah credential apapun (SSH key, DB password, API key di server).
 
 ### Kewajiban

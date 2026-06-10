@@ -4,6 +4,7 @@
 
 > **Status:** WAJIB jika aplikasi menggunakan built-in scheduler (Laravel Scheduler, Node-cron, dll)
 > **Purpose:** Dokumentasi setup application-level scheduler
+> **Output Location:** `{apps|backend|frontend}/docs/operations/cronjobs/` — **INSIDE git repo. DILARANG menulis credential aktual. Gunakan referensi .env atau prod-docs/.**
 
 ---
 

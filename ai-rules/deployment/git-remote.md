@@ -40,7 +40,7 @@ Untuk fullstack, deteksi di masing-masing folder:
 
 1. **Token/credentials** di file ini menggunakan placeholder (`{token}`) — nilai aktual JANGAN di-commit
 2. File ini adalah **referensi template** — nilai aktual masuk ke `.env` atau credential store di server
-3. Jika user mengisi token di sini, AI WAJIB mengingatkan: "Token di file ini akan terlihat oleh siapa pun yang akses repository"
+3. Jika user mengisi token di sini, AI WAJIB mengingatkan: "Token di file ini akan terlihat jika file di-push ke git repo. File output dari template ini (prod-docs/) berada DI LUAR git repo — safe untuk credential. Tapi DILARANG menyimpan token di file .md di dalam folder kode (apps/, backend/, frontend/)."
 4. Untuk production: token disimpan di server via `git credential-store`, **bukan** di file project
 
 ---
@@ -303,8 +303,10 @@ echo "SUCCESS: Repository accessible, git-based deploy ready"
 # SSH (jika deploy key sudah di-setup)
 git clone git@github.com:{owner}/{repo}.git /var/www/{app_name}
 
-# HTTPS + Token (jika SSH diblokir)
-git clone https://{token}@github.com/{owner}/{repo}.git /var/www/{app_name}
+# HTTPS + Token (jika SSH diblokir) — token disimpan di credential store, JANGAN inline di command yang masuk git
+git clone https://github.com/{owner}/{repo}.git /var/www/{app_name}
+# Setelah clone, setup credential store untuk auth:
+git config --global credential.helper store
 ```
 
 ### Pull Update (Rutin)

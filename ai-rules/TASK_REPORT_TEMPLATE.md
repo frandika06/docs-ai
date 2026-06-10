@@ -24,6 +24,8 @@ Commit: {hash}
 
 4) Snapshot Kode (Before → After)
 
+> **SECURITY:** DILARANG menyertakan .env values, credential, password, token, atau secret di code snapshot. Mask semua sensitive value: `DB_PASSWORD=***REDACTED***`.
+
 4.1 {judul section — contoh: "Konfigurasi service google"}
 
 File: {path/file}

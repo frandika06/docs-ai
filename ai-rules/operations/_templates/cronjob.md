@@ -4,6 +4,7 @@
 
 > **Status:** WAJIB jika menggunakan cronjob untuk scheduled tasks
 > **Purpose:** Dokumentasi setup cronjob untuk {job name}
+> **Output Location:** `{apps|backend|frontend}/docs/operations/cronjobs/` — **INSIDE git repo. DILARANG menulis credential aktual. Gunakan referensi .env atau prod-docs/.**
 
 ---
 

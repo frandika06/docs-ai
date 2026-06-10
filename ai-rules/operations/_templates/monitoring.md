@@ -2,7 +2,7 @@
 
 > **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
 
-> **Status:** RECOMMENDED untuk production applications
+> **Output Location:** `{apps|backend|frontend}/docs/operations/monitoring/` — **INSIDE git repo. DILARANG menulis credential aktual (password, token, API key, server IP). Gunakan referensi .env atau prod-docs/.**
 > **Purpose:** Dokumentasi setup monitoring, alerting, dan observability
 
 ---
@@ -55,7 +55,8 @@ services:
     ports:
       - "3000:3000"
     environment:
-      - GF_SECURITY_ADMIN_PASSWORD={admin_password}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD}
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER}
     volumes:
       - grafana_data:/var/lib/grafana
     restart: unless-stopped
@@ -101,8 +102,8 @@ docker-compose up -d
 ```
 
 **4. Access:**
-- Prometheus: http://{server_ip}:9090
-- Grafana: http://{server_ip}:3000 (admin/{admin_password})
+- Prometheus: http://localhost:9090
+- Grafana: http://localhost:3000 (credentials: See .env: GRAFANA_ADMIN_USER / GRAFANA_ADMIN_PASSWORD)
 
 ---
 
@@ -307,7 +308,7 @@ func main() {
 
 **1. Access Grafana:**
 ```
-http://{server_ip}:3000
+http://localhost:3000
 ```
 
 **2. Add Prometheus data source:**
@@ -411,10 +412,10 @@ groups:
 
 ```yaml
 global:
-  smtp_smarthost: '{smtp_host}:{smtp_port}'
-  smtp_from: 'alertmanager@example.com'
-  smtp_auth_username: '{smtp_username}'
-  smtp_auth_password: '{smtp_password}'
+  smtp_smarthost: '${SMTP_HOST}:${SMTP_PORT}'
+  smtp_from: '${ALERT_FROM_EMAIL}'
+  smtp_auth_username: '${SMTP_USERNAME}'
+  smtp_auth_password: '${SMTP_PASSWORD}'
 
 route:
   group_by: ['alertname']
@@ -426,12 +427,12 @@ route:
 receivers:
   - name: 'email'
     email_configs:
-      - to: 'admin@example.com'
+      - to: '${ALERT_TO_EMAIL}'
         send_resolved: true
   
   - name: 'slack'
     slack_configs:
-      - api_url: '{slack_webhook_url}'
+      - api_url: '${SLACK_WEBHOOK_URL}'
         channel: '#alerts'
         send_resolved: true
 ```
@@ -442,23 +443,23 @@ receivers:
 
 **1. Check Prometheus targets:**
 ```
-http://{server_ip}:9090/targets
+http://localhost:9090/targets
 ```
 
 **2. Check metrics endpoint:**
 ```bash
-curl http://{app_host}:{metrics_port}/metrics
+curl http://localhost:{metrics_port}/metrics
 ```
 
 **3. Check Grafana dashboards:**
 ```
-http://{server_ip}:3000
+http://localhost:3000
 ```
 
 **4. Test alert:**
 ```bash
 # Trigger test alert
-curl -X POST http://{server_ip}:9090/api/v1/alerts \
+curl -X POST http://localhost:9090/api/v1/alerts \
   -H "Content-Type: application/json" \
   -d '[{"labels":{"alertname":"TestAlert","severity":"test"},"annotations":{"summary":"Test alert"}}]'
 ```
@@ -524,7 +525,7 @@ docker-compose ps
 
 echo "Monitoring stack started"
 echo "Prometheus: http://localhost:9090"
-echo "Grafana: http://localhost:3000 (admin/{admin_password})"
+echo "Grafana: http://localhost:3000 (credentials: See .env)"
 ```
 
 **Run (auto-setup mode):**

@@ -41,7 +41,8 @@ Setiap kali AI membuat fitur yang **butuh setup di server**, AI **WAJIB** membua
 
 > **PERINGATAN LOKASI — BACA SEBELUM MEMBUAT DOKUMENTASI:**
 > - Folder operations `{apps|backend|frontend}/docs/operations/` adalah **PENGECUALIAN KHUSUS** — HANYA untuk config server (supervisor, systemd, cronjob) yang harus ship bersama kode.
-> - File ini (`dev-docs/operations/README.md`) dan template di `_templates/` berada di **PROJECT ROOT** — PARALEL dengan `apps/`, BUKAN di dalamnya.
+> - **SECURITY BOUNDARY:** File di `{apps}/docs/operations/` berada DI DALAM git repo dan WILL di-push ke GitHub. **DILARANG menulis credential aktual** (password, token, API key, SSH key, database username, connection string, server IP). Gunakan referensi ke `.env` atau `prod-docs/`.
+> - File ini (`ai-rules/operations/README.md`) dan template di `_templates/` berada di **IMMUTABLE `ai-rules/`** — AI HANYA MEMBACA.
 > - `dev-docs/`, `planning/`, `AGENTS.md` **TETAP di PROJECT ROOT sejajar dengan `apps/`** — JANGAN PERNAH dipindahkan ke dalam `apps/`.
 
 **Struktur folder (DI DALAM folder kode — HANYA untuk operations output):**
@@ -176,11 +177,14 @@ sudo systemctl status {project}-worker
 #!/bin/bash
 # docs/operations/scripts/backup-database.sh
 
+# Load environment variables — NEVER hardcode credentials in scripts inside git repo
+source /path/to/project/.env
+
 BACKUP_DIR="/path/to/backups"
 DATE=$(date +%Y%m%d_%H%M%S)
-DB_NAME="your_database"
-DB_USER="your_user"
-DB_PASS="your_password"
+DB_NAME="$DB_DATABASE"
+DB_USER="$DB_USERNAME"
+DB_PASS="$DB_PASSWORD"
 
 mkdir -p $BACKUP_DIR
 

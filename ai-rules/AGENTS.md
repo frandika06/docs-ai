@@ -138,7 +138,9 @@ project-root/
 **Kapan pakai prod-docs/:**
 - Copy `prod-docs/` ke server production (biasanya ke `/root/` atau `/opt/docs/`)
 - AI agent yang maintenance server akan baca dokumentasi ini
-- Berisi informasi aktual server (IP, credentials, topology, backup schedule, dll)
+- Berisi informasi aktual server (topology, backup schedule, service status, dll)
+- **Credential aktual (password, token, API key, SSH key) BOLEH di prod-docs/ karena folder ini DI LUAR git repo** — tidak akan di-push ke GitHub
+- **DILARANG menulis credential aktual di file .md yang ada di dalam folder kode (`apps/`, `backend/`, `frontend/`)** — credential di folder kode HANYA boleh di `.env`
 
 ---
 
@@ -229,6 +231,7 @@ Ini adalah aturan LOKASI paling penting. Salah tempat = project kacau. AI WAJIB 
   - `FINAL_SYSTEM_HANDOVER.md` **boleh di-include** di `main`
   - File ini adalah reference handover untuk engineer/AI agent baru
   - Tidak mengandung data development atau kontrak kerja internal
+  - **DILARANG** mengandung credential, IP server, atau secret apapun — hanya referensi ke `.env` atau `prod-docs/`
 
 ---
 
@@ -323,6 +326,12 @@ Ini adalah aturan LOKASI paling penting. Salah tempat = project kacau. AI WAJIB 
     - **Template:** Gunakan template di `ai-rules/operations/_templates/`
     - **Mode:** Default manual-setup (AI buat docs, user jalankan). Auto-setup hanya jika `AUTO_SETUP_OPERATIONS: true` di `ai-rules/deployment/ssh-access.md`
     - AI WAJIB **proaktif** membuat dokumentasi operations — bukan menunggu user meminta.
+14. **DILARANG menulis credential aktual di file .md di dalam folder kode** (`apps/`, `backend/`, `frontend/`):
+    - File di `{apps}/docs/operations/` berada DI DALAM git repo dan WILL di-push ke GitHub
+    - **DILARANG** menulis: password, token, API key, SSH key, secret, database username, connection string aktual, server IP aktual
+    - **WAJIB** gunakan referensi: `"See .env: DB_PASSWORD"`, `"Stored in .env"`, placeholder `{value_from_env}`, atau `"See prod-docs/ for details"`
+    - **BOLEH** menulis: localhost, service name, port number (tanpa credential), deskripsi umum
+    - **Pengecualian:** file .md di folder documentation di project root (`dev-docs/`, `prod-docs/`, `planning/`, `revamp/`, `reports/`) BOLEH mengandung credential karena DI LUAR git repo
 
 ---
 

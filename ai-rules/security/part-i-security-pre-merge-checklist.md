@@ -9,6 +9,7 @@
 **Credential & Environment:**
 - [ ] Secret scanning: `trufflehog filesystem --since-commit HEAD~10` atau `gitleaks detect --source .`
 - [ ] Tidak ada hardcoded credentials di code
+- [ ] Tidak ada credential aktual (password, token, API key, SSH key, IP, database username, connection string) di file .md di dalam folder kode: `grep -rnE '(password|secret|token|key|credential|IP|host).*[:=].*[^\{]' apps/docs/` (exclude template placeholders `{...}`)
 - [ ] `.env` files di `.gitignore`
 - [ ] `.env.example` up-to-date dengan semua required variables
 - [ ] Environment variables tidak mengandung production secrets

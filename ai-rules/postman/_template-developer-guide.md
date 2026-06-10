@@ -28,7 +28,7 @@
 | Item | Detail |
 |------|--------|
 | Method | `{Bearer Token / JWT / Sanctum / Session}` |
-| Token Header | `Authorization: Bearer {token}` |
+| Token Header | `Authorization: Bearer {your_token}` |
 | Token Source | `POST /api/v1/auth/login` |
 | Token Expiry | `{durasi}` |
 | Rate Limit | `{limit}` |
@@ -47,7 +47,7 @@
 ```bash
 curl -X POST {{base_url}}/api/v1/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"username":"test@mail.com","password":"secret","device_name":"MyApp"}'
+  -d '{"username":"your_username","password":"your_password","device_name":"MyApp"}'
 ```
 
 Response:

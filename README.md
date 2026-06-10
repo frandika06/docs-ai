@@ -1,6 +1,6 @@
 # docs-ai — AI Vibe Coding Documentation Template
 
-> **Version:** 1.3.0 — Single source: `ai-rules/`. All other folders are AI-generated output.
+> **Version:** 1.4.0 — Single source: `ai-rules/`. All other folders are AI-generated output.
 > **Repository:** [github.com/frandika06/docs-ai](https://github.com/frandika06/docs-ai)
 
 ---
@@ -47,12 +47,13 @@ docs-ai/
     ├── security/                 ← Security standards (17 Part)
     ├── operations/               ← Ops templates
     ├── deployment/               ← Deploy rules/templates
+    ├── migration/               ← Docs migration guides
     └── ... (postman, testing, troubleshooting, dll)
 ```
 
 ---
 
-## 5 Skenario
+## 6 Skenario
 
 ### Decision Matrix
 
@@ -63,6 +64,7 @@ docs-ai/
 | 3 | **Merger N:1** | N apps → 1 app | `revamp/`, `planning/`, `dev-docs/` | Lihat di bawah |
 | 4 | **Adopsi** | Existing app non-vibe | `dev-docs/` | Lihat di bawah |
 | 5 | **Maintenance** | Production app | `reports/` | Lihat di bawah |
+| 6 | **Docs Migration** | Existing unstructured docs → template | `planning/`, `dev-docs/`, `prod-docs/`, `backup/old-docs/` | Lihat di bawah |
 
 ---
 
@@ -161,6 +163,42 @@ Baca AGENTS.md, lalu:
 6. Backup production WAJIB sebagai scope pertama
 
 Lingkup: [sebutkan — misal: upgrade Laravel 10→11, security audit, performance tuning]
+```
+
+### Skenario 6: Docs Migration (Restrukturisasi Dokumentasi Existing)
+
+```
+Saya punya project existing di /path/to/project yang sudah ada dokumentasi,
+tapi belum terstruktur. Dokumentasi ada di folder: [docs/], [wiki/], [README].
+Stack: [sebutkan — Laravel monolith / Go + React fullstack]. Project type: [monolith/fullstack].
+
+Saya mau migrasikan dokumentasi existing ke struktur docs-ai.
+Copy-kan ai-rules/ ke project tersebut, lalu baca AGENTS.md dan
+ai-rules/migration/README.md, lalu:
+1. Audit semua dokumentasi existing
+2. Backup ke backup/old-docs/
+3. Map konten ke folder output sesuai ai-rules/migration/_DOCS_MAPPING_TEMPLATE.md
+4. Ekstrak info dari old docs → isi file output (planning/, dev-docs/, prod-docs/)
+5. Buat DOCS_MIGRATION_REPORT.md di dev-docs/ai/
+6. Update START_HERE.md dengan informasi hasil migrasi
+7. Laporkan gaps yang butuh klarifikasi
+```
+
+**Setelah migrasi selesai:**
+
+```
+Review DOCS_MIGRATION_REPORT.md yang baru dibuat. Jawab pertanyaan di section Gaps & Ambiguities.
+Setelah itu, lanjut isi file-file yang masih kosong.
+```
+
+**Migrasi dari spesifik format:**
+
+```
+Saya punya dokumentasi di [Google Docs / Notion / Confluence / wiki] yang sudah
+saya export ke .md di folder /path/to/docs-export/.
+
+Baca ai-rules/migration/README.md, lalu migrasikan semua konten
+ke struktur docs-ai.
 ```
 
 ---
@@ -380,11 +418,13 @@ Baca AGENTS.md. Lakukan hardening:
 6. **Security by default** — AI WAJIB terapkan security standards tanpa diminta
 7. **Bridge document** — mekanisme transfer informasi dari development ke production
 8. **Operations-first** — setiap fitur yang butuh deployment WAJIB punya dokumentasi ops
+9. **Credential boundary** — credential di folder kode (`apps/`, `backend/`, `frontend/`) HANYA di `.env`. DILARANG di file .md yang masuk git. Credential BOLEH di dokumentasi folder root (`prod-docs/`, `dev-docs/`) karena DI LUAR git repo.
 
 ---
 
 ## Changelog
 
+- **v1.4.0** — Security overhaul: credential boundary rule (Part A rule #11), .md credential grep di pre-merge checklist, operations templates menggunakan .env references bukan inline credentials, INSIDE/OUTSIDE git location labels di templates, resolve ssh-access.md IP contradiction, FINAL_SYSTEM_HANDOVER content restriction, NoSQL Injection + ReDoS + LDAP Injection + SRI + Cookie Security di Part B/D, Postman environment credential fix. Tambah Skenario 6: Docs Migration (audit + mapping + migrasi dokumentasi unstructured ke template structure)
 - **v1.3.0** — Restruktur total: `ai-rules/` sebagai satu-satunya source immutable. Semua folder output dibuat AI dari template. Tambah sample prompts untuk 5 skenario + 5 skenario referensi.
 - v1.2.0 — Bridge document, security enforcement (Part A-Q), operations templates, UI/UX rules, Postman templates
 - v1.1.0 — Production server documentation (prod-docs/), operations documentation system

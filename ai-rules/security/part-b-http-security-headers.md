@@ -19,6 +19,28 @@ Security headers HARUS dikonfigurasi di web server atau middleware framework. AI
 | `Cross-Origin-Embedder-Policy` | `require-corp` | Mencegah cross-origin resource loading |
 | `Cross-Origin-Resource-Policy` | `same-origin` | Mencegah cross-origin resource theft |
 
+**Additional headers:**
+| Header | Value | Purpose |
+|--------|-------|---------|
+| `X-Permitted-Cross-Domain-Policies` | `none` | Mencegah Flash/PDF cross-domain access |
+| `Clear-Site-Data` | `"cache", "cookies", "storage"` (on logout endpoint) | Clear all browser data saat user logout |
+
+### Cookie Security Attributes
+
+Semua cookie WAJIB memiliki atribut security:
+| Attribute | Purpose |
+|-----------|---------|
+| `Secure` | Cookie hanya dikirim via HTTPS |
+| `HttpOnly` | JavaScript TIDAK bisa access cookie (XSS protection) |
+| `SameSite=Strict` atau `Lax` | Mencegah CSRF via cross-site request |
+
+```php
+// Laravel — cookie security (config/session.php)
+'secure' => env('SESSION_SECURE', true), // HTTPS only
+'http_only' => true,                     // No JS access
+'same_site' => 'lax',                    // CSRF protection
+```
+
 **Note:** `X-XSS-Protection` sudah deprecated di browser modern (Chrome menghapusnya 2019). Jangan gunakan.
 
 ### Content Security Policy (CSP)
@@ -39,6 +61,25 @@ add_header Content-Security-Policy-Report-Only "default-src 'self'; report-uri /
 ```nginx
 # Gunakan nonce atau hash, JANGAN unsafe-inline
 add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'nonce-{random}';" always;
+```
+
+### Subresource Integrity (SRI)
+
+**WAJIB** untuk external scripts/styles yang di-load dari CDN:
+
+```html
+<!-- Contoh benar: SRI pada external resource -->
+<script src="https://cdn.example.com/library.js"
+        integrity="sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC"
+        crossorigin="anonymous"></script>
+
+<!-- Contoh SALAH: tanpa SRI — jika CDN compromised, attacker inject malicious code -->
+<script src="https://cdn.example.com/library.js"></script>
+```
+
+**Generate SRI hash:**
+```bash
+curl https://cdn.example.com/library.js | openssl dgst -sha384 -binary | openssl base64 -A
 ```
 
 ```php

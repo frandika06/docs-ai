@@ -19,6 +19,10 @@
 | **XXE (XML External Entity)** | Disable external entities di XML parser. Gunakan `LIBXML_NOENT` = false |
 | **Command Injection** | JANGAN gunakan `exec()`, `system()`, `shell_exec()` dengan user input. Jika perlu, gunakan array argument, bukan string |
 | **Race Conditions** | Gunakan database locks (FOR UPDATE) atau atomic operations untuk payment/inventory. Jangan check-then-act tanpa lock |
+| **NoSQL Injection** | Validasi dan sanitize input untuk MongoDB, Firestore, dan document-based DB. Gunakan query operators yang aman, JANGAN concat user input ke query filter |
+| **ReDoS (Regular Expression Denial of Service)** | Hindari regex pattern yang bisa exponential backtracking (nested quantifiers, overlapping groups). Gunakan atomic groups atau time-limited regex engine |
+| **LDAP Injection** | Escape special characters (`*`, `(`, `)`, `\`, `/`) di LDAP query input. Gunakan parameterized LDAP queries |
+| **Content-Type Validation** | Enforce Content-Type header pada request body (JSON API = `application/json`). Reject request dengan wrong Content-Type |
 
 ### Output
 

@@ -9,13 +9,13 @@
     },
     {
       "key": "username",
-      "value": "{default_username}",
+      "value": "",
       "type": "default",
       "enabled": true
     },
     {
       "key": "password",
-      "value": "{default_password}",
+      "value": "",
       "type": "secret",
       "enabled": true
     },
