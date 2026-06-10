@@ -1,7 +1,8 @@
 # SSH Access & DevOps Rules
 
 > **Status:** DATA FILE — HANYA dibuat jika project membutuhkan akses server via SSH. Jika tidak ada server, file ini TIDAK perlu dibuat.
-> **Purpose:** Aturan akses SSH dari local MacBook ke server production. AI agent dari local bisa bertindak sebagai DevOps.
+> **Purpose:** Aturan akses SSH dari local ke server production. **File ini mengatur "AI masuk ke server"** — bukan "server ambil kode dari git".
+> **Beda dengan git-remote.md:** `ssh-access.md` = local → server. `git-remote.md` = server → git repo. Keduanya bisa ada secara independen.
 
 ---
 
@@ -140,23 +141,27 @@ Folder maintenance ada di **root project** (bukan di dalam `dev-docs/`):
 
 ---
 
-## GitHub Access (HTTPS — Jika Server Memblokir SSH)
+## Git Repository Access di Server
 
-| Item | Value |
-|------|-------|
-| Remote URL | `{remote_url}` |
-| Username | `{username}` |
-| Token | `{token} — JANGAN COMMIT}` |
-| Berlaku s/d | `{expiry}` |
-| Koneksi | HTTPS |
+> **Untuk setup repository di server** (clone, pull, deploy key, token), lihat: **[git-remote.md](./git-remote.md)**
 
-> **Lihat dokumentasi lengkap:** [git-remote.md](./git-remote.md) — auto-detection remote, mode SSH vs HTTPS, deploy key setup, credential store, webhook auto-deploy.
+File `git-remote.md` mengatur bagaimana server production mengakses git repository:
+- Auto-detection remote URL dari local project
+- Pilihan auth: SSH deploy key vs HTTPS token
+- Setup credential store di server
+- Migrasi dari SFTP/drag-drop ke git-based deploy
 
-**Aturan Token:**
-1. Token dipasang di server via `git credential store`
-2. Token **tidak boleh** di-commit ke repository manapun
-3. Token disimpan di file ini sebagai referensi (file ini di luar repo git — di root project)
-4. **AI WAJIB:** deteksi remote URL dari `cd {folder_kode} && git remote -v` → isi ke `git-remote.md`
+**Hubungan antar file:**
+
+| File | Arah | Fungsi |
+|------|------|--------|
+| `ssh-access.md` (file ini) | Local → Server | AI SSH ke server, jalankan perintah |
+| `git-remote.md` | Server → Git Repo | Server clone/pull kode dari GitHub/GitLab |
+
+**Kapan keduanya dibutuhkan:**
+- AI butuh SSH ke server **dan** server butuh akses ke git repo → pakai keduanya
+- Server sudah punya akses ke git, AI tinggal SSH → cukup `ssh-access.md`
+- Server belum ada, AI setup dari nol → pakai keduanya
 
 ---
 

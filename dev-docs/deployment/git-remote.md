@@ -1,7 +1,8 @@
 # Git Remote & Repository Access
 
 > **Status:** GUIDANCE + DATA FILE — AI auto-deteksi dari local project, atau user mengisi manual.
-> **Purpose:** Single source of truth untuk akses git repository (local, staging, production). AI menggunakan file ini untuk clone, pull, push, dan setup deployment dari version control — menggantikan SFTP/drag-drop manual.
+> **Purpose:** Single source of truth untuk akses git repository. **File ini mengatur "server ambil kode dari git"** — bukan "AI masuk ke server".
+> **Beda dengan ssh-access.md:** `git-remote.md` = server → git repo. `ssh-access.md` = local → server. Keduanya bisa ada secara independen.
 
 ---
 
