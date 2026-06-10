@@ -2,6 +2,7 @@
 
 > **Status:** DATA FILE — AI WAJIB mengupdate setiap akhir task. Ini adalah snapshot kondisi development terkini.
 > **Purpose:** Single source of truth untuk tahu "apa yang sedang terjadi sekarang" di project.
+> **Related:** [TASKS.md](./TASKS.md) (task aktif) · [CHANGELOG.md](../CHANGELOG.md) (log kronologis) · [VERSION.md](./VERSION.md) (versi rilis)
 
 ---
 

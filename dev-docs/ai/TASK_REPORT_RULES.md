@@ -25,9 +25,9 @@ Laporan task disimpan di **root project** (bukan di dalam `dev-docs/`):
 └── reports/
     ├── task/
     │   ├── backend/                           ← Laporan task backend
-    │   │   └── YYYY-MM-DD-{nama-task}.txt
+    │   │   └── YYYY-MM-DD-{nama-task}.md
     │   └── frontend/                          ← Laporan task frontend
-    │       └── YYYY-MM-DD-{nama-task}.txt
+    │       └── YYYY-MM-DD-{nama-task}.md
     └── maintenance/                           ← Laporan maintenance (jika MAINTENANCE_ACTIVE: true)
         └── {tahun}/
             ├── KAK/
@@ -36,9 +36,9 @@ Laporan task disimpan di **root project** (bukan di dalam `dev-docs/`):
 
 ### Aturan Penamaan File
 
-- Format: **`YYYY-MM-DD-{nama-task}.txt`**
+- Format: **`YYYY-MM-DD-{nama-task}.md`**
 - `{nama-task}`: deskripsi singkat dengan tanda hubung (kebab-case)
-- Contoh: `2026-04-17-add-menu-laporan-pembelajaran-digital.txt`
+- Contoh: `2026-04-17-add-menu-laporan-pembelajaran-digital.md`
 
 ### Aturan Pemisahan BE/FE
 
@@ -58,7 +58,7 @@ Lihat template lengkap di `TASK_REPORT_TEMPLATE.md`. Isi minimal:
 
 ### Aturan Penulisan
 
-- Gunakan format **Markdown di dalam file `.txt`** (CMS convention)
+- Gunakan format **Markdown** (`.md`)
 - Snapshot kode dalam code block ``````
 - Before vs After diutamakan — gunakan `git diff` atau `git show` untuk mendapatkannya
 - Jika before tidak tersedia (file baru), cukup sertakan after

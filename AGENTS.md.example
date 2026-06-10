@@ -69,7 +69,7 @@ project-root/
 │   └── reports-agents/     ← Audit log tasks di server
 ├── reports/                ← Laporan task & maintenance — di root project
 │   ├── task/
-│   │   ├── backend/       ← Laporan task backend (YYYY-MM-DD-{task}.txt)
+│   │   ├── backend/       ← Laporan task backend (YYYY-MM-DD-{task}.md)
 │   │   └── frontend/      ← Laporan task frontend
 │   └── maintenance/       ← Laporan maintenance tahunan (jika MAINTENANCE_ACTIVE: true)
 │       └── {tahun}/
@@ -511,7 +511,7 @@ Setiap akhir task, AI WAJIB mengecek dan mengupdate file-file berikut (bila terd
 | `dev-docs/postman/` | Collection + Environment + Developer Guide | Saat user minta atau ada developer eksternal yang consume API (mobile/frontend) |
 | `dev-docs/CHANGELOG.md` | — | Setiap milestone/sprint selesai |
 | `{apps}/README.md` (monolith) atau `{backend}/README.md` + `{frontend}/README.md` (fullstack) | Repo README | Setiap milestone / perubahan modul signifikan — lihat template di `dev-docs/ai/REPO_README_TEMPLATE.md` |
-| `reports/task/` | `YYYY-MM-DD-{task}.txt` | Setiap selesai push ke dev / merge ke main — WAJIB |
+| `reports/task/` | `YYYY-MM-DD-{task}.md` | Setiap selesai push ke dev / merge ke main — WAJIB |
 | `reports/maintenance/` | `{tahun}/Laporan/` | Setiap scope maintenance selesai (jika MAINTENANCE_ACTIVE: true) |
 
 **Jika tidak ada perubahan dokumentasi:** sebutkan alasannya secara eksplisit di output akhir.

@@ -27,6 +27,8 @@
 |------|--------|---------|------------|
 | `{apps — monolith} / {backend — fullstack} / {frontend — fullstack}` | `dev` | `{versi_terbaru}` | `{hash}` |
 
+> **Version diambil dari:** `VERSION.md` — lihat section "Current Version".
+
 | Project Type | `{Monolith / Fullstack}` |
 | Last Updated | `{YYYY-MM-DD HH:mm}` |
 | Handover Agent | `{model_AI_yang_terakhir_bekerja}` |

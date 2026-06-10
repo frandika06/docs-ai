@@ -114,8 +114,10 @@ Untuk memahami codebase ini, baca dengan urutan:
 9. `TASKS.md` — Task aktif dan prioritas
 10. `KNOWN_ISSUES.md` — Issue yang diketahui
 11. `TECHNICAL_DEBT.md` — Utang teknis
-12. `../decisions/` — ADR untuk keputusan arsitektur
-13. `../modules/` — Dokumentasi per modul
+12. `VERSION.md` — Versi saat ini dan rekomendasi versi rilis
+13. `../deployment/git-remote.md` — Repository access dan deploy setup
+14. `../decisions/` — ADR untuk keputusan arsitektur
+15. `../modules/` — Dokumentasi per modul
 
 ---
 
