@@ -39,12 +39,17 @@ Setiap kali AI membuat fitur yang **butuh setup di server**, AI **WAJIB** membua
 
 ### Dimana Dokumentasi Disimpan?
 
-**Struktur folder:**
+> **PERINGATAN LOKASI — BACA SEBELUM MEMBUAT DOKUMENTASI:**
+> - Folder operations `{apps|backend|frontend}/docs/operations/` adalah **PENGECUALIAN KHUSUS** — HANYA untuk config server (supervisor, systemd, cronjob) yang harus ship bersama kode.
+> - File ini (`dev-docs/operations/README.md`) dan template di `_templates/` berada di **PROJECT ROOT** — PARALEL dengan `apps/`, BUKAN di dalamnya.
+> - `dev-docs/`, `planning/`, `AGENTS.md` **TETAP di PROJECT ROOT sejajar dengan `apps/`** — JANGAN PERNAH dipindahkan ke dalam `apps/`.
+
+**Struktur folder (DI DALAM folder kode — HANYA untuk operations output):**
 ```
 {apps|backend|frontend}/
 ├── docs/
 │   └── operations/
-│       ├── README.md              ← File ini (overview)
+│       ├── README.md              ← Overview (isi AI)
 │       ├── supervisor/            ← Config supervisor
 │       ├── cronjobs/              ← Cronjob setup
 │       ├── scripts/               ← Script operasional

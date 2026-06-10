@@ -99,7 +99,34 @@ project-root/
 
 ---
 
-## 0a) Git Remote & Repository Credentials
+## 0a) CRITICAL: Root vs Inside apps/ — JANGAN CAMPUR
+
+Ini adalah aturan LOKASI paling penting. Salah tempat = project kacau. AI WAJIB menghapal ini.
+
+| Item | Lokasi | Bisa Dipindah? |
+|------|--------|:---:|
+| `AGENTS.md` | **Project ROOT** (paralel/sejajar dengan `apps/`) | ❌ JANGAN PERNAH |
+| `planning/` | **Project ROOT** (paralel/sejajar dengan `apps/`) | ❌ JANGAN PERNAH |
+| `dev-docs/` | **Project ROOT** (paralel/sejajar dengan `apps/`) | ❌ JANGAN PERNAH |
+| `reports/` | **Project ROOT** (paralel/sejajar dengan `apps/`) | ❌ JANGAN PERNAH |
+| `prod-docs/` | **Project ROOT** (paralel/sejajar dengan `apps/`) | ❌ JANGAN PERNAH |
+| `revamp/` | **Project ROOT** (paralel/sejajar dengan `apps/`) | ❌ JANGAN PERNAH |
+| `{apps}/docs/operations/` | **DI DALAM folder kode** | ✅ PENGECUALIAN KHUSUS — hanya operations docs (supervisor/systemd/cronjob config) |
+| `{apps}/README.md` | **DI DALAM folder kode** | ✅ Repo README yang muncul di GitHub |
+
+**Aturan emas:** Jika kamu ragu di mana meletakkan file, tanyakan:
+- "Apakah ini dokumentasi DEVELOPMENT (planning, architecture, modules, AI contracts, changelog, version)?" → **Project root**
+- "Apakah ini file KONFIGURASI SERVER (supervisor, systemd, cronjob)?" → **`{apps}/docs/operations/`**
+- "Apakah ini README yang muncul di GitHub repo?" → **`{apps}/README.md`**
+
+**Kenapa harus begini:**
+- `planning/` + `dev-docs/` adalah artefak **HANYA untuk branch `dev`** — dikecualikan saat merge ke `main`
+- `{apps}/docs/operations/` adalah file konfigurasi server — harus masuk ke `main` bersama kode
+- Pemisahan ini memastikan dokumentasi development tidak mencemari branch `main`
+
+---
+
+## 0b) Git Remote & Repository Credentials
 
 **AI WAJIB mengisi `dev-docs/deployment/git-remote.md`** sebelum setup deployment. File ini mendokumentasikan:
 
@@ -119,7 +146,7 @@ project-root/
 
 ---
 
-## 0b) Definisi Branch
+## 0c) Definisi Branch
 
 - **`main`** = stabil / siap rilis / tidak boleh eksperimen.
 - **`dev`** = pengembangan / integrasi.
@@ -131,7 +158,7 @@ project-root/
 
 ---
 
-## 0c) Branch Policy Khusus untuk dev-docs/ dan AGENTS.md
+## 0d) Branch Policy Khusus untuk dev-docs/ dan AGENTS.md
 
 **Folder `dev-docs/`, `planning/`, dan file `AGENTS.md` adalah artefak khusus branch development:**
 
@@ -241,7 +268,7 @@ project-root/
       - Verifikasi (cara cek apakah setup berhasil)
       - Troubleshooting (masalah umum dan solusinya)
       - Maintenance (cara update / restart / stop)
-    - **Lokasi:** `{apps|backend|frontend}/docs/operations/` (di repo kode, bukan dev-docs)
+    - **Lokasi:** `{apps|backend|frontend}/docs/operations/` — **PENGECUALIAN KHUSUS: HANYA operations docs yang diletakkan di dalam folder kode** (karena berisi config supervisor/systemd/cronjob yang harus ship bersama kode). `dev-docs/` dan `planning/` **TETAP di PROJECT ROOT**, PARALEL dengan `apps/`, JANGAN PERNAH dipindahkan ke dalam `apps/`.
     - **Template:** Gunakan template di `dev-docs/operations/_templates/`
     - **Mode:** Default manual-setup (AI buat docs, user jalankan). Auto-setup hanya jika `AUTO_SETUP_OPERATIONS: true` di `dev-docs/deployment/ssh-access.md`
     - AI WAJIB **proaktif** membuat dokumentasi operations — bukan menunggu user meminta.
