@@ -97,7 +97,7 @@ Cache: Redis
 Queue: Redis
 UI: Stisla template (sudah ada di ai-rules/reference/template/)
 
-Baca AGENTS.md, lalu buat PROJECT_BRIEF.md, isi planning/, setup kode di apps/, lalu mulai coding.
+Baca AGENTS.md, lalu buat PROJECT_BRIEF.md, isi planning/, setup kode (apps/ untuk monolith, atau backend/ + frontend/ untuk fullstack), lalu mulai coding.
 ```
 
 ### Skenario 2: Revamp 1:1 (Rewrite 1 Aplikasi)

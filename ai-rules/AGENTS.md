@@ -44,6 +44,10 @@ File ini adalah kontrak kerja antara **human developer** dan **AI coding agent**
 
 ## 0) Project Structure
 
+> **Notasi `{apps}`:** Di seluruh file ini, `{apps}` adalah placeholder — ganti sesuai project type:
+> - **Monolith:** `apps/` (1 folder kode, 1 repo git)
+> - **Fullstack:** `backend/` dan `frontend/` (2 folder kode, 2 repo git terpisah)
+
 ### Saat Pertama Kali Project Dimulai
 
 Saat user baru men-copy `ai-rules/` ke project baru, root project HANYA berisi:
@@ -112,9 +116,9 @@ project-root/
 ### Aturan Folder Output
 
 1. **AI MEMBUAT folder output** saat pertama kali dibutuhkan (jangan menunggu diminta user)
-2. **AI TIDAK BOLEH memindahkan** folder output ke dalam `apps/` atau `ai-rules/`
+2. **AI TIDAK BOLEH memindahkan** folder output ke dalam folder kode (`apps/`, `backend/`, `frontend/`) atau ke `ai-rules/`
 3. **AI UPDATE** konten folder output setiap selesai task (bukan buat ulang dari nol)
-4. **Semua folder output TETAP di PROJECT ROOT** — paralel dengan `ai-rules/` dan `apps/`
+4. **Semua folder output TETAP di PROJECT ROOT** — paralel dengan `ai-rules/` dan folder kode (`apps/` untuk monolith, `backend/` + `frontend/` untuk fullstack)
 
 ### Perbedaan dev-docs/ vs prod-docs/
 
@@ -133,20 +137,21 @@ project-root/
 
 ---
 
-## 0a) CRITICAL: Root vs Inside apps/ — JANGAN CAMPUR
+## 0a) CRITICAL: Root vs Inside Folder Kode — JANGAN CAMPUR
 
 Ini adalah aturan LOKASI paling penting. Salah tempat = project kacau. AI WAJIB menghapal ini.
 
+> **Note:** `{apps}` di tabel adalah placeholder — ganti sesuai project type: `apps/` (monolith) atau `backend/` + `frontend/` (fullstack).
+
 | Item | Lokasi | Bisa Dipindah? |
 |------|--------|:---:|
-| `AGENTS.md` | **Project ROOT** (paralel/sejajar dengan `apps/`) | ❌ JANGAN PERNAH |
-| `ai-rules/` | **Project ROOT** (paralel/sejajar dengan `apps/`) | ❌ JANGAN PERNAH — IMMUTABLE, AI hanya baca |
-| `planning/` | **Project ROOT** (paralel/sejajar dengan `apps/`) | ❌ JANGAN PERNAH |
-| `dev-docs/` | **Project ROOT** (paralel/sejajar dengan `apps/`) | ❌ JANGAN PERNAH |
-| `reports/` | **Project ROOT** (paralel/sejajar dengan `apps/`) | ❌ JANGAN PERNAH |
-| `prod-docs/` | **Project ROOT** (paralel/sejajar dengan `apps/`) | ❌ JANGAN PERNAH |
-| `revamp/` | **Project ROOT** (paralel/sejajar dengan `apps/`) | ❌ JANGAN PERNAH |
-| `{apps}/docs/operations/` | **DI DALAM folder kode** | ✅ PENGECUALIAN KHUSUS — hanya operations docs (supervisor/systemd/cronjob config) |
+| `ai-rules/` | **Project ROOT** | ❌ JANGAN PERNAH — IMMUTABLE, AI hanya baca |
+| `planning/` | **Project ROOT** | ❌ JANGAN PERNAH |
+| `dev-docs/` | **Project ROOT** | ❌ JANGAN PERNAH |
+| `reports/` | **Project ROOT** | ❌ JANGAN PERNAH |
+| `prod-docs/` | **Project ROOT** | ❌ JANGAN PERNAH |
+| `revamp/` | **Project ROOT** | ❌ JANGAN PERNAH |
+| `{apps}/docs/operations/` | **DI DALAM folder kode** | ✅ PENGECUALIAN KHUSUS |
 | `{apps}/README.md` | **DI DALAM folder kode** | ✅ Repo README yang muncul di GitHub |
 
 **Aturan emas:**
@@ -308,7 +313,7 @@ Ini adalah aturan LOKASI paling penting. Salah tempat = project kacau. AI WAJIB 
       - Verifikasi (cara cek apakah setup berhasil)
       - Troubleshooting (masalah umum dan solusinya)
       - Maintenance (cara update / restart / stop)
-    - **Lokasi:** `{apps|backend|frontend}/docs/operations/` — **PENGECUALIAN KHUSUS: HANYA operations docs yang diletakkan di dalam folder kode** (karena berisi config supervisor/systemd/cronjob yang harus ship bersama kode). `dev-docs/` dan `planning/` **TETAP di PROJECT ROOT**, PARALEL dengan `apps/`, JANGAN PERNAH dipindahkan ke dalam `apps/`.
+    - **Lokasi:** `{apps|backend|frontend}/docs/operations/` — **PENGECUALIAN KHUSUS: HANYA operations docs yang diletakkan di dalam folder kode** (karena berisi config supervisor/systemd/cronjob yang harus ship bersama kode). Semua folder output lain (`planning/`, `dev-docs/`, `revamp/`, `prod-docs/`, `reports/`) **TETAP di PROJECT ROOT**, PARALEL dengan folder kode (`apps/` untuk monolith, `backend/` + `frontend/` untuk fullstack). JANGAN PERNAH dipindahkan ke dalam folder kode.
     - **Template:** Gunakan template di `ai-rules/operations/_templates/`
     - **Mode:** Default manual-setup (AI buat docs, user jalankan). Auto-setup hanya jika `AUTO_SETUP_OPERATIONS: true` di `ai-rules/deployment/ssh-access.md`
     - AI WAJIB **proaktif** membuat dokumentasi operations — bukan menunggu user meminta.

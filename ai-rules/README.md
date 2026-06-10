@@ -88,5 +88,5 @@
 1. **AI TIDAK BOLEH mengubah file apapun di `ai-rules/`** -- baca, jangan tulis
 2. **AI WAJIB membuat folder output** saat pertama kali dibutuhkan (jangan tunggu diminta)
 3. **AI WAJIB membaca template** dari `ai-rules/` sebelum membuat/mengupdate file output
-4. **Output folder TETAP di PROJECT ROOT** -- paralel dengan `ai-rules/` dan `apps/`, JANGAN dipindahkan ke dalam `apps/`
+4. **Output folder TETAP di PROJECT ROOT** -- paralel dengan `ai-rules/` dan folder kode (`apps/` untuk monolith, `backend/` + `frontend/` untuk fullstack), JANGAN dipindahkan ke dalam folder kode
 5. **Jika ragu, baca ulang template di `ai-rules/`** -- template SELALU utuh
