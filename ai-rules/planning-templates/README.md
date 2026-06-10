@@ -5,7 +5,7 @@
 
 ---
 
-## Instructions for AI (Do NOT modify below this line)
+## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
 
 **Purpose:** Dokumen di folder ini adalah "source of truth" untuk **apa yang akan dibangun**. AI agent WAJIB membaca folder ini sebelum mulai coding. Setiap keputusan desain harus merujuk ke dokumen planning, bukan improvisasi.
 

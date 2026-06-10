@@ -1,5 +1,7 @@
 # Timeline & Milestones — {Nama Produk}
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 > **Status:** PLANNING — Dibuat sebelum development. Jangan diubah tanpa diskusi.
 > **Purpose:** Rencana timeline, milestone, dan target rilis.
 

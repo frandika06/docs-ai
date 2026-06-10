@@ -1,5 +1,7 @@
 # Controllers — {Nama Modul}
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 > **Status:** DATA FILE — Update saat controller baru dibuat atau method berubah.
 
 ---

@@ -5,7 +5,7 @@
 
 ---
 
-## Instructions for AI (Do NOT modify below this line)
+## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
 
 ###  CRITICAL: Read-Only Primary Sources
 

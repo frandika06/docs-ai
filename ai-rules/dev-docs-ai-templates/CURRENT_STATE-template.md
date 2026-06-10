@@ -6,9 +6,9 @@
 
 ---
 
-## Instructions for AI (Do NOT modify below this line)
+## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
 
-**What to fill:** Update setiap selesai task/batch. Ini adalah "dashboard" kondisi project saat ini.
+**What to CREATE in output folder:** Update setiap selesai task/batch. Ini adalah "dashboard" kondisi project saat ini.
 
 ###  Dual-Repo: Snapshot Per Repo
 

@@ -5,9 +5,9 @@
 
 ---
 
-## Instructions for AI (Do NOT modify below this line)
+## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
 
-**What to fill:** Ini adalah halaman onboarding untuk AI agent baru. Setelah menganalisis repository, AI WAJIB mengisi section di bawah dengan:
+**What to CREATE in output folder:** Ini adalah halaman onboarding untuk AI agent baru. Setelah menganalisis repository, AI WAJIB mengBUAT section di bawah ini di FILE OUTPUT (bukan di template ini):
 1. **Best reading order** — urutan baca file dokumentasi agar agent baru paham project secepat mungkin
 2. **Repository quick facts** — fakta penting dalam format tabel
 3. **High-priority current work** — apa yang sedang dikerjakan sekarang

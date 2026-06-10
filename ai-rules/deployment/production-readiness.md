@@ -1,5 +1,7 @@
 # Production Readiness Guide — {Nama Project}
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 > **Status:** BRIDGE DOCUMENT — Menghubungkan informasi dari `dev-docs/` ke `prod-docs/`
 > **Purpose:** Checklist dan requirements lengkap untuk deployment ke production server
 

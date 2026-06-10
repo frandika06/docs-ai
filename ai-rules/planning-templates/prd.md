@@ -1,5 +1,7 @@
 # Product Requirements Document — {Nama Produk}
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 > **Status:** PLANNING — Dibuat sebelum development. Jangan diubah tanpa diskusi.
 > **Purpose:** Single source of truth untuk visi produk, user stories, dan fitur yang akan dibangun.
 

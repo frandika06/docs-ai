@@ -1,5 +1,7 @@
 # Database Backup Setup — {Database Name}
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 > **Status:** WAJIB untuk semua production database
 > **Purpose:** Dokumentasi setup automatic database backup
 

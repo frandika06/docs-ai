@@ -1,5 +1,7 @@
 # Views — {Nama Modul}
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 > **Status:** DATA FILE — Update saat view file atau komponen frontend berubah.
 
 ---

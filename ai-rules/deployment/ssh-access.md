@@ -6,9 +6,9 @@
 
 ---
 
-## Instructions for AI (Do NOT modify below this line)
+## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
 
-**What to fill:** Isi hanya jika project ini memiliki server production yang bisa diakses via SSH dari local.
+**What to CREATE in output folder:** Isi hanya jika project ini memiliki server production yang bisa diakses via SSH dari local.
 
 **When this file exists:**
 - AI BOLEH mengakses server sesuai aturan di bawah

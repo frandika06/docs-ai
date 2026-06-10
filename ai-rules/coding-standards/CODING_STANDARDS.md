@@ -1,5 +1,7 @@
 # Coding Standards untuk AI Vibe Coding
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 > **Status:** WAJIB - Semua AI agent HARUS mengikuti standar ini
 > **Purpose:** Memastikan AI menghasilkan kode yang clean, maintainable, dan profesional
 

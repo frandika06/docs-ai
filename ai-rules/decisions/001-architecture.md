@@ -5,9 +5,9 @@
 
 ---
 
-## Instructions for AI (Do NOT modify below this line)
+## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
 
-**What to fill:** Setiap kali ada keputusan arsitektur penting, catat sebagai ADR (Architecture Decision Record). Format ini standar untuk mencatat konteks, keputusan, dan konsekuensinya.
+**What to CREATE in output folder:** Setiap kali ada keputusan arsitektur penting, catat sebagai ADR (Architecture Decision Record). Format ini standar untuk mencatat konteks, keputusan, dan konsekuensinya.
 
 **When to create new ADR:**
 - Memilih framework/library utama

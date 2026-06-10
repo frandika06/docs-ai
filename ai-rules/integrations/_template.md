@@ -1,5 +1,7 @@
 # {Nama Service} Integration
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 > **Status:** DATA FILE — Update saat ada perubahan integrasi.
 > **Template:** Copy file ini untuk setiap integrasi baru. Ganti `{placeholder}` dengan data aktual.
 

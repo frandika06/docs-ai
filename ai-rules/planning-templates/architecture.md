@@ -1,5 +1,7 @@
 # Architecture Plan — {Nama Produk}
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 > **Status:** PLANNING — Dibuat sebelum development. Jangan diubah tanpa diskusi.
 > **Purpose:** Cetak biru teknis: stack, system design, komponen, deployment architecture.
 

@@ -1,5 +1,7 @@
 # AGENTS.md — Aturan untuk AI Agent di Server Production
 
+> **IMMUTABLE — AI TIDAK BOLEH mengubah file ini. Ini adalah TEMPLATE. AI membuat output di prod-docs/ dari template ini.**
+
 > **Status:** GUIDANCE FILE — Do NOT replace. File ini adalah kontrak kerja AI agent di server production.
 > **Purpose:** Entry point utama yang dibaca oleh AI agent saat sesi dimulai di server production.
 

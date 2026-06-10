@@ -1,5 +1,7 @@
 # Kerangka Acuan Kerja (KAK) — Maintenance {Project} Tahun {YYYY}
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 > **Template:** Isi oleh AI berdasarkan analisis kondisi existing project. Hapus placeholder `{...}` dan ganti dengan data aktual.
 
 ---

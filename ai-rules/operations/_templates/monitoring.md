@@ -1,5 +1,7 @@
 # Monitoring Setup — {Monitoring Stack}
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 > **Status:** RECOMMENDED untuk production applications
 > **Purpose:** Dokumentasi setup monitoring, alerting, dan observability
 

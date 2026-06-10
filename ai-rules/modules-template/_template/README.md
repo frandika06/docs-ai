@@ -1,5 +1,7 @@
 # Module: {Nama Modul} — Template
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 > **Status:** TEMPLATE — Salin folder ini sebagai starting point untuk dokumentasi modul baru.
 > **Purpose:** Contoh struktur split-per-concern. Gunakan ini agar tidak membuat file README monster.
 

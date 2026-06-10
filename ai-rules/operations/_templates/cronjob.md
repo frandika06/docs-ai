@@ -1,5 +1,7 @@
 # Cronjob Setup — {Job Name}
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 > **Status:** WAJIB jika menggunakan cronjob untuk scheduled tasks
 > **Purpose:** Dokumentasi setup cronjob untuk {job name}
 

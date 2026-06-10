@@ -1,5 +1,7 @@
 # GraphQL Security (Mandatory if using GraphQL)
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 > **Status:** GUIDANCE — Bagian dari security standard. Lihat [README.md](./README.md) untuk index lengkap.
 
 ###  GraphQL-Specific Security

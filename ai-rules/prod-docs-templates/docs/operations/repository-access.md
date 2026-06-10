@@ -1,5 +1,7 @@
 # Repository Access — Git Setup di Server Production
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 > **Status:** DATA FILE — Diisi dengan informasi aktual server production.
 > **Purpose:** Dokumentasi bagaimana server production mengakses application repository. Ini adalah informasi spesifik server ini — beda dengan template di `ai-rules/deployment/git-remote.md` yang bersifat immutable.
 

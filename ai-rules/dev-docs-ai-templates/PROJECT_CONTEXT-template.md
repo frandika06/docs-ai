@@ -5,9 +5,9 @@
 
 ---
 
-## Instructions for AI (Do NOT modify below this line)
+## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
 
-**What to fill:** Setelah menganalisis codebase, isi semua section di bawah dengan data aktual. Gunakan format tabel untuk data terstruktur.
+**What to CREATE in output folder:** Setelah menganalisis codebase, BUAT semua section di bawah ini di FILE OUTPUT (bukan di template ini):. Gunakan format tabel untuk data terstruktur.
 
 **When to update:**
 - Pertama kali analisis project

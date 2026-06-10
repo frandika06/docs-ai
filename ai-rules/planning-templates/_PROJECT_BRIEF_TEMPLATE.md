@@ -1,5 +1,7 @@
 # PROJECT BRIEF — {Nama Produk}
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 > **Status:** OPTIONAL — Tiga cara pakai:
 > - **Mode A (Manual):** Copy & isi file ini → prompt AI: "baca PROJECT_BRIEF.md dan isi planning docs"
 > - **Mode B (Interaktif):** Biarkan file ini kosong/tidak ada → prompt AI bebas. AI akan mendeteksi tidak ada brief lalu bertanya interaktif, menulis file ini, lalu memproses planning.

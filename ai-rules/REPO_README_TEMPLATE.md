@@ -1,5 +1,7 @@
 # {Nama Project} — {Tagline Singkat}
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 > **Auto-generated oleh AI. Diupdate setiap milestone. Lihat `../dev-docs/` untuk dokumentasi development lengkap.**
 
 ---

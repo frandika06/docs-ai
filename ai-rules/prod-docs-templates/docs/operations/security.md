@@ -1,5 +1,7 @@
 # Security — {Server Name}
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 > **Terakhir diperbarui:** {YYYY-MM-DD}
 
 ---

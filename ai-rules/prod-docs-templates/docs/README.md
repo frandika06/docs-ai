@@ -1,5 +1,7 @@
 # Dokumentasi Teknis — {Server Name}
 
+> **IMMUTABLE — AI TIDAK BOLEH mengubah file ini. Ini adalah TEMPLATE. AI membuat output di prod-docs/docs/ dari template ini.**
+
 > **Server:** {hostname} ({ip_address})
 > **Domain:** {domain}
 > **Terakhir diperbarui:** {YYYY-MM-DD}

@@ -5,9 +5,9 @@
 
 ---
 
-## Instructions for AI (Do NOT modify below this line)
+## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
 
-**What to fill:** Mapping direktori backend dan penjelasan peran setiap komponen. Ini adalah "peta harta karun" untuk navigasi kode backend.
+**What to CREATE in output folder:** Mapping direktori backend dan penjelasan peran setiap komponen. Ini adalah "peta harta karun" untuk navigasi kode backend.
 
 **When to update:**
 - Saat ada direktori baru

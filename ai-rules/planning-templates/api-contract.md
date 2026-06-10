@@ -1,5 +1,7 @@
 # API Contract — {Nama Produk}
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 > **Status:** PLANNING — Dibuat sebelum development. HANYA untuk project fullstack (backend + frontend terpisah).
 > **Purpose:** Kontrak API antara frontend dan backend. Backend harus comply ke kontrak ini. Frontend harus consume sesuai kontrak ini.
 

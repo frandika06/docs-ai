@@ -1,5 +1,7 @@
 # Old System Audit — {Nama Project Lama}
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 > **Status:** PLANNING — Analisis sistem yang sudah ada. Dokumentasikan SEBELUM menulis kode baru.
 > **Purpose:** Pahami apa yang sudah berjalan — fitur, arsitektur, database, pain points. Ini acuan untuk `gap-analysis.md`.
 

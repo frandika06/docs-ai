@@ -1,5 +1,7 @@
 # Supervisor Configuration — {Service Name}
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 > **Status:** WAJIB jika menggunakan supervisor untuk background process
 > **Purpose:** Dokumentasi setup supervisor untuk {service name}
 

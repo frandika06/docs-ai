@@ -5,9 +5,9 @@
 
 ---
 
-## Instructions for AI (Do NOT modify below this line)
+## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
 
-**What to fill:** Versi saat ini dan rekomendasi versi berikutnya berdasarkan analisis `[Unreleased]` di CHANGELOG.
+**What to CREATE in output folder:** Versi saat ini dan rekomendasi versi berikutnya berdasarkan analisis `[Unreleased]` di CHANGELOG.
 
 ### CRITICAL: Satu File untuk Semua Repo (Fullstack)
 
@@ -24,7 +24,7 @@ Untuk monolith, hanya 1 baris.
 
 | Trigger | Action |
 |---------|--------|
-| `[Unreleased]` di CHANGELOG sudah berisi entry signifikan | AI WAJIB mengisi section "Next Version Recommendation" |
+| `[Unreleased]` di CHANGELOG sudah berisi entry signifikan | AI WAJIB membuat rekomendasi versi di file output `dev-docs/ai/VERSION.md` |
 | Sebelum merge `dev` → `main` | AI WAJIB menentukan versi final dan menutup `[Unreleased]` |
 | Saat milestone/sprint selesai | AI WAJIB review dan rekomendasikan versi |
 

@@ -1,5 +1,7 @@
 # Production Server Documentation Template
 
+> **IMMUTABLE — AI TIDAK BOLEH mengubah file ini. Ini adalah TEMPLATE. AI membuat output di prod-docs/ dari template ini.**
+
 > **Status:** Template untuk dokumentasi server production
 > **Purpose:** Standardized documentation system untuk AI agent dan tim DevOps yang mengelola server production
 

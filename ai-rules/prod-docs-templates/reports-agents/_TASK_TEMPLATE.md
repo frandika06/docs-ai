@@ -1,5 +1,7 @@
 # {Judul Task}
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 > **Tanggal:** YYYY-MM-DD
 > **Eksekutor:** AI Agent (CommandCode) / {nama teknisi}
 > **Status:** SUCCESS / FAILED / PARTIAL

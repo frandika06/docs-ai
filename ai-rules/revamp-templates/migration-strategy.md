@@ -1,5 +1,7 @@
 # Migration Strategy — Old → New System
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 > **Status:** PLANNING — Setelah gap analysis selesai. Ini adalah cetak biru transisi.
 > **Purpose:** Bagaimana beralih dari old system ke new system dengan dampak minimal ke user.
 

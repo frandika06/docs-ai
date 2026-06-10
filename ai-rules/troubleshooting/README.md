@@ -5,9 +5,9 @@
 
 ---
 
-## Instructions for AI (Do NOT modify below this line)
+## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
 
-**What to fill:** Setiap kali AI menemukan error yang tidak obvious dan menghabiskan waktu debugging, catat di sini.
+**What to CREATE in output folder:** Setiap kali AI menemukan error yang tidak obvious dan menghabiskan waktu debugging, catat di sini.
 
 ###  CRITICAL: Anti-Monster Rule
 

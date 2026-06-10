@@ -1,5 +1,7 @@
 # Laporan Scope {A/B/C/...} — {Nama Scope}
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 > **Template:** Copy untuk setiap scope maintenance. Isi oleh AI setelah scope selesai dikerjakan.
 > **Nama file:** `scope-{a,b,c}-{nama-scope}.md`
 

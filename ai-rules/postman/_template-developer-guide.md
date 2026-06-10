@@ -1,5 +1,7 @@
 # {Project Name} — API Developer Guide
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 > **Status:** DATA FILE — Dibuat jika ada developer eksternal yang consume API ini.
 > **Purpose:** Panduan lengkap untuk developer mobile/frontend/third-party.
 

@@ -5,9 +5,9 @@
 
 ---
 
-## Instructions for AI (Do NOT modify below this line)
+## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
 
-**What to fill:** Semua informasi yang dibutuhkan AI agent untuk menjalankan test dengan benar. Tanpa panduan ini, AI akan skip testing atau gagal setup.
+**What to CREATE in output folder:** Semua informasi yang dibutuhkan AI agent untuk menjalankan test dengan benar. Tanpa panduan ini, AI akan skip testing atau gagal setup.
 
 **When to update:**
 - Saat test framework berubah

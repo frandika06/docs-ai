@@ -1,5 +1,7 @@
 # Data Migration Plan — Old → New Database
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 > **Status:** PLANNING — Setelah database gap analysis selesai.
 > **Purpose:** Rencana detil migrasi data: mapping schema, script, verifikasi.
 

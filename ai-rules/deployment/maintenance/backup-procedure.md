@@ -1,5 +1,7 @@
 # SOP Backup Production (Scope A — Wajib)
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 > **Status:** PROCEDURE — AI WAJIB menjalankan ini sebagai Scope A setiap maintenance.
 > **Purpose:** Prosedur standar backup aplikasi dan database dari server production ke lokal.
 

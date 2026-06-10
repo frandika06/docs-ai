@@ -1,5 +1,7 @@
 # reports-templates/ -- Templates untuk reports/ output
 
+> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+
 ## Struktur Output (dibuat AI di root project)
 
 ```
