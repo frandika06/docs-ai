@@ -29,9 +29,9 @@ Jika kamu adalah AI agent yang juga mengerjakan development project ini:
 1. **Baca dev-docs/ dari project repository:**
    - `dev-docs/ai/PROJECT_CONTEXT.md` — Tech stack dan arsitektur aplikasi
    - `dev-docs/architecture/` — Diagram arsitektur, API flow, database schema
-   - `dev-docs/deployment/production-readiness.md` — **BRIDGE DOCUMENT** (checklist lengkap)
-   - `dev-docs/operations/` — Setup supervisor, cronjob, backup scripts
-   - `dev-docs/security/README.md` — Security requirements dan hardening
+   - `ai-rules/deployment/production-readiness.md` — **BRIDGE DOCUMENT** (checklist lengkap)
+   - `ai-rules/operations/` — Setup supervisor, cronjob, backup scripts
+   - `ai-rules/security/README.md` — Security requirements dan hardening
 
 2. **Extract informasi untuk mengisi prod-docs/:**
    - Tech stack versions → `~/docs/tech-stack/`
@@ -40,7 +40,7 @@ Jika kamu adalah AI agent yang juga mengerjakan development project ini:
    - Security requirements → `~/docs/operations/security.md`
 
 3. **Verifikasi production-readiness.md:**
-   - Jalankan semua checklist di `dev-docs/deployment/production-readiness.md`
+    - Jalankan semua checklist di `ai-rules/deployment/production-readiness.md`
    - Dokumentasikan hasil setiap step di `~/reports-agents/`
 
 ### Skenario 2: AI Agent Berbeda (Hanya Deployment/Operations)

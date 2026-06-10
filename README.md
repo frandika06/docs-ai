@@ -8,22 +8,17 @@
 
 Template dokumentasi untuk **vibe coding** — development berbantuan AI di mana AI agent bekerja mandiri dengan kontrak kerja yang jelas. Mencakup seluruh lifecycle project dari perencanaan hingga maintenance.
 
-**4 folder inti + AGENTS.md:**
+**1 folder source + 5 folder output:**
 
 | Folder | Purpose | Kapan Dipakai |
 |--------|---------|--------------|
-| **`ai-rules/`** | IMMUTABLE — Templates & rules. AI HANYA membaca, TIDAK BOLEH mengubah | Selalu (semua skenario) |
-| **`AGENTS.md`** | Kontrak kerja AI (hasil rename dari `ai-rules/AGENTS.md`) | Selalu (semua skenario) |
-| **`revamp/`** | Analisis old system + rencana migrasi | Revamp 1:1 atau Merger N:1 |
+| **`ai-rules/`** | **SATU-SATUNYA SOURCE** — IMMUTABLE templates & rules. AI HANYA membaca, TIDAK BOLEH mengubah. Di-copy ke project baru. | Selalu (semua skenario) |
+| **`AGENTS.md`** | Kontrak kerja AI (hasil copy dari `ai-rules/AGENTS.md` ke root) | Selalu (semua skenario) |
 | **`planning/`** | OUTPUT — Cetak biru, diisi AI dari template `ai-rules/planning-templates/` | New project atau revamp/merger |
 | **`dev-docs/`** | OUTPUT — Living documentation, diisi/diupdate AI dari template `ai-rules/` | Selalu (semua skenario) |
-
-**Output tambahan (dibuat AI saat runtime):**
-
-| Folder | Purpose | Kapan Dibuat |
-|--------|---------|-------------|
-| **`reports/task/`** | Laporan setiap push/merge | Otomatis oleh AI |
-| **`reports/maintenance/`** | Laporan maintenance terjadwal | Jika `MAINTENANCE_ACTIVE: true` |
+| **`revamp/`** | OUTPUT — Analisis old system + rencana migrasi dari template `ai-rules/revamp-templates/` | Revamp 1:1 atau Merger N:1 |
+| **`prod-docs/`** | OUTPUT — Dokumentasi server production dari template `ai-rules/prod-docs-templates/` | Production-ready |
+| **`reports/`** | OUTPUT — Laporan task & maintenance dari template `ai-rules/reports-templates/` | Otomatis oleh AI |
 
 ---
 
@@ -111,12 +106,12 @@ flowchart TB
 #### Mode A: Manual (User isi brief sendiri)
 
 ```bash
-# 1. Copy template ke project baru
-cp -r ai-rules/ planning/ dev-docs/ /path/to/new-project/
+# 1. Copy HANYA ai-rules/ ke project baru (ini SATU-SATUNYA source)
+cp -r ai-rules/ /path/to/new-project/
 cp ai-rules/AGENTS.md /path/to/new-project/AGENTS.md
 
 # 2. Copy & isi template brief
-cp planning/_PROJECT_BRIEF_TEMPLATE.md /path/to/new-project/planning/PROJECT_BRIEF.md
+cp ai-rules/planning-templates/_PROJECT_BRIEF_TEMPLATE.md /path/to/new-project/planning/PROJECT_BRIEF.md
 # Edit PROJECT_BRIEF.md — isi sesuai project kamu (~10 menit)
 
 # 3. Prompt AI
@@ -126,8 +121,8 @@ cp planning/_PROJECT_BRIEF_TEMPLATE.md /path/to/new-project/planning/PROJECT_BRI
 #### Mode B: Interaktif (AI yang bertanya)
 
 ```bash
-# 1. Copy template ke project baru
-cp -r ai-rules/ planning/ dev-docs/ /path/to/new-project/
+# 1. Copy HANYA ai-rules/ ke project baru
+cp -r ai-rules/ /path/to/new-project/
 cp ai-rules/AGENTS.md /path/to/new-project/AGENTS.md
 
 # 2. Langsung prompt AI tanpa mengisi file apapun:
@@ -149,8 +144,8 @@ cp ai-rules/AGENTS.md /path/to/new-project/AGENTS.md
 ### Untuk Project Baru (Manual)
 
 ```bash
-# 1. Copy template ke project baru
-cp -r ai-rules/ planning/ dev-docs/ /path/to/new-project/
+# 1. Copy HANYA ai-rules/ ke project baru
+cp -r ai-rules/ /path/to/new-project/
 cp ai-rules/AGENTS.md /path/to/new-project/AGENTS.md
 
 # 2. Isi planning/ secara manual atau prompt AI per file
@@ -161,11 +156,11 @@ cp ai-rules/AGENTS.md /path/to/new-project/AGENTS.md
 ### Untuk Revamp / Migrasi (Rewrite)
 
 ```bash
-# 1. Copy semua ke project root
-cp -r ai-rules/ revamp/ planning/ dev-docs/ /path/to/project/
+# 1. Copy HANYA ai-rules/ ke project root
+cp -r ai-rules/ /path/to/project/
 cp ai-rules/AGENTS.md /path/to/project/AGENTS.md
 
-# 2. AI baca revamp/old-system.md → isi audit sistem lama
+# 2. AI baca revamp-templates/ → buat file di revamp/ (old-system.md, gap-analysis.md, dll)
 # 3. AI isi revamp/gap-analysis.md + migration-strategy.md
 # 4. AI isi planning/ (cetak biru sistem baru)
 # 5. AI mulai coding di backend/ + frontend/
@@ -175,8 +170,8 @@ cp ai-rules/AGENTS.md /path/to/project/AGENTS.md
 ### Untuk Adopsi Project Existing (Non-Vibe → Vibe)
 
 ```bash
-# 1. Copy ai-rules/ dan dev-docs/ (planning/ dan revamp/ tidak perlu)
-cp -r ai-rules/ dev-docs/ /path/to/existing-project/
+# 1. Copy HANYA ai-rules/ ke existing project
+cp -r ai-rules/ /path/to/existing-project/
 cp ai-rules/AGENTS.md /path/to/existing-project/AGENTS.md
 
 # 2. AI membaca AGENTS.md pertama kali
@@ -198,7 +193,10 @@ cp ai-rules/AGENTS.md /path/to/existing-project/AGENTS.md
 ### Untuk Server Production (Dokumentasi Server)
 
 ```bash
-# 1. Copy prod-docs/ ke server production
+# 1. AI buat prod-docs/ output dari template ai-rules/prod-docs-templates/
+#    Prompt AI: "baca ai-rules/prod-docs-templates/, lalu buat prod-docs/ untuk server ini"
+
+# 2. Copy prod-docs/ ke server production
 scp -r prod-docs/ user@server:/root/
 
 # 2. SSH ke server dan setup
@@ -239,10 +237,10 @@ nano docs-ai/docs/README.md  # Update quick reference
 
 ```
 docs-ai/
-├── README.md                    ← File ini
-├── AGENTS.md                    ← Root AI contract (copy dari ai-rules/AGENTS.md)
-├── ai-rules/                    ← IMMUTABLE — AI NEVER modifies these
+├── README.md                    ← File ini (project README untuk manusia)
+├── ai-rules/                    ← SATU-SATUNYA SOURCE — IMMUTABLE
 │   ├── AGENTS.md                ← Root AI contract template
+│   ├── README.md                ← Structure overview
 │   ├── planning-templates/      ← AI uses these to CREATE planning/ output
 │   │   ├── README.md
 │   │   ├── _PROJECT_BRIEF_TEMPLATE.md
@@ -282,6 +280,26 @@ docs-ai/
 │   │       ├── routes.md
 │   │       ├── services.md
 │   │       └── views.md
+│   ├── revamp-templates/        ← AI uses these to CREATE revamp/ output
+│   │   ├── README.md
+│   │   ├── old-system.md
+│   │   ├── gap-analysis.md
+│   │   ├── migration-strategy.md
+│   │   ├── data-migration.md
+│   │   └── merger-plan.md
+│   ├── prod-docs-templates/     ← AI uses these to CREATE prod-docs/ output
+│   │   ├── README.md
+│   │   ├── AGENTS.md
+│   │   ├── docs/
+│   │   │   ├── README.md
+│   │   │   ├── changelog.md
+│   │   │   ├── troubleshooting.md
+│   │   │   ├── architecture/
+│   │   │   ├── tech-stack/
+│   │   │   └── operations/
+│   │   └── reports-agents/
+│   ├── reports-templates/       ← AI uses these to CREATE reports/ output
+│   │   └── README.md
 │   ├── coding-standards/        ← IMMUTABLE coding rules
 │   ├── security/                ← IMMUTABLE security rules (Part A-Q)
 │   ├── operations/              ← IMMUTABLE operations templates
@@ -317,16 +335,10 @@ docs-ai/
 │   ├── COMMIT_LOG-template.md
 │   ├── TASKS-ARCHIVE-template.md
 │   └── RESOLVED-template.md
-├── planning/                    ← OUTPUT — AI creates files here
+├── planning/                    ← OUTPUT — AI creates files here from ai-rules/planning-templates/
 │   └── README.md
-├── revamp/                      ← Analisis old system + rencana migrasi
+├── dev-docs/                    ← OUTPUT — AI creates files here from ai-rules/ templates
 │   ├── README.md
-│   ├── old-system.md
-│   ├── gap-analysis.md
-│   ├── migration-strategy.md
-│   ├── data-migration.md
-│   └── merger-plan.md
-├── dev-docs/                    ← OUTPUT — Living documentation
 │   ├── CHANGELOG.md
 │   ├── ai/                      ← AI fills from ai-rules/dev-docs-ai-templates/
 │   ├── architecture/            ← AI fills from ai-rules/architecture-templates/
@@ -335,20 +347,19 @@ docs-ai/
 │   ├── decisions/               ← AI fills from ai-rules/decisions/
 │   ├── postman/                 ← AI fills from ai-rules/postman/
 │   └── temp/                    ← AI scratchpad
-├── prod-docs/                   ← Template dokumentasi server production
-│   ├── README.md
-│   ├── AGENTS.md
-│   ├── docs/
-│   │   ├── README.md
-│   │   ├── changelog.md
-│   │   ├── troubleshooting.md
-│   │   ├── architecture/
-│   │   ├── tech-stack/
-│   │   └── operations/
-│   └── reports-agents/
-└── reports/                     ← Laporan task & maintenance
+├── revamp/                      ← OUTPUT — AI creates files here from ai-rules/revamp-templates/
+│   └── README.md
+├── prod-docs/                   ← OUTPUT — AI creates files here from ai-rules/prod-docs-templates/
+│   └── README.md
+└── reports/                     ← OUTPUT — AI creates files here from ai-rules/reports-templates/
+    ├── README.md
     ├── task/
+    │   ├── backend/
+    │   └── frontend/
     └── maintenance/
+        └── {tahun}/
+            ├── KAK/
+            └── Laporan/
 ```
 
 ---
@@ -628,11 +639,12 @@ AI WAJIB membuat Postman documentation jika ada developer eksternal yang akan co
 
 ##  Production Server Documentation
 
-**Folder:** `prod-docs/`
+**Template:** `ai-rules/prod-docs-templates/` (immutable)
+**Output:** `prod-docs/` (dibuat AI dari template)
 
-Template dokumentasi untuk server production yang akan digunakan oleh AI agent atau DevOps team untuk maintain server.
+Template dokumentasi untuk server production yang akan digunakan oleh AI agent atau DevOps team untuk maintain server. AI membaca template dari `ai-rules/prod-docs-templates/` lalu membuat output di `prod-docs/`.
 
-### Struktur prod-docs/
+### Struktur prod-docs/ (Output)
 
 ```
 prod-docs/
@@ -716,8 +728,8 @@ nano docs-ai/docs/README.md
 ### Untuk Project Baru (Recommended)
 
 ```bash
-# 1. Copy template
-cp -r ai-rules/ planning/ dev-docs/ /path/to/new-project/
+# 1. Copy HANYA ai-rules/ (ini SATU-SATUNYA source)
+cp -r ai-rules/ /path/to/new-project/
 cp ai-rules/AGENTS.md /path/to/new-project/AGENTS.md
 
 # 2. Setup PROJECT_BRIEF
@@ -739,7 +751,10 @@ cp ai-rules/planning-templates/_PROJECT_BRIEF_TEMPLATE.md /path/to/new-project/p
 ### Untuk Server Production
 
 ```bash
-# 1. Copy prod-docs/ ke server
+# 1. AI buat prod-docs/ dari template ai-rules/prod-docs-templates/
+#    Prompt: "baca ai-rules/prod-docs-templates/, lalu buat prod-docs/ untuk server ini"
+
+# 2. Copy prod-docs/ ke server
 scp -r prod-docs/ user@server:/root/
 
 # 2. SSH dan setup

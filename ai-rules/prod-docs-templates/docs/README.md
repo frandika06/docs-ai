@@ -85,7 +85,7 @@ docs/
 
 Saat pertama kali setup server, gunakan **`production-readiness.md`** dari development team:
 
-**Lokasi:** `dev-docs/deployment/production-readiness.md` (di project repository)
+**Lokasi:** `ai-rules/deployment/production-readiness.md` (immutable template)
 
 **Isi bridge document:**
 - Tech stack versions yang harus diinstall
@@ -188,8 +188,8 @@ Jika development team tidak menyediakan `production-readiness.md`:
    cat dev-docs/ai/PROJECT_CONTEXT.md        # Tech stack
    cat dev-docs/architecture/overview.md     # Architecture
    cat dev-docs/architecture/database.md     # Database
-   cat dev-docs/deployment/README.md         # Deployment
-   cat dev-docs/operations/README.md         # Operations
+   cat ai-rules/deployment/README.md         # Deployment
+   cat ai-rules/operations/README.md         # Operations
    ```
 
 3. **Dokumentasikan asumsi** jika informasi tidak lengkap:

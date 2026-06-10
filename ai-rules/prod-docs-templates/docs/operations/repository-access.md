@@ -1,7 +1,7 @@
 # Repository Access — Git Setup di Server Production
 
 > **Status:** DATA FILE — Diisi dengan informasi aktual server production.
-> **Purpose:** Dokumentasi bagaimana server production mengakses application repository. Ini adalah informasi spesifik server ini — beda dengan template di `dev-docs/deployment/git-remote.md` yang bersifat development.
+> **Purpose:** Dokumentasi bagaimana server production mengakses application repository. Ini adalah informasi spesifik server ini — beda dengan template di `ai-rules/deployment/git-remote.md` yang bersifat immutable.
 
 ---
 
@@ -249,7 +249,7 @@ cd /var/www/{app_name}
 git fetch origin
 # Harusnya berhasil
 
-# 4. Update catatan di dev-docs/deployment/git-remote.md
+# 4. Update catatan di ai-rules/deployment/git-remote.md
 #    Update token expiry date
 ```
 

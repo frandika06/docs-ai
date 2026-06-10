@@ -47,12 +47,16 @@ File ini adalah kontrak kerja antara **human developer** dan **AI coding agent**
 ```
 project-root/
 ├── AGENTS.md              ← THIS FILE — kontrak kerja (di root, dibaca pertama AI)
-├── ai-rules/              ← IMMUTABLE — AI NEVER modifies these
+├── ai-rules/              ← IMMUTABLE — AI NEVER modifies these (THE ONLY SOURCE)
 │   ├── AGENTS.md          ← Root AI contract (this file, always at project root)
+│   ├── README.md          ← Structure overview (this file's companion)
 │   ├── planning-templates/    ← AI reads these to CREATE output in planning/
 │   ├── dev-docs-ai-templates/ ← AI reads these to CREATE output in dev-docs/ai/
 │   ├── architecture-templates/← AI reads these to CREATE output in dev-docs/architecture/
 │   ├── modules-template/      ← AI reads this to CREATE output in dev-docs/modules/
+│   ├── revamp-templates/      ← AI reads these to CREATE output in revamp/
+│   ├── prod-docs-templates/   ← AI reads these to CREATE output in prod-docs/
+│   ├── reports-templates/     ← AI reads these to CREATE output in reports/
 │   ├── coding-standards/      ← IMMUTABLE coding rules
 │   ├── security/              ← IMMUTABLE security rules
 │   ├── operations/            ← IMMUTABLE operations guide
@@ -64,9 +68,13 @@ project-root/
 │   ├── testing/               ← Testing guide
 │   ├── troubleshooting/       ← Troubleshooting guide
 │   ├── TASK_REPORT_RULES.md   ← IMMUTABLE rule
-│   └── TASK_REPORT_TEMPLATE.md
-├── planning/               ← OUTPUT — AI creates planning docs here from ai-rules templates
-├── revamp/                 ← Dokumen migrasi/rewrite (hanya jika project hasil revamp dari old system)
+│   ├── TASK_REPORT_TEMPLATE.md
+│   ├── REPO_README_TEMPLATE.md
+│   ├── COMMIT_LOG-template.md
+│   ├── TASKS-ARCHIVE-template.md
+│   └── RESOLVED-template.md
+├── planning/               ← OUTPUT — AI creates planning docs here from ai-rules/planning-templates/
+├── revamp/                 ← OUTPUT — AI creates migration docs here from ai-rules/revamp-templates/
 ├── dev-docs/               ← OUTPUT — Living documentation, AI creates/updates from ai-rules templates
 │   ├── CHANGELOG.md
 │   ├── ai/
@@ -76,11 +84,11 @@ project-root/
 │   ├── modules/
 │   ├── postman/
 │   └── temp/
-├── prod-docs/              ← Template dokumentasi server production (opsional)
+├── prod-docs/              ← OUTPUT — AI creates server docs here from ai-rules/prod-docs-templates/
 │   ├── AGENTS.md           ← Kontrak kerja AI di server production
 │   ├── docs/               ← Dokumentasi teknis server (architecture, tech-stack, operations)
 │   └── reports-agents/     ← Audit log tasks di server
-├── reports/                ← Laporan task & maintenance — di root project
+├── reports/                ← OUTPUT — Laporan task & maintenance, AI creates from ai-rules/reports-templates/
 │   ├── task/
 │   │   ├── backend/       ← Laporan task backend (YYYY-MM-DD-{task}.md)
 │   │   └── frontend/      ← Laporan task frontend
@@ -99,11 +107,12 @@ project-root/
 
 | Area | Sifat | Diubah Oleh |
 |------|-------|------------|
-| `ai-rules/` | IMMUTABLE — templates & rules | HANYA oleh human developer |
+| `ai-rules/` | IMMUTABLE — templates & rules (THE ONLY SOURCE) | HANYA oleh human developer |
 | `planning/` | OUTPUT — AI creates from ai-rules/planning-templates/ | AI mengisi dari template |
 | `dev-docs/` | OUTPUT — AI creates/updates from ai-rules/ templates | AI mengisi/mengupdate |
-| `reports/` | OUTPUT — task reports | AI membuat laporan |
-| `revamp/` | DATA — migration analysis | Human + AI kolaborasi |
+| `revamp/` | OUTPUT — AI creates from ai-rules/revamp-templates/ | AI mengisi dari template |
+| `prod-docs/` | OUTPUT — AI creates from ai-rules/prod-docs-templates/ | AI mengisi dari template |
+| `reports/` | OUTPUT — AI creates from ai-rules/reports-templates/ | AI membuat laporan |
 
 ### Perbedaan dev-docs/ vs prod-docs/
 
@@ -138,14 +147,15 @@ Ini adalah aturan LOKASI paling penting. Salah tempat = project kacau. AI WAJIB 
 | `{apps}/docs/operations/` | **DI DALAM folder kode** | ✅ PENGECUALIAN KHUSUS — hanya operations docs (supervisor/systemd/cronjob config) |
 | `{apps}/README.md` | **DI DALAM folder kode** | ✅ Repo README yang muncul di GitHub |
 
-**Aturan emas:** Jika kamu ragu di mana meletakkan file, tanyakan:
+**Aturan emas:**
 - "Apakah ini TEMPLATE/RULE yang bersifat immutable?" → **`ai-rules/`** (AI hanya baca, tidak boleh ubah)
-- "Apakah ini dokumentasi OUTPUT (planning, architecture, modules, AI contracts, changelog, version)?" → **Project root (`planning/` atau `dev-docs/`)**
+- "Apakah ini dokumentasi OUTPUT (planning, architecture, modules, AI contracts, changelog, version, revamp, prod-docs, reports)?" → **Project root (`planning/`, `dev-docs/`, `revamp/`, `prod-docs/`, `reports/`)**
 - "Apakah ini file KONFIGURASI SERVER (supervisor, systemd, cronjob)?" → **`{apps}/docs/operations/`**
 - "Apakah ini README yang muncul di GitHub repo?" → **`{apps}/README.md`**
 
 **Kenapa harus begini:**
-- `ai-rules/` + `planning/` + `dev-docs/` adalah artefak **HANYA untuk branch `dev`** — dikecualikan saat merge ke `main`
+- `ai-rules/` adalah SATU-SATUNYA source yang di-copy ke project baru. Folder lain di root (`planning/`, `dev-docs/`, `revamp/`, `prod-docs/`, `reports/`) adalah OUTPUT yang dibuat oleh AI.
+- `ai-rules/` + `planning/` + `dev-docs/` + `revamp/` + `prod-docs/` + `reports/` adalah artefak **HANYA untuk branch `dev`** — dikecualikan saat merge ke `main`
 - `{apps}/docs/operations/` adalah file konfigurasi server — harus masuk ke `main` bersama kode
 - Pemisahan ini memastikan dokumentasi development tidak mencemari branch `main`
 
@@ -183,18 +193,18 @@ Ini adalah aturan LOKASI paling penting. Salah tempat = project kacau. AI WAJIB 
 
 ---
 
-## 0d) Branch Policy Khusus untuk ai-rules/, dev-docs/, planning/, dan AGENTS.md
+## 0d) Branch Policy Khusus untuk ai-rules/, Output Folders, dan AGENTS.md
 
-**Folder `ai-rules/`, `dev-docs/`, `planning/`, dan file `AGENTS.md` adalah artefak khusus branch development:**
+**Folder `ai-rules/`, `dev-docs/`, `planning/`, `revamp/`, `prod-docs/`, `reports/`, dan file `AGENTS.md` adalah artefak khusus branch development:**
 
-- ❌ **DILARANG** commit/push `ai-rules/`, `dev-docs/`, `planning/`, atau `AGENTS.md` ke branch `main`
+- ❌ **DILARANG** commit/push `ai-rules/`, `dev-docs/`, `planning/`, `revamp/`, `prod-docs/`, `reports/`, atau `AGENTS.md` ke branch `main`
 - ✅ **HANYA** boleh ada di branch `dev` dan `feat/*`
 -  **Wajib** dihapus saat merge `dev → main`:
   ```bash
   cd apps                                     # atau cd backend (fullstack)
   git merge --no-commit --no-ff dev
-  git restore --source=HEAD --staged --worktree ../ai-rules ../dev-docs ../planning ../AGENTS.md
-  git commit -m "merge: dev -> main (exclude ai-rules + dev-docs + planning + AGENTS)"
+  git restore --source=HEAD --staged --worktree ../ai-rules ../dev-docs ../planning ../revamp ../prod-docs ../reports ../AGENTS.md
+  git commit -m "merge: dev -> main (exclude ai-rules + output folders + AGENTS)"
   ```
 - 🗑️ **Wajib** di `.gitignore` untuk mencegah commit:
   ```gitignore
@@ -422,15 +432,15 @@ git checkout main
 git pull --rebase
 
 git merge --no-commit --no-ff dev
-git restore --source=HEAD --staged --worktree ../ai-rules ../dev-docs ../planning ../AGENTS.md
-git commit -m "merge: dev -> main (exclude ai-rules + dev-docs + planning + AGENTS)"
+git restore --source=HEAD --staged --worktree ../ai-rules ../dev-docs ../planning ../revamp ../prod-docs ../reports ../AGENTS.md
+git commit -m "merge: dev -> main (exclude ai-rules + output folders + AGENTS)"
 git push
 ```
 
 **Aturan branch khusus:**
-- Folder `ai-rules/`, `dev-docs/`, `planning/`, dan file `AGENTS.md` adalah artefak **khusus branch `dev`**.
-- Saat merge ke `main`, keempatnya **wajib dikecualikan** dengan `git restore --source=HEAD --staged --worktree ../ai-rules ../dev-docs ../planning ../AGENTS.md` sebelum commit merge.
-- Jangan pernah menambahkan `ai-rules/`, `dev-docs/`, `planning/`, atau `AGENTS.md` ke staging saat merge ke `main`.
+- Folder `ai-rules/`, `dev-docs/`, `planning/`, `revamp/`, `prod-docs/`, `reports/`, dan file `AGENTS.md` adalah artefak **khusus branch `dev`**.
+- Saat merge ke `main`, semuanya **wajib dikecualikan** dengan `git restore --source=HEAD --staged --worktree ../ai-rules ../dev-docs ../planning ../revamp ../prod-docs ../reports ../AGENTS.md` sebelum commit merge.
+- Jangan pernah menambahkan `ai-rules/`, `dev-docs/`, `planning/`, `revamp/`, `prod-docs/`, `reports/`, atau `AGENTS.md` ke staging saat merge ke `main`.
 
 Setelah merge:
 - lakukan smoke test singkat

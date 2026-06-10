@@ -22,3 +22,13 @@
 | `CHANGELOG.md` | Log perubahan kronologis -- lihat `ai-rules/dev-docs-ai-templates/VERSION-template.md` untuk aturan versioning |
 
 **AI WAJIB:** Baca template dari `ai-rules/`, lalu BUAT/UPDATE file di folder ini.
+
+## Templates Source
+
+Seluruh template untuk folder ini ada di `ai-rules/`:
+- `ai-rules/dev-docs-ai-templates/` → `dev-docs/ai/`
+- `ai-rules/architecture-templates/` → `dev-docs/architecture/`
+- `ai-rules/modules-template/` → `dev-docs/modules/`
+- `ai-rules/integrations/` → `dev-docs/integrations/`
+- `ai-rules/decisions/` → `dev-docs/decisions/`
+- `ai-rules/postman/` → `dev-docs/postman/`
