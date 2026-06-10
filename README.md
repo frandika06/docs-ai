@@ -165,9 +165,123 @@ Lingkup: [sebutkan — misal: upgrade Laravel 10→11, security audit, performan
 
 ---
 
+## Production Deploy & Server Setup
+
+### Deploy Pertama Kali (Initial Server Setup)
+
+```
+Project sudah siap production. Server di [IP/Host], SSH config name: [config-name].
+
+Baca ai-rules/deployment/git-remote.md dan ai-rules/deployment/ssh-access.md, lalu:
+1. SSH ke server
+2. Clone repository ke /var/www/[app-name] (pakai deploy key atau token — lihat git-remote.md)
+3. Setup .env dari .env.example
+4. Install dependencies (composer/npm)
+5. Build assets, migrate database
+6. Setup supervisor (queue worker), cronjob (scheduler)
+7. Setup nginx config + SSL
+8. Buat dokumentasi server di prod-docs/ dari template ai-rules/prod-docs-templates/
+9. Copy prod-docs/ ke server: scp -r prod-docs/ user@server:/root/docs-ai/
+10. Verifikasi: curl https://[domain]/health
+```
+
+### Deploy Rutin (CD — Continuous Delivery)
+
+```
+Ada perubahan baru di branch [dev/main]. Deploy ke server production.
+
+Baca ai-rules/deployment/ssh-access.md, lalu:
+1. SSH ke server
+2. cd /var/www/[app-name] && git pull origin [branch]
+3. composer install --no-dev && npm ci && npm run build
+4. php artisan migrate --force (jika ada migration baru)
+5. php artisan config:cache && php artisan route:cache
+6. php artisan queue:restart
+7. systemctl reload nginx
+8. Verifikasi: curl https://[domain]/health
+9. Buat laporan task di reports/task/
+```
+
+### Setup Dokumentasi Server (Production Documentation)
+
+```
+Server production [IP/Host] sudah running aplikasi [nama].
+Belum ada dokumentasi server. Saya mau buat dokumentasi lengkap untuk AI agent yang akan maintain server ini.
+
+Baca ai-rules/prod-docs-templates/, lalu:
+1. Buat folder prod-docs/ di local dari template
+2. Isi AGENTS.md dengan informasi server aktual (IP, SSH config, app path)
+3. Isi docs/architecture/overview.md — arsitektur server
+4. Isi docs/architecture/network-topology.md — network setup
+5. Isi docs/tech-stack/[app].md — dokumentasi per komponen (nginx, docker, app, database)
+6. Isi docs/operations/deployment.md — proses deploy aktual
+7. Isi docs/operations/backup.md — strategi backup
+8. Isi docs/operations/monitoring.md — monitoring & alerting
+9. Isi docs/operations/security.md — security hardening
+10. Copy ke server: scp -r prod-docs/ user@server:/root/docs-ai/
+```
+
+### Deploy Multi-Server (Load Balanced)
+
+```
+Aplikasi [nama] di-deploy ke 2 server production:
+- Server A: [IP/Host] (web + app)
+- Server B: [IP/Host] (web + app)
+Load balancer: [IP/Host] (nginx/haproxy)
+
+Shared: database di [IP/Host], redis di [IP/Host], storage di S3.
+
+Baca ai-rules/deployment/ssh-access.md dan ai-rules/prod-docs-templates/, lalu:
+1. Setup deploy key di masing-masing server
+2. Clone repository ke /var/www/[app-name] di kedua server
+3. Pastikan .env konsisten (beda APP_URL, sama DB/REDIS/S3)
+4. Setup auto-deploy webhook atau systemd timer di kedua server
+5. Setup health check: GET /health → return 200
+6. Dokumentasikan di prod-docs/docs/architecture/network-topology.md
+7. Dokumentasikan per-server di prod-docs/docs/tech-stack/server-a.md dan server-b.md
+```
+
+### Rollback Production
+
+```
+Deploy terakhir ke production menyebabkan error [deskripsi].
+Rollback ke versi sebelumnya.
+
+Baca ai-rules/deployment/ssh-access.md, lalu:
+1. SSH ke server
+2. cd /var/www/[app-name]
+3. git log --oneline -20 → cari hash commit yang aman
+4. git reset --hard [hash_commit_aman]
+5. composer install --no-dev && npm run build (jika aset berubah)
+6. php artisan migrate:rollback (jika migration perlu di-rollback)
+7. systemctl reload nginx
+8. Verifikasi: curl https://[domain]/health
+9. Buat laporan incident di reports/task/YYYY-MM-DD-rollback-production.md
+```
+
+### Server Maintenance & Audit
+
+```
+Server production [IP/Host] perlu maintenance rutin bulanan.
+
+Baca ai-rules/deployment/ssh-access.md (set MAINTENANCE_ACTIVE: true), lalu:
+1. Backup database + storage → lihat ai-rules/deployment/maintenance/backup-procedure.md
+2. Cek disk usage: df -h
+3. Cek service status: systemctl status nginx php*-fpm supervisor redis
+4. Cek log errors: tail -100 /var/log/nginx/error.log
+5. Rotate logs jika perlu
+6. Cek SSL expiry: openssl s_client -connect [domain]:443 -servername [domain]
+7. Update dependencies security patch: composer update && npm update
+8. Security audit: lihat ai-rules/security/part-i-security-pre-merge-checklist.md
+9. Restart services jika perlu
+10. Buat laporan di reports/maintenance/[tahun]/Laporan/
+```
+
+---
+
 ## Skenario Tambahan (Referensi)
 
-### 6. Emergency Hotfix (Production Down)
+### 11. Emergency Hotfix (Production Down)
 
 ```
 Production down — aplikasi [nama] error [deskripsi error].
@@ -180,7 +294,7 @@ lalu:
 5. Laporan incident setelah stabil
 ```
 
-### 7. API-First (Backend Service untuk Multi Client)
+### 12. API-First (Backend Service untuk Multi Client)
 
 ```
 Saya mau bikin backend API untuk [deskripsi service].
@@ -191,7 +305,7 @@ Baca AGENTS.md, setup dengan fokus di API contract dan Postman documentation.
 Gunakan template dari ai-rules/postman/ untuk dokumentasi API.
 ```
 
-### 8. Plugin/Extension (Platform Existing)
+### 13. Plugin/Extension (Platform Existing)
 
 ```
 Saya mau bikin plugin [WordPress / Shopify / Moodle / lain] untuk [deskripsi fitur].
@@ -203,7 +317,7 @@ Baca AGENTS.md. Karena ini plugin untuk platform existing:
 - Fokus di dev-docs/modules/ dan testing/
 ```
 
-### 9. Microservice Extraction (Monolith → N Services)
+### 14. Microservice Extraction (Monolith → N Services)
 
 ```
 Dari monolith di apps/, saya mau extract modul [nama_modul] jadi service terpisah.
@@ -217,7 +331,7 @@ Baca AGENTS.md, lalu:
 5. Migration data — database mana milik service mana
 ```
 
-### 10. Proof of Concept → Production (MVP Hardening)
+### 15. Proof of Concept → Production (MVP Hardening)
 
 ```
 Aplikasi [nama] sudah jalan sebagai POC/MVP di [lokasi]. Kode masih kotor, belum ada tests,
