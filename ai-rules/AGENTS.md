@@ -44,75 +44,77 @@ File ini adalah kontrak kerja antara **human developer** dan **AI coding agent**
 
 ## 0) Project Structure
 
+### Saat Pertama Kali Project Dimulai
+
+Saat user baru men-copy `ai-rules/` ke project baru, root project HANYA berisi:
+
 ```
 project-root/
-├── AGENTS.md              ← THIS FILE — kontrak kerja (di root, dibaca pertama AI)
-├── ai-rules/              ← IMMUTABLE — AI NEVER modifies these (THE ONLY SOURCE)
-│   ├── AGENTS.md          ← Root AI contract (this file, always at project root)
-│   ├── README.md          ← Structure overview (this file's companion)
-│   ├── planning-templates/    ← AI reads these to CREATE output in planning/
-│   ├── dev-docs-ai-templates/ ← AI reads these to CREATE output in dev-docs/ai/
-│   ├── architecture-templates/← AI reads these to CREATE output in dev-docs/architecture/
-│   ├── modules-template/      ← AI reads this to CREATE output in dev-docs/modules/
-│   ├── revamp-templates/      ← AI reads these to CREATE output in revamp/
-│   ├── prod-docs-templates/   ← AI reads these to CREATE output in prod-docs/
-│   ├── reports-templates/     ← AI reads these to CREATE output in reports/
-│   ├── coding-standards/      ← IMMUTABLE coding rules
-│   ├── security/              ← IMMUTABLE security rules
-│   ├── operations/            ← IMMUTABLE operations guide
-│   ├── deployment/            ← IMMUTABLE deployment guides/templates
-│   ├── reference/             ← READ-ONLY user knowledge
-│   ├── integrations/          ← Integration template
-│   ├── decisions/             ← ADR template
-│   ├── postman/               ← Postman templates
-│   ├── testing/               ← Testing guide
-│   ├── troubleshooting/       ← Troubleshooting guide
-│   ├── TASK_REPORT_RULES.md   ← IMMUTABLE rule
-│   ├── TASK_REPORT_TEMPLATE.md
-│   ├── REPO_README_TEMPLATE.md
-│   ├── COMMIT_LOG-template.md
-│   ├── TASKS-ARCHIVE-template.md
-│   └── RESOLVED-template.md
-├── planning/               ← OUTPUT — AI creates planning docs here from ai-rules/planning-templates/
-├── revamp/                 ← OUTPUT — AI creates migration docs here from ai-rules/revamp-templates/
-├── dev-docs/               ← OUTPUT — Living documentation, AI creates/updates from ai-rules templates
-│   ├── CHANGELOG.md
-│   ├── ai/
-│   ├── architecture/
-│   ├── decisions/
-│   ├── integrations/
-│   ├── modules/
-│   ├── postman/
-│   └── temp/
-├── prod-docs/              ← OUTPUT — AI creates server docs here from ai-rules/prod-docs-templates/
-│   ├── AGENTS.md           ← Kontrak kerja AI di server production
-│   ├── docs/               ← Dokumentasi teknis server (architecture, tech-stack, operations)
-│   └── reports-agents/     ← Audit log tasks di server
-├── reports/                ← OUTPUT — Laporan task & maintenance, AI creates from ai-rules/reports-templates/
-│   ├── task/
-│   │   ├── backend/       ← Laporan task backend (YYYY-MM-DD-{task}.md)
-│   │   └── frontend/      ← Laporan task frontend
-│   └── maintenance/       ← Laporan maintenance tahunan (jika MAINTENANCE_ACTIVE: true)
-│       └── {tahun}/
-│           ├── KAK/
-│           └── Laporan/
-└── apps/                   ← Kode monolith — DI SINI GIT BERADA
+├── ai-rules/               ← IMMUTABLE — di-copy dari template docs-ai
+│   ├── AGENTS.md           ← File ini — kontrak kerja AI
+│   └── ...                 ← Template, aturan, panduan (AI hanya baca)
+└── apps/                    ← Kode monolith — DI SINI GIT BERADA
     ├── .git/
     └── ...source code...
 ```
 
 > Untuk fullstack: `apps/` diganti `backend/` dan `frontend/` (masing-masing punya `.git` sendiri).
 
+### Setelah AI Mulai Bekerja (Target Structure)
+
+AI akan **MEMBUAT** folder output dari template di `ai-rules/`. Folder output ini TIDAK ada saat project dimulai — dibuat oleh AI saat dibutuhkan:
+
+```
+project-root/
+├── ai-rules/               ← IMMUTABLE — TIDAK PERNAH berubah
+├── apps/ (atau backend/ + frontend/)   ← Kode aplikasi (git repo)
+
+│   # Folder di bawah ini AKAN DIBUAT AI dari template di ai-rules/:
+│
+├── planning/               ← AKAN DIBUAT dari: ai-rules/planning-templates/
+│   # Skenario: New, Revamp, Merger
+│
+├── dev-docs/               ← AKAN DIBUAT dari: ai-rules/dev-docs-ai-templates/ + architecture-templates/ + modules-template/
+│   ├── CHANGELOG.md        ←    dari: ai-rules/CHANGELOG-template.md
+│   ├── ai/                 ←    dari: ai-rules/dev-docs-ai-templates/
+│   ├── architecture/       ←    dari: ai-rules/architecture-templates/
+│   ├── modules/            ←    dari: ai-rules/modules-template/
+│   ├── integrations/       ←    dari: ai-rules/integrations/
+│   ├── decisions/          ←    dari: ai-rules/decisions/
+│   ├── postman/            ←    dari: ai-rules/postman/ (jika ada external dev)
+│   └── temp/               ←    AI scratchpad (tanpa template)
+│   # Skenario: Semua
+│
+├── revamp/                 ← AKAN DIBUAT dari: ai-rules/revamp-templates/
+│   # Skenario: Revamp, Merger
+│
+├── prod-docs/              ← AKAN DIBUAT dari: ai-rules/prod-docs-templates/
+│   # Skenario: Production-ready (lalu di-scp ke server)
+│
+└── reports/                ← AKAN DIBUAT dari: ai-rules/reports-templates/
+    ├── task/
+    └── maintenance/
+    # Skenario: Maintenance + setiap push task
+```
+
 ### IMMUTABLE vs OUTPUT
 
-| Area | Sifat | Diubah Oleh |
-|------|-------|------------|
-| `ai-rules/` | IMMUTABLE — templates & rules (THE ONLY SOURCE) | HANYA oleh human developer |
-| `planning/` | OUTPUT — AI creates from ai-rules/planning-templates/ | AI mengisi dari template |
-| `dev-docs/` | OUTPUT — AI creates/updates from ai-rules/ templates | AI mengisi/mengupdate |
-| `revamp/` | OUTPUT — AI creates from ai-rules/revamp-templates/ | AI mengisi dari template |
-| `prod-docs/` | OUTPUT — AI creates from ai-rules/prod-docs-templates/ | AI mengisi dari template |
-| `reports/` | OUTPUT — AI creates from ai-rules/reports-templates/ | AI membuat laporan |
+| Area | Sifat | Dibuat/Dikelola Oleh | Kapan Ada |
+|------|-------|---------------------|-----------|
+| `ai-rules/` | IMMUTABLE | Human (copy dari template docs-ai) | Sejak awal |
+| `apps/` / `backend/` / `frontend/` | Kode | AI membuat & mengisi | Sejak awal |
+| `planning/` | OUTPUT | AI membuat dari `ai-rules/planning-templates/` | New / Revamp / Merger |
+| `dev-docs/` | OUTPUT | AI membuat dari berbagai template di `ai-rules/` | Semua skenario |
+| `revamp/` | OUTPUT | AI membuat dari `ai-rules/revamp-templates/` | Revamp / Merger |
+| `prod-docs/` | OUTPUT | AI membuat dari `ai-rules/prod-docs-templates/` | Production-ready |
+| `reports/` | OUTPUT | AI membuat dari `ai-rules/reports-templates/` | Maintenance + task reports |
+
+### Aturan Folder Output
+
+1. **AI MEMBUAT folder output** saat pertama kali dibutuhkan (jangan menunggu diminta user)
+2. **AI TIDAK BOLEH memindahkan** folder output ke dalam `apps/` atau `ai-rules/`
+3. **AI UPDATE** konten folder output setiap selesai task (bukan buat ulang dari nol)
+4. **Semua folder output TETAP di PROJECT ROOT** — paralel dengan `ai-rules/` dan `apps/`
 
 ### Perbedaan dev-docs/ vs prod-docs/
 
