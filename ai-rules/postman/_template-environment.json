@@ -1,44 +1,13 @@
 {
   "name": "{Project Name} — {env}",
   "values": [
-    {
-      "key": "base_url",
-      "value": "https://{domain}",
-      "type": "default",
-      "enabled": true
-    },
-    {
-      "key": "username",
-      "value": "",
-      "type": "default",
-      "enabled": true
-    },
-    {
-      "key": "password",
-      "value": "",
-      "type": "secret",
-      "enabled": true
-    },
-    {
-      "key": "device_name",
-      "value": "Postman",
-      "type": "default",
-      "enabled": true
-    },
-    {
-      "key": "auth_token",
-      "value": "",
-      "type": "default",
-      "enabled": true
-    },
-    {
-      "key": "id",
-      "value": "1",
-      "type": "default",
-      "enabled": true
-    }
+    { "key": "base_url", "value": "https://{api-host}", "type": "default", "enabled": true },
+    { "key": "username", "value": "{test-account-username}", "type": "default", "enabled": true },
+    { "key": "password", "value": "", "type": "secret", "enabled": true },
+    { "key": "device_name", "value": "postman", "type": "default", "enabled": true },
+    { "key": "auth_token", "value": "", "type": "secret", "enabled": true },
+    { "key": "id", "value": "{resource-uuid}", "type": "default", "enabled": true }
   ],
   "_postman_variable_scope": "environment",
-  "_postman_exported_at": "2026-06-09T00:00:00.000Z",
-  "_postman_exported_using": "docs-ai/template"
+  "_template_note": "TEMPLATE -> output: dev-docs/postman/{project}-api.{env}.postman_environment.json. Placeholders only: never store real passwords, tokens or personal data in this file. Fill values locally in Postman."
 }

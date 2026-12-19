@@ -1,62 +1,52 @@
-# Network Security (Mandatory)
+# Part P — Network, SSH, Firewall and TLS
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** RULE (read-only)
+> **Read when:** setting up or hardening a server, changing SSH/firewall/VPN/fail2ban, exposing a service, configuring TLS or a proxy/CDN.
 
-> **Status:** GUIDANCE — Bagian dari security standard. Lihat [README.md](./README.md) untuk index lengkap.
+Changing SSH, firewall, fail2ban or VPN is a destructive-class operation: owner approval for that specific change, and the access-path rule below (`AGENTS.md` 2.4). Operational procedures: `server-ops/README.md`.
 
-###  Network Security Controls
+## 1. Never lock out the current access path
 
-**Requirements:**
-1. **Firewall Rules:**
-   - Default deny (block all, allow explicit)
-   - Whitelist IP ranges untuk admin access
-   - Restrict database ports (3306, 5432) ke app servers only
+Before any change to SSH, firewall, fail2ban, VPN or network config:
+1. Identify the path you are using now (source IP/VPN, port, user, key).
+2. Keep a **second session open** while applying the change; test a **new** connection before closing the old one.
+3. Allow-list the owner's current IP/VPN range in fail2ban/firewall first.
+4. Prefer changes with automatic rollback (e.g. a timed revert job) when the risk is high.
+5. Record the change and the rollback command in `prod-docs/`.
 
-2. **Web Application Firewall (WAF):**
-   - OWASP Core Rule Set (CRS)
-   - SQL injection protection
-   - XSS protection
-   - Rate limiting
-   - Geographic blocking (jika applicable)
+## 2. SSH
 
-3. **DDoS Protection:**
-   - CDN dengan DDoS mitigation (Cloudflare, AWS CloudFront)
-   - Rate limiting di load balancer
-   - Auto-scaling untuk absorb traffic spikes
+| Rule | Detail |
+|---|---|
+| Authentication | Key-only (`PasswordAuthentication no`, `KbdInteractiveAuthentication no`); ed25519 keys; one key per person/machine |
+| Root | `PermitRootLogin no` (or `prohibit-password` where tooling requires it, documented) |
+| Users | Named admin users with sudo; `AllowUsers`/`AllowGroups` set |
+| Port | A non-default port MAY be used to reduce noise; it is not a security control |
+| Brute force | fail2ban (or equivalent) with the owner's addresses allow-listed |
+| Keys | Reviewed periodically; removed when people or machines leave; deploy keys are read-only (Part A) |
 
-4. **Network Segmentation:**
-   - Public subnet: load balancer, web servers
-   - Private subnet: app servers, databases
-   - Management subnet: admin tools, monitoring
-   - DMZ: bastion hosts, VPN endpoints
+## 3. Firewall and exposure
 
-5. **VPN & Bastion:**
-   - SSH access hanya via bastion host
-   - VPN untuk remote access ke internal resources
-   - MFA untuk VPN authentication
+- Default deny inbound; allow-list only required ports (typically 80/443 public; SSH from admin sources/VPN only).
+- Databases, Redis, queues, metrics, container daemons and admin tools are **never** exposed publicly; bind to localhost/private network.
+- Admin panels of infrastructure (database UIs, dashboards, monitoring) are reachable only through VPN or an IP allow-list, plus authentication.
+- Egress SHOULD be limited where practical (prevents exfiltration and SSRF pivoting).
+- Document open ports per server in `prod-docs/docs/architecture/overview.md`.
 
-**Example: AWS Security Groups**
-```
-# Web server (public)
-Inbound:
-  - 80/tcp from 0.0.0.0/0 (HTTP)
-  - 443/tcp from 0.0.0.0/0 (HTTPS)
-Outbound:
-  - All to app server SG
+## 4. VPN and admin access
 
-# App server (private)
-Inbound:
-  - 3000/tcp from web server SG
-Outbound:
-  - 3306/tcp to database SG
+- Administrative access (SSH, internal dashboards, staging when private) SHOULD go through a VPN or zero-trust tunnel (e.g. WireGuard, Tailscale-style mesh) with per-device identity and MFA where supported.
+- When the VPN is a prerequisite, record it in the server registry in `prod-docs/` and ask the owner to connect it before you start; do not attempt workarounds.
 
-# Database (private)
-Inbound:
-  - 3306/tcp from app server SG
-Outbound:
-  - None
-```
+## 5. TLS and edge
+
+- TLS 1.2+ only, modern ciphers, automatic certificate renewal with expiry monitoring (Part Q).
+- With a proxy/CDN in front: end-to-end TLS with certificate verification to the origin ("full/strict"); origin accepts traffic only from the proxy where possible; real client IP taken only from trusted proxy headers.
+- A WAF / DDoS protection layer SHOULD front public applications; rate limits in the app still apply.
+
+## 6. Segmentation
+
+Separate public-facing services from data stores (private network/subnet or host-level firewall rules). Staging and production MUST NOT share databases or credentials (`workflow/04-staging.md`).
 
 ---
-
-Kembali ke [Index](./README.md)
+Back to [Security Baseline](./README.md)

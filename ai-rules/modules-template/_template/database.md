@@ -1,44 +1,30 @@
-# Database — {Nama Modul}
+# Database — {Module Name}
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** TEMPLATE → output: `dev-docs/modules/{module}/database.md`
+> Tables owned by this module. Conventions: `coding-standards/13-database-standards.md` (UUID keys, soft delete, audit columns). Update when a migration, seeder or factory changes.
 
-> **Status:** DATA FILE — Update saat migration, seeder, atau factory berubah.
+## Tables
 
----
+### `{table}`
+
+| Column | Type | Null | Index | Notes |
+|---|---|---|---|---|
+| `id` | uuid | no | PK | `ID_STRATEGY` |
+| `{field}` | {type} | {yes/no} | {…} | {PII?} |
+| `created_at`, `updated_at` | timestamp | | | |
+| `created_by`, `updated_by`, `deleted_by` | uuid | yes | | audit columns |
+| `deleted_at` | timestamp | yes | | soft delete |
 
 ## Migrations
 
-| Migration | Table | Purpose |
-|-----------|-------|---------|
-| `{YYYY_MM_DD_create_nama_table}` | `{nama_tabel}` | Membuat tabel utama |
-| `{YYYY_MM_DD_add_field_to_nama_table}` | `{nama_tabel}` | Menambah kolom |
+| Migration | Table | Change | Reversible |
+|---|---|---|---|
+| `{YYYY_MM_DD_HHMMSS_create_{table}_table}` | `{table}` | create | ✅ |
 
----
+## Seeders and factories
 
-## Table Schema
-
-### `{nama_tabel}`
-
-| Column | Type | Constraints | Notes |
-|--------|------|------------|-------|
-| `id` | bigint | PK, auto-increment | |
-| `{field}` | `{type}` | `{nullable / unique / default}` | `{catatan}` |
-| `created_at` | timestamp | | |
-| `updated_at` | timestamp | | |
-| `deleted_at` | timestamp | nullable | Soft delete (jika ada) |
-
----
-
-## Seeders
-
-| Seeder | Purpose | Data Source |
-|--------|---------|------------|
-| `{NamaSeeder}` | `{tujuan}` | `{hardcoded / CSV / factory}` |
-
----
-
-## Factories
-
-| Factory | Model | Key Fields |
-|---------|-------|-----------|
-| `{NamaFactory}` | `{NamaModel}` | `{field_yang_di-random}` |
+| Class | Environments | Content |
+|---|---|---|
+| `{Module}ReferenceSeeder` | all | reference data |
+| `{Module}DemoSeeder` | local, staging | synthetic data only |
+| `{Model}Factory` | tests | {…} |

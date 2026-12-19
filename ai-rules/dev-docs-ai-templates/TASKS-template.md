@@ -1,72 +1,49 @@
-# TASKS
+# TASKS — {Project Name}
 
-> **Status:** DATA FILE — AI WAJIB mengupdate setiap task baru/selesai.
-> **Purpose:** Daftar task aktif, prioritas, dan "definition of done" untuk milestone saat ini.
+> **Type:** TEMPLATE → output: `dev-docs/ai/TASKS.md`
+> Active work only. Keep `TODO`, `IN_PROGRESS`, `HOLD`, and `DONE` from the last 7 days; move older `DONE` rows to `TASKS-ARCHIVE.md` (template: `ai-rules/dev-docs-ai-templates/TASKS-ARCHIVE-template.md`).
+> Update (T1): whenever a task is created, started, put on hold, or finished. Stakeholder requests get a task here and a row in `planning/requests-log.md`.
 
----
+## Status and priority
 
-## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
+| Status | Meaning | Required fields |
+|---|---|---|
+| `TODO` | not started | — |
+| `IN_PROGRESS` | being worked on now | — |
+| `HOLD` | cannot continue until someone acts | `waiting_for` (person/role/event), `since` (date) |
+| `DONE` | finished and verified | completion date, commit/release |
 
-**What to CREATE in output folder:** Tracking board untuk semua task development.
+Priority: **P0** blocks release or production · **P1** this milestone · **P2** should do · **P3** nice to have.
 
-###  CRITICAL: Anti-Monster Rule
+Autopilot assumptions are marked `ASSUMPTION:` in Notes so the owner can review them.
 
-**DILARANG** menumpuk task history di file ini. Hanya task **aktif** yang dicatat di sini. Task yang sudah **Done >1 minggu** → pindahkan ke arsip.
+## Active
 
-| File | Isi |
-|------|-----|
-| `TASKS.md` | Hanya task aktif (Todo, In Progress, Blocked, Done <1 minggu) |
-| `TASKS-ARCHIVE.md` | Task yang sudah Done — referensi historis |
+| ID | Priority | Status | Task | Repo | Request | Notes |
+|---|---|---|---|---|---|---|
+| TASK-014 | P1 | IN_PROGRESS | {Export monthly report as PDF} | {apps} | REQ-002 | |
+| TASK-013 | P2 | TODO | {…} | {…} | — | |
 
-**Pindahkan ke arsip:** setelah task Done dan kondisi stabil >1 minggu.
+## On hold
 
-**Priority definitions:**
-- **P0:** Critical — harus diselesaikan sebelum merge ke main
-- **P1:** High — harus diselesaikan dalam milestone ini
-- **P2:** Medium — bagus diselesaikan
-- **P3:** Low — nice to have
+| ID | Priority | Task | waiting_for | since | Follow-up |
+|---|---|---|---|---|---|
+| TASK-011 | P1 | {Integrate payroll API} | {vendor: API credentials} | {YYYY-MM-DD} | {owner asked again on YYYY-MM-DD} |
 
-**Status definitions:**
-- **Todo:** Belum dimulai
-- **In Progress:** Sedang dikerjakan
-- **Blocked:** Terhambat dependency
-- **Done:** Selesai (pindahkan ke arsip setelah 1 minggu)
+## Done (last 7 days)
 
----
+| ID | Task | Completed | Commit / release |
+|---|---|---|---|
+| TASK-010 | {…} | {YYYY-MM-DD} | `{hash}` / v{x.y.z} |
 
-## Active Tasks
+## Suggested next (from analysis)
 
-| Priority | ID | Status | Task | Notes |
-|----------|----|--------|------|-------|
-| `{P0}` | `{TASK-001}` | `{status}` | `{deskripsi task}` | `{catatan / blocker}` |
+| Priority | Task | Why |
+|---|---|---|
+| P2 | {…} | {found while working on …} |
 
----
+## Milestone
 
-## Recently Done (<1 week)
-
-| ID | Task | Completion Date | Notes |
-|----|------|----------------|-------|
-| `{TASK-XXX}` | `{deskripsi}` | `{YYYY-MM-DD}` | `{catatan}` |
-
----
-
-## Inferred Next Tasks (from Repository Analysis)
-
-| Priority | Task | Reason |
-|----------|------|--------|
-| `{P1}` | `{deskripsi}` | `{alasan — berdasarkan analisis kode}` |
-
----
-
-## Definition of Done for Current Milestone
-
-- `{kriteria_1}`
-- `{kriteria_2}`
-
-**Milestone:** `{nama_milestone}`
-
----
-
-## Archive
-
-Lihat [TASKS-ARCHIVE.md](./TASKS-ARCHIVE.md) untuk task yang sudah selesai.
+**{Milestone name}** — definition of done:
+- [ ] {criterion}
+- [ ] {criterion}

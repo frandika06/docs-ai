@@ -1,88 +1,70 @@
-# Product Requirements Document — {Nama Produk}
+# Product Requirements — {Product Name}
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** TEMPLATE → output: `planning/prd.md`
+> Source: `planning/PROJECT_BRIEF.md` and `referensi-data/`. One source of truth for vision, user stories and feature scope. Scope changes need owner approval (record in `planning/decisions-log.md`).
 
-> **Status:** PLANNING — Dibuat sebelum development. Jangan diubah tanpa diskusi.
-> **Purpose:** Single source of truth untuk visi produk, user stories, dan fitur yang akan dibangun.
+## 1. Vision
 
----
+**Elevator pitch:** {1–2 sentences.}
 
-## 1. Product Vision
+**Problem:** {what is broken or missing today.}
 
-### Elevator Pitch
+| Role | Description | Main need |
+|---|---|---|
+| {role} | {…} | {…} |
 
-**{1-2 kalimat — apa produk ini dan untuk siapa}**
+## 2. User stories
 
-Contoh: "SIWASJADA v2 adalah sistem informasi wajib pajak daerah untuk BAPENDA Kabupaten Tangerang yang mengintegrasikan portal, eksternal, komparasi, dan pemeriksaan dalam satu platform."
+### Epic {E1}: {name}
 
-### Problem Statement
+| ID | Story | Priority | Acceptance criteria |
+|---|---|---|---|
+| US-001 | As a {role}, I want to {action} so that {benefit}. | P0 | {testable criteria; include the failure case} |
 
-**{Masalah apa yang diselesaikan produk ini?}**
+Priority: **P0** first release, **P1** important, **P2** nice to have.
 
-### Target Users
+## 3. Feature list
 
-| Role | Deskripsi | Kebutuhan Utama |
-|------|----------|----------------|
-| `{role_1}` | `{deskripsi}` | `{kebutuhan}` |
-| `{role_2}` | `{deskripsi}` | `{kebutuhan}` |
+### First release
 
----
+| # | Feature | Description | Epic | Source |
+|---|---|---|---|---|
+| 1 | {feature} | {…} | E1 | {e.g. `referensi-data/sop/...` or REQ-003} |
 
-## 2. User Stories / Use Cases
+Every feature module is complete by default: list, detail, create, edit, delete (soft), search/filter, export, import with template where relevant (`coding-standards/14-feature-standards.md`).
 
-### Epic 1: {Nama Epic}
+### Later
 
-| ID | User Story | Priority | Acceptance Criteria |
-|----|-----------|----------|-------------------|
-| `{US-001}` | Sebagai `{role}`, saya ingin `{action}` agar `{benefit}` | `{P0/P1/P2}` | `{kriteria}` |
+| # | Feature | Description | Priority |
+|---|---|---|---|
+| 1 | {feature} | {…} | P2 |
 
-### Epic 2: {Nama Epic}
+## 4. Non-functional requirements
 
-| ID | User Story | Priority | Acceptance Criteria |
-|----|-----------|----------|-------------------|
-| `{US-002}` | | | |
+| Area | Requirement |
+|---|---|
+| Security | Baseline per `security/README.md` (always on) + {project-specific} |
+| Performance | {e.g. list pages < 1 s at 100k rows; peak {N} concurrent users} |
+| Availability | {e.g. office hours; release freeze during {events}} |
+| Accessibility | {e.g. WCAG 2.1 AA contrast, mobile-first} |
+| Languages | `UI_LANGUAGES`: {…} |
+| Data retention | {…} |
 
----
+## 5. Constraints and assumptions
 
-## 3. Feature List
+- Constraint: {technical / business / time}
+- Assumption: {…} — confirm with owner by {date}
 
-### MVP (Minimum Viable Product)
+## 6. Success metrics
 
-| # | Fitur | Deskripsi | Epic |
-|---|-------|----------|------|
-| 1 | `{fitur}` | `{deskripsi}` | `{Epic 1}` |
+| Metric | Target | How measured |
+|---|---|---|
+| {metric} | {target} | {method} |
 
-### Post-MVP / Future
+## 7. Out of scope
 
-| # | Fitur | Deskripsi | Prioritas |
-|---|-------|----------|----------|
-| 1 | `{fitur}` | `{deskripsi}` | `{Low}` |
-
----
-
-## 4. Constraints & Assumptions
-
-### Constraints
-- `{batasan_teknis}`
-- `{batasan_bisnis}`
-- `{batasan_waktu}`
-
-### Assumptions
-- `{asumsi_1}`
-- `{asumsi_2}`
+- {item}
 
 ---
 
-## 5. Success Metrics
-
-| Metric | Target | Cara Ukur |
-|--------|--------|----------|
-| `{metrik}` | `{target}` | `{cara}` |
-
----
-
-## 6. Out of Scope
-
-**Yang TIDAK akan dibangun di versi ini:**
-- `{item_1}`
-- `{item_2}`
+**Approved by owner on:** {YYYY-MM-DD}

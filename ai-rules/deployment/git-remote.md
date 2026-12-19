@@ -1,339 +1,76 @@
-# Git Remote & Repository Access
+# Git Remote and Repository Access
 
-> **Status:** GUIDANCE + DATA FILE — AI auto-deteksi dari local project, atau user mengisi manual.
-> **Purpose:** Single source of truth untuk akses git repository. **File ini mengatur "server ambil kode dari git"** — bukan "AI masuk ke server".
-> **Beda dengan ssh-access.md:** `git-remote.md` = server → git repo. `ssh-access.md` = local → server. Keduanya bisa ada secara independen.
+> **Type:** RULE (read-only)
+> **Read when:** connecting a code folder to a remote, giving a server access to a repository, creating or rotating a deploy key or token, or when a server can no longer fetch.
 
----
+This file governs **server → git host** and **workstation → git host** access. Agent → server access is [ssh-access.md](./ssh-access.md). The actual records (which key, which token, expiry) are kept in `prod-docs/docs/operations/repository-access.md`, created from [prod-docs-templates/docs/operations/repository-access.md](../prod-docs-templates/docs/operations/repository-access.md). Secret values go only to `prod-docs/credentials/`.
 
-## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
+## 1. Detect before asking
 
-### CRITICAL: Auto-Detection (Wajib Dilakukan AI Pertama Kali)
-
-**Sebelum meminta user mengisi credential, AI WAJIB mencoba auto-detection:**
-
-| Step | Command | Output yang Dicari |
-|------|---------|-------------------|
-| 1 | `cd {apps\|backend\|frontend} && git remote -v` | URL remote origin (fetch & push) |
-| 2 | `cd {apps\|backend\|frontend} && git config --get remote.origin.url` | URL origin (alternatif) |
-| 3 | `cd {apps\|backend\|frontend} && cat .git/config` | Full git config (jika steps di atas gagal) |
-
-**Jika berhasil mendeteksi:**
-- AI langsung mengisi kolom "Remote Repository" di bawah
-- AI menganalisis tipe remote (SSH vs HTTPS) dan mengisi kolom Auth Mode
-
-**Jika gagal (belum ada remote):**
-- AI meminta user: "Repository belum terhubung ke remote. Apakah sudah ada repo di GitHub/GitLab?"
-- Jika sudah: user memberikan URL, AI setup `git remote add origin`
-- Jika belum: AI meminta user membuat repo dulu, baru lanjut
-
-### Dual-Repo: Deteksi Per Repo
-
-Untuk fullstack, deteksi di masing-masing folder:
-
-| Repo | Command |
-|------|---------|
-| `backend` | `cd backend && git remote -v` |
-| `frontend` | `cd frontend && git remote -v` |
-
-### Aturan Keamanan Credential
-
-1. **Token/credentials** di file ini menggunakan placeholder (`{token}`) — nilai aktual JANGAN di-commit
-2. File ini adalah **referensi template** — nilai aktual masuk ke `.env` atau credential store di server
-3. Jika user mengisi token di sini, AI WAJIB mengingatkan: "Token di file ini akan terlihat jika file di-push ke git repo. File output dari template ini (prod-docs/) berada DI LUAR git repo — safe untuk credential. Tapi DILARANG menyimpan token di file .md di dalam folder kode (apps/, backend/, frontend/)."
-4. Untuk production: token disimpan di server via `git credential-store`, **bukan** di file project
-
----
-
-## 1. Remote Repository
-
-> **Diisi AI secara otomatis (auto-detection) atau user secara manual.**
-
-### Detected / Manual Input
-
-| Field | Value |
-|-------|-------|
-| **Platform** | `{GitHub / GitLab / Bitbucket / Self-hosted}` |
-| **Repository Name** | `{owner/repo}` |
-| **Remote Name** | `{origin}` — default: `origin` |
-| **Clone URL (SSH)** | `{git@github.com:owner/repo.git}` |
-| **Clone URL (HTTPS)** | `{https://github.com/owner/repo.git}` |
-| **Default Branch** | `{main / master}` |
-| **Development Branch** | `{dev}` |
-
-### Remote URLs — Full Detection Detail
-
-> **Diisi AI setelah `git remote -v`:**
-
-| Remote | Fetch URL | Push URL |
-|--------|-----------|----------|
-| `{origin}` | `{url}` | `{url}` |
-| `{upstream}` | `{url — jika ada fork}` | `{url}` |
-| `{release}` | `{url — jika ada}` | `{url}` |
-
-### Multiple Remotes (Jika Ada)
-
-| Scenario | Remote | Purpose | URL |
-|----------|--------|---------|-----|
-| Fork | `origin` | Repo pribadi (push) | `{url}` |
-|  | `upstream` | Repo sumber (fetch sync) | `{url}` |
-| Separate BE/FE | `origin` (backend) | Backend repository | `{url}` |
-|  | `origin` (frontend) | Frontend repository | `{url}` |
-
-### Fullstack: Backend & Frontend Remote
-
-| Repo | Remote | URL | Default Branch |
-|------|--------|-----|----------------|
-| `{backend}` | `origin` | `{url}` | `{main}` |
-| `{frontend}` | `origin` | `{url}` | `{main}` |
-
----
-
-## 2. Authentication Mode
-
-> **Pilih salah satu — AI bisa mendeteksi dari URL remote.**
-
-### Mode A: SSH Key (Recommended — Lebih Aman)
-
-**Terdeteksi jika:** URL remote diawali `git@` (contoh: `git@github.com:owner/repo.git`)
-
-| Field | Value |
-|-------|-------|
-| Mode | SSH |
-| SSH Key Path (local) | `{~/.ssh/id_ed25519 / ~/.ssh/id_rsa}` |
-| SSH Config Host (jika ada) | `{github.com / gitlab.com}` |
-| Key Type | `{ed25519 / rsa}` |
-
-**Setup SSH key (jika belum ada):**
+Run inside each code folder (`apps/`, or `backend/` and `frontend/`, plus any `mobile/` or `sites/*`):
 
 ```bash
-# 1. Generate SSH key (local)
-ssh-keygen -t ed25519 -C "your-email@example.com" -f ~/.ssh/id_ed25519_github
+git -C {apps} remote -v
+git -C {apps} branch --show-current
+git -C {apps} ls-remote --heads origin 2>/dev/null | head    # reachability only; never print credentials
+```
 
-# 2. Add to SSH config (~/.ssh/config)
-Host github.com
-  HostName github.com
+- Remote found: record platform, `owner/repo`, SSH and HTTPS URLs, default branches (`main`, `dev`) in `repository-access.md`.
+- No remote: ask the owner whether a repository exists. New repositories are **private** by default ([workflow/01-git-branching.md](../workflow/01-git-branching.md) Section 6). The agent MAY run `git remote add origin {url}`; it MUST NOT push until the owner asks.
+- A remote URL that embeds a token (`https://user:token@…`) is a finding: tell the owner, move the token to a credential helper, rewrite the URL without it.
+
+## 2. Credential rules
+
+| Rule | Detail |
+|---|---|
+| Least privilege | One credential per purpose. Servers get **read-only** access to **one** repository. Write access is for the owner's workstation only. |
+| Prefer deploy keys | For server pulls (deploy method A), use a per-repo SSH deploy key with write access **off**. |
+| Fine-grained tokens | If HTTPS is required, use a fine-grained / project-scoped token limited to the single repository with **Contents: read** (GitHub fine-grained PAT, GitLab project access token or deploy token with `read_repository`, Bitbucket repository access token with read). No classic all-repo tokens, no `workflow`/admin scopes. |
+| Expiry | Every token MUST have an expiry (90–365 days). Record the expiry date in `repository-access.md` and in `PROJECT_CONFIG.md` § Integrations. Warn the owner 30 days before. |
+| Storage | Values only in `prod-docs/credentials/git.md` (workspace) and the server's credential store (mode 600, deploy user). Never in a repo, a report, chat, shell history or a remote URL. |
+| No git credentials needed | Deploy methods B (artifact) and C (image) need **no** git credential on the server. Prefer them when the server is shared or not ours. |
+| Rotation | Rotate on expiry, on staff/vendor change, and immediately on suspected leak. Revoke the old credential after the new one works. |
+
+## 3. Server setup — deploy key (recommended for method A)
+
+```bash
+# on the server, as the deploy user
+ssh-keygen -t ed25519 -C "deploy@{server}-{app}" -f ~/.ssh/{app}_deploy -N ""
+chmod 600 ~/.ssh/{app}_deploy
+cat >> ~/.ssh/config <<'CFG'
+Host git-{app}
+  HostName github.com            # or gitlab.com / self-hosted host
   User git
-  IdentityFile ~/.ssh/id_ed25519_github
+  IdentityFile ~/.ssh/{app}_deploy
   IdentitiesOnly yes
-
-# 3. Add public key to GitHub/GitLab
-cat ~/.ssh/id_ed25519_github.pub
-# Copy output ke: GitHub Settings > SSH and GPG keys > New SSH Key
-# Atau: GitLab Settings > SSH Keys
-
-# 4. Test connection
-ssh -T git@github.com    # GitHub
-ssh -T git@gitlab.com    # GitLab
-# Expected: "Hi username! You've successfully authenticated..."
+CFG
+cat ~/.ssh/{app}_deploy.pub      # public key only — owner adds it as a read-only deploy key on the repo
+ssh -T git-{app}                 # expect a greeting without shell access
+git clone git-{app}:{owner}/{repo}.git {APP_DIR}      # or: git remote set-url origin git-{app}:{owner}/{repo}.git
 ```
 
-### Mode B: HTTPS + Personal Access Token (PAT)
+The `Host` alias per app lets several apps on one host use separate deploy keys.
 
-**Terdeteksi jika:** URL remote diawali `https://` (contoh: `https://github.com/owner/repo.git`)
-
-| Field | Value |
-|-------|-------|
-| Mode | HTTPS + Token |
-| Username | `{github/gitlab username}` |
-| Token | `{token — JANGAN COMMIT KE REPO}` |
-| Token Type | `{classic / fine-grained — GitHub} atau {Personal Access Token — GitLab}` |
-| Token Expiry | `{YYYY-MM-DD atau "Never"}` |
-| Token Scopes | `{repo + workflow — GitHub} atau {read_repository + write_repository — GitLab}` |
-| Token Disimpan di | `{~/.git-credentials (local) / server git credential-store}` |
-
-**Cara Membuat Token:**
-
-| Platform | URL | Minimal Scopes |
-|----------|-----|---------------|
-| GitHub (classic) | https://github.com/settings/tokens | `repo`, `workflow` |
-| GitHub (fine-grained) | https://github.com/settings/tokens?type=beta | Repository access, Contents: Read & Write |
-| GitLab | https://gitlab.com/-/profile/personal_access_tokens | `read_repository`, `write_repository` |
-| Bitbucket | https://bitbucket.org/account/settings/app-passwords/ | Repository: Read, Write |
-
-**Setup token di local (opsional — untuk AI jika akses via HTTPS):**
+## 4. Server setup — fine-grained HTTPS token (only if SSH to the git host is blocked)
 
 ```bash
-# Simpan credential (local)
-git config --global credential.helper store
-# Lalu git pull/push sekali — akan prompt username + token, lalu disimpan
+# on the server, as the deploy user; the owner pastes the token at the prompt — the agent never echoes it
+git config --global credential.helper 'store --file ~/.git-credentials-{app}'
+chmod 600 ~/.git-credentials-{app} 2>/dev/null || true
+git -C {APP_DIR} remote set-url origin https://{host}/{owner}/{repo}.git     # URL without token
+git -C {APP_DIR} fetch origin                                              # prompts once, then stored
 ```
 
----
+## 5. Workstation access
 
-## 3. Production Server Git Setup
+- The owner's machine uses its own SSH key or credential manager. Agents use what is configured; they do not create new keys on the owner's machine without being asked.
+- Pushing follows [workflow/01-git-branching.md](../workflow/01-git-branching.md) and only happens on the owner's command.
 
-### CRITICAL: Dari SFTP Drag-Drop ke Git-Based Deploy
+## 6. Troubleshooting
 
-**Jika project sebelumnya deploy manual via SFTP/FileZilla:**
-
-```bash
-# DI SERVER — migrate ke git-based deploy:
-
-# 1. Backup existing code (SAFETY FIRST!)
-sudo cp -r /var/www/{app_name} /var/www/{app_name}.backup.$(date +%Y%m%d)
-
-# 2. Clone fresh dari repository
-cd /var/www
-sudo git clone {CLONE_URL} {app_name}
-
-# 3. Restore .env dari backup (credentials tidak di repo!)
-sudo cp /var/www/{app_name}.backup.$(date +%Y%m%d)/.env /var/www/{app_name}/.env
-
-# 4. Restore uploads/storage dari backup (user-generated content)
-sudo cp -r /var/www/{app_name}.backup.$(date +%Y%m%d)/storage/app/public /var/www/{app_name}/storage/app/ 2>/dev/null || true
-
-# 5. Set permissions
-sudo chown -R www-data:www-data /var/www/{app_name}
-```
-
-### Setup Git Credential di Server (Pilih Salah Satu)
-
-**Opsi A: Deploy Key (SSH — Recommended untuk Server)**
-
-```bash
-# 1. Generate deploy key di server (tanpa passphrase)
-ssh-keygen -t ed25519 -C "deploy@{server_name}" -f ~/.ssh/id_ed25519_deploy -N ""
-
-# 2. Add public key ke GitHub/GitLab sebagai Deploy Key
-cat ~/.ssh/id_ed25519_deploy.pub
-# GitHub: Repo Settings > Deploy Keys > Add Deploy Key (Check "Allow write access" jika perlu push)
-# GitLab: Repo Settings > Repository > Deploy Keys
-
-# 3. Test connection
-ssh -T git@github.com
-# Expected: "Hi username! You've successfully authenticated..."
-
-# 4. Clone/pull akan otomatis pakai key ini
-```
-
-**Opsi B: Git Credential Store (HTTPS + Token — Jika SSH Diblokir)**
-
-```bash
-# 1. Setup credential storage
-git config --global credential.helper store
-
-# 2. Clone dengan token (akan menyimpan credential)
-git clone https://{username}:{token}@github.com/{owner}/{repo}.git /var/www/{app_name}
-
-# Atau untuk repo yang sudah ada:
-cd /var/www/{app_name}
-git remote set-url origin https://{username}:{token}@github.com/{owner}/{repo}.git
-git pull  # akan trigger credential storage
-
-# 3. Verifikasi
-cat ~/.git-credentials
-# Akan berisi: https://{username}:{token}@github.com
-```
-
-**Opsi C: Git InsteadOf (HTTPS → SSH — Jika Server Support SSH tapi Repo HTTPS)**
-
-```bash
-# Redirect HTTPS requests ke SSH
-git config --global url."git@github.com:".insteadOf "https://github.com/"
-git config --global url."git@gitlab.com:".insteadOf "https://gitlab.com/"
-```
-
-### Verifikasi Setup di Server
-
-```bash
-# Test git access
-cd /var/www/{app_name}
-git fetch origin
-git status
-git log --oneline -5
-echo "SUCCESS: Repository accessible, git-based deploy ready"
-```
-
----
-
-## 4. AI Deployment Workflow
-
-### Alur Deployment Berbasis Git (Menggantikan SFTP Drag-Drop)
-
-```
-                    LOCAL (MacBook)                          SERVER (Production)
-                    ================                         ===================
-                    
-1. AI kerjakan coding    |
-   cd {folder_kode}      |
-   git add -A            |
-   git commit -m "..."   |
-   git push              |
-                          |  git push origin dev
-                          +-------------------------------->
-                                                          2. AI SSH ke server
-                                                             ssh user@server
-                                                          
-                                                          3. AI pull di server
-                                                             cd /var/www/app
-                                                             git pull origin dev
-                                                          
-                                                             Atau untuk main:
-                                                             git pull origin main
-                                                          
-                                                          4. AI jalankan build
-                                                             composer install --no-dev
-                                                             npm run build
-                                                             php artisan migrate --force
-                                                          
-                                                          5. AI restart service
-                                                             php artisan queue:restart
-                                                             systemctl reload nginx
-```
-
-**Keunggulan vs SFTP Drag-Drop:**
-
-| Aspek | SFTP Drag-Drop | Git-Based Deploy |
-|-------|---------------|-----------------|
-| Akurasi | Manual, rawan missed file | Otomatis, semua file dari commit |
-| Rollback | Tidak bisa (kecuali manual backup) | `git checkout <hash>` instan |
-| History | Tidak ada | `git log` — tahu siapa, kapan, kenapa |
-| Kolaborasi | Hanya 1 orang | Multi-developer via branch |
-| AI automation | Tidak bisa diotomatisasi AI | AI bisa full SSH + git pull |
-| Kecepatan | Upload semua file ulang | Hanya transfer delta (yang berubah) |
-
----
-
-## 5. Quick Reference untuk AI
-
-### Clone Repository (Pertama Kali)
-
-```bash
-# SSH (jika deploy key sudah di-setup)
-git clone git@github.com:{owner}/{repo}.git /var/www/{app_name}
-
-# HTTPS + Token (jika SSH diblokir) — token disimpan di credential store, JANGAN inline di command yang masuk git
-git clone https://github.com/{owner}/{repo}.git /var/www/{app_name}
-# Setelah clone, setup credential store untuk auth:
-git config --global credential.helper store
-```
-
-### Pull Update (Rutin)
-
-```bash
-cd /var/www/{app_name}
-git fetch origin
-git checkout {branch}          # main untuk production, dev untuk staging
-git pull --rebase origin {branch}
-```
-
-### Rollback
-
-```bash
-cd /var/www/{app_name}
-git log --oneline -20          # cari hash commit yang aman
-git reset --hard {hash_commit}
-# Atau: git checkout {hash_commit} untuk temporary
-```
-
-### Cek Status di Server
-
-```bash
-cd /var/www/{app_name}
-git status                     # ada perubahan lokal?
-git log --oneline -10          # commit terakhir
-git remote -v                  # remote URL
-```
-
----
+| Symptom | Check |
+|---|---|
+| `Permission denied (publickey)` | `ssh -vT git-{app}`; key file mode 600; key registered on the right repo |
+| `Authentication failed` (HTTPS) | token expired or revoked → owner creates a new fine-grained token → update store → update expiry record |
+| `Repository not found` | token/key scoped to another repo, or repo renamed |
+| Local changes block checkout on server | someone edited code on the server: stop, back up the diff (`git diff > {BACKUP_DIR}/server-diff-{date}.patch`), report to the owner; do not `reset --hard` without approval |

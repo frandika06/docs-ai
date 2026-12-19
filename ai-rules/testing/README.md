@@ -1,126 +1,102 @@
-# Testing Guide for AI Agents
+# Testing
 
-> **Status:** GUIDANCE + DATA FILE — AI mengisi data testing spesifik project, tapi TIDAK mengubah instruksi di bawah "---" divider.
-> **Purpose:** Panduan agar AI agent bisa menjalankan, menulis, dan memahami test suite project.
+> **Type:** RULE (read-only) + TEMPLATE (Section 7) → output: `dev-docs/testing.md`
+> **Read when:** before writing or running tests; before every commit (touched-area tests) and every push/release (full suite); when setting up a test environment.
 
----
+Self-UAT, role testing, browser validation, test accounts and load tests: [uat.md](./uat.md).
 
-## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
+## 1. When to run what
 
-**What to CREATE in output folder:** Semua informasi yang dibutuhkan AI agent untuk menjalankan test dengan benar. Tanpa panduan ini, AI akan skip testing atau gagal setup.
+| Moment | MUST run | Command source |
+|---|---|---|
+| During work | tests for the code you are changing | `TEST_CMD` + filter |
+| Before every commit | lint + tests for touched modules + self-UAT for user-facing changes | `LINT_CMD`, `TEST_CMD` (filtered) |
+| Before push / release | **full** test suite, lint, build, browser check of changed screens | `TEST_CMD`, `LINT_CMD`, `BUILD_CMD` |
+| After deploy | smoke test on the target environment | `workflow/03-release-sop.md` |
+| After a bug fix | regression test that fails without the fix; search the same pattern elsewhere | — |
 
-**When to update:**
-- Saat test framework berubah
-- Saat ada test DB baru atau seed data baru
-- Saat ada flaky test yang diketahui
-- Saat coverage expectation berubah
+Commands come from `dev-docs/ai/PROJECT_CONFIG.md` (`TEST_CMD`, `LINT_CMD`, `BUILD_CMD`). If a command is missing or wrong, propose the correct value to the owner and record it there; do not improvise a different command each session.
 
----
+A failing test is never skipped, deleted or weakened to make a batch pass. Fix the code, or, if the test is wrong, fix the test and say why in the commit body.
 
-## Test Stack
+## 2. Test pyramid
 
-| Layer | Framework/Tool | Command |
-|-------|---------------|---------|
-| Unit Test | `{PHPUnit / Pest / Vitest / Jest}` | `{command}` |
-| Feature/Integration | `{framework}` | `{command}` |
-| Browser/E2E | `{Dusk / Playwright / Cypress}` | `{command}` |
-| Lint/Static Analysis | `{PHPStan / ESLint / Laravel Pint}` | `{command}` |
-| Type Check | `{TypeScript / Psalm / PHPStan}` | `{command}` |
+Many fast unit tests, a solid layer of feature/integration tests through real HTTP and the real database engine, few browser end-to-end tests for critical flows.
 
----
+| Layer | What it proves | Laravel | Node (Nuxt / Next / Express) | Go | Python (Django / FastAPI) |
+|---|---|---|---|---|---|
+| Unit | domain logic, services, validators | Pest / PHPUnit | Vitest / Jest | `go test` | pytest |
+| Feature / integration | routes, auth, permissions, DB writes, queues, mail fakes | Pest feature tests (`actingAs`, HTTP calls) | Vitest/Jest + supertest or framework test utils | `httptest` + test DB | Django test client / FastAPI `TestClient` + pytest |
+| Browser / E2E | critical user flows per role, console errors, layout | Playwright (or Dusk) | Playwright | Playwright | Playwright |
+| Static | style, types, dead code | Pint, PHPStan/Larastan | ESLint, `tsc --noEmit` | `go vet`, staticcheck | ruff, mypy |
 
-## Test Environment Setup
+Minimum per feature: success path, validation failure, unauthorised role (403), unauthenticated (401/redirect), and the side effects (audit trail row, soft delete instead of hard delete, notification queued).
 
-**Jelaskan langkah setup test environment:**
-- Apakah perlu test database terpisah?
-- Bagaimana cara setup test database? (`{php artisan migrate --env=testing | npm run test:migrate | ...}`?)
-- Apakah perlu seed data tertentu?
-- File `.env.testing` — ada? Di mana lokasinya?
-- Apakah ada service dependency (Redis/Mailpit/Queue) yang perlu jalan?
+## 3. Test database and data safety
 
-```bash
-# Setup commands
-{ perintah_setup_1 }
-{ perintah_setup_2 }
-```
+1. **Same engine as production.** Tests run on the same database engine and major version as production (`LOCAL_DB_ENGINE`). Do not substitute SQLite for MariaDB/MySQL/PostgreSQL: it hides real behaviour (UUID types, JSON, collation, constraints).
+2. **Separate test database**, e.g. `{app}_test`, configured in the test environment file (`.env.testing`, `phpunit.xml`, `pytest.ini`, test config). Never point tests at the local development database.
+3. **Never wipe local real data.** Before running anything that migrates fresh, truncates or refreshes the database (`RefreshDatabase`, `migrate:fresh`, `flush`, `reset`), confirm the target database name is the test database. If the local dev database holds data the owner imported (copies, reference data), treat it as precious: back it up to `backup/` before any destructive local operation, and ask first.
+4. Seeders/factories generate fake data only. No real personal data in fixtures.
+5. Use only this project's databases on a shared database server (`collaboration/README.md`).
 
----
+## 4. Local environment and ports
 
-## Running Tests
+- Use `LOCAL_URL` from `PROJECT_CONFIG.md` for manual and browser checks (the project's real local host: Valet, Herd, Docker, etc.).
+- MUST NOT run `kill $(lsof -ti :PORT)` or kill processes you did not start. Ports are shared with other projects and agents.
+- If a process is needed (asset watcher, worker), start it, record its PID, stop only that PID when done.
+- Do not start heavy services (containers, VMs) just to run tests unless the project requires them.
 
-### All tests
-```bash
-{ perintah_run_all_tests }
-```
+## 5. Flaky tests
 
-### Specific test suite
-```bash
-{ perintah_run_spesifik_modul }
-```
+- A test that fails intermittently is recorded in `dev-docs/testing.md` (Known flaky tests) with symptom and suspected cause, and fixed as technical debt.
+- Re-running once to confirm flakiness is allowed; marking a test as skipped requires the owner's approval and a `TECHNICAL_DEBT.md` entry.
 
-### Specific test file
-```bash
-{ perintah_run_single_file }
-```
+## 6. Evidence
 
-### With coverage
-```bash
-{ perintah_run_coverage }
-```
+Report what ran and the result (counts, failures) in the closing report and task report. "Tests pass" without output from this session is not evidence.
 
----
+## 7. Template: project testing notes
 
-## Test File Structure
+Create `dev-docs/testing.md` on first test work. Keep it short and current.
 
-| Path | What's Tested |
-|------|--------------|
-| `{tests/Unit}` | `{apa yang di-test}` |
-| `{tests/Feature}` | `{apa yang di-test}` |
-| `{tests/Browser}` | `{apa yang di-test}` |
+~~~~markdown
+# Testing — {Project Name}
 
-**Naming convention:**
-- File: `{NamaModul}Test.php` atau `{namaModul}.test.ts`?
-- Method: `test_{deskripsi}()` atau `it('deskripsi')`?
+## Commands (mirror of PROJECT_CONFIG)
 
----
+| Purpose | Command |
+|---|---|
+| All tests | {TEST_CMD} |
+| One module | {e.g. TEST_CMD --filter=Hris} |
+| One file | {…} |
+| Browser tests | {e.g. npx playwright test} |
+| Coverage | {…} |
 
-## Test Patterns (How Tests are Written in This Project)
+## Test environment
 
-**Jelaskan pola testing yang digunakan:**
-- Apakah pakai RefreshDatabase trait?
-- Apakah pakai DatabaseTransactions?
-- Bagaimana factory digunakan?
-- Bagaimana mocking/faking (Queue, Event, HTTP)?
-- Bagaimana authentication di-test (actingAs)?
+- Test database: {name, engine/version} — configured in {file}
+- Required services: {Redis, mail sandbox, queue …}
+- Setup: {commands}
 
-**Contoh test pattern (dari codebase):**
-```php
-// {salin contoh test aktual dari codebase — ini membantu AI mengikuti pola yang sudah ada}
-```
+## Structure and conventions
 
----
+| Path | Contents |
+|---|---|
+| {tests/Unit} | {…} |
+| {tests/Feature} | {…} |
+| {tests/Browser or e2e/} | {…} |
 
-## Known Flaky Tests
+Naming: {file and test naming}. Patterns: {DB reset strategy, factories, fakes for mail/queue/HTTP, auth helpers}.
 
-| Test | File | Symptom | Workaround |
-|------|------|---------|------------|
-| `{nama_test}` | `{path}` | `{gejala}` | `{workaround}` |
+## Known flaky tests
 
----
+| Test | Symptom | Suspected cause | Since |
+|---|---|---|---|
 
-## Coverage Expectations
+## Coverage targets
 
-| Area | Expected Coverage | Current | Notes |
-|------|------------------|---------|-------|
-| `{modul_kritis}` | `{80%}` | `{current%}` | `{catatan}` |
-
----
-
-## Pre-Merge Checklist (Testing)
-
-Sebelum merge ke `main`, AI WAJIB memastikan:
-- [ ] All tests pass
-- [ ] Lint pass
-- [ ] Build pass (jika ada)
-- [ ] Tidak ada penurunan coverage signifikan
-- [ ] Flaky tests tidak muncul (re-run 2x jika perlu)
+| Area | Target | Current |
+|---|---|---|
+| {auth, permissions, money calculations} | {90 %} | {…} |
+~~~~

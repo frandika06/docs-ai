@@ -1,202 +1,50 @@
-# VERSION — Tracking & Rekomendasi Versi Rilis
+# VERSION — {Project Name}
 
-> **Status:** GUIDANCE + DATA FILE — AI WAJIB membaca rules di bawah, tapi BOLEH mengisi data versi dan rekomendasi.
-> **Purpose:** Single source of truth untuk versi aplikasi. AI menggunakan file ini untuk menentukan versi rilis berikutnya berdasarkan isi CHANGELOG.
+> **Type:** TEMPLATE → output: `dev-docs/ai/VERSION.md`
+> Current version per repo, the next-version proposal, and version history. Versions follow [SemVer 2.0.0](https://semver.org/) (`MAJOR.MINOR.PATCH`). **The agent proposes the version from `dev-docs/CHANGELOG.md` `[Unreleased]`; the owner confirms it.** Each release is an annotated tag `vX.Y.Z` on `main` (`workflow/01-git-branching.md` Section 5).
+> Update (T3): when preparing a release (proposal) and after it (current version + history).
 
----
+## 1. Current version
 
-## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
+| Repo | Version | Tag | Released | Stage |
+|---|---|---|---|---|
+| `{apps}` | `{0.1.0}` | `v0.1.0` | {YYYY-MM-DD} | {development / beta / stable} |
 
-**What to CREATE in output folder:** Versi saat ini dan rekomendasi versi berikutnya berdasarkan analisis `[Unreleased]` di CHANGELOG.
+For `fullstack`, one row per repo; `backend` and `frontend` may have different versions.
 
-### CRITICAL: Satu File untuk Semua Repo (Fullstack)
+## 2. Next version proposal
 
-Untuk fullstack, backend dan frontend **bisa punya versi berbeda**. Gunakan format:
+| Repo | Current | Proposed | Bump | Reason (changelog entries that decide it) |
+|---|---|---|---|---|
+| `{apps}` | `{1.2.0}` | `{1.3.0}` | MINOR | {Added: monthly PDF export; Fixed: 2 bugs} |
 
-| Repo | Current Version |
-|------|----------------|
-| `backend` | `1.2.0` |
-| `frontend` | `1.0.0` |
+| Confirmation | Value |
+|---|---|
+| Status | {PENDING / CONFIRMED / CHANGED to x.y.z} |
+| Confirmed by owner on | {YYYY-MM-DD} |
 
-Untuk monolith, hanya 1 baris.
+## 3. Release procedure (on explicit release command only)
 
-### Kapan AI WAJIB Mengisi Rekomendasi Versi?
+1. Read `[Unreleased]` in `dev-docs/CHANGELOG.md`; pick the highest bump (rules below); write the proposal in Section 2.
+2. Ask the owner to confirm the number.
+3. Rename `[Unreleased]` to `[X.Y.Z] — YYYY-MM-DD`; add a fresh empty `[Unreleased]`.
+4. Release per `workflow/03-release-sop.md`; tag: `git tag -a vX.Y.Z -m "vX.Y.Z — {summary}"`.
+5. Update Section 1 and Section 4, `FINAL_SYSTEM_HANDOVER.md`, the repo `README.md`, and write the release report in `reports/task/YYYY-MM/`.
 
-| Trigger | Action |
-|---------|--------|
-| `[Unreleased]` di CHANGELOG sudah berisi entry signifikan | AI WAJIB membuat rekomendasi versi di file output `dev-docs/ai/VERSION.md` |
-| Sebelum merge `dev` → `main` | AI WAJIB menentukan versi final dan menutup `[Unreleased]` |
-| Saat milestone/sprint selesai | AI WAJIB review dan rekomendasikan versi |
+## 4. Bump rules
 
-### Prosedur Rilis Versi (AI Wajib Ikuti)
+| Changelog content | Bump |
+|---|---|
+| `Removed`, breaking `Changed` (API signature/response, non-backward-compatible migration, auth mechanism, major framework upgrade) | **MAJOR** |
+| `Added`, `Deprecated`, new integration, significant backward-compatible enhancement | **MINOR** |
+| only `Fixed`, `Security`, performance, dependency patches, minor UI fixes | **PATCH** |
 
-1. **Analisis** isi `[Unreleased]` di CHANGELOG
-2. **Tentukan** versi berikutnya berdasarkan SemVer rules di bawah
-3. **Tulis rekomendasi** di section "Next Version Recommendation" — sebutkan alasan
-4. **Konfirmasi ke user** — tampilkan rekomendasi + alasan, minta approval
-5. Setelah user approve:
-   - **Update** Current Version ke versi baru
-   - **Tutup** `[Unreleased]` di CHANGELOG → rename ke `[{versi_baru}]`
-   - **Buat** section `[Unreleased]` baru untuk sprint berikutnya
-   - **Update** `FINAL_SYSTEM_HANDOVER.md` dengan versi baru
-   - **Tulis laporan task** di `reports/task/`
+- Reset lower numbers on bump (MAJOR → `X.0.0`, MINOR → `x.Y.0`).
+- Before `1.0.0`: `0.Y.0` for features or breaking changes, `0.y.Z` for fixes. `1.0.0` = first stable production release.
+- Documentation-only changes do not need a release.
 
----
+## 5. History
 
-## Current Version
-
-| Repo | Current Version | Release Date | Notes |
-|------|----------------|-------------|-------|
-| `{apps}` | `{0.1.0}` | `{YYYY-MM-DD}` | `{development / alpha / beta / stable}` |
-
-> Untuk fullstack: ganti `{apps}` menjadi `{backend}` dan `{frontend}`.
-
----
-
-## SemVer Decision Rules
-
-Gunakan [Semantic Versioning 2.0.0](https://semver.org/): **MAJOR.MINOR.PATCH** (`1.2.3`)
-
-### MAJOR (`X.0.0`) — Bump jika:
-
-- **Breaking change** — API endpoint berubah signature, response format berubah, field dihapus/direname
-- **Database** — migrasi yang tidak backward-compatible (drop kolom/tabel, rename kolom)
-- **Auth** — perubahan mekanisme autentikasi (ganti JWT → session, ganti role structure)
-- **Dependency** — upgrade framework versi mayor (Laravel 10 → 11, Nuxt 3 → 4)
-- **Rilis stabil pertama** — dari `0.x.x` ke `1.0.0` saat aplikasi production-ready
-
-### MINOR (`x.Y.0`) — Bump jika:
-
-- **Fitur baru** — penambahan fitur yang backward-compatible (endpoint baru, halaman baru, modul baru)
-- **Deprecation** — menandai fitur lama sebagai deprecated (tapi belum dihapus)
-- **Significant enhancement** — refactor besar yang tidak mengubah behavior eksternal
-- **New integration** — integrasi dengan third-party service baru
-
-### PATCH (`x.y.Z`) — Bump jika:
-
-- **Bug fix** — perbaikan bug yang backward-compatible
-- **Security fix** — perbaikan celah keamanan
-- **Performance** — optimisasi yang tidak mengubah behavior
-- **Dependency patch** — upgrade patch/minor dependencies
-- **Documentation** — perubahan docs only (opsional — bisa di-skip jika benar-benar hanya docs)
-- **Minor UI fix** — typo, spacing, warna, alignment
-
-### Rule Khusus Pra-1.0.0
-
-Saat versi `0.x.x` (development/alpha/beta):
-
-| Bump | Trigger |
-|------|---------|
-| `0.Y.0` | Fitur baru, breaking change, atau milestone signifikan |
-| `0.y.Z` | Bug fix, patch, minor tweak |
-
-**Tidak ada jaminan stabilitas API di `0.x.x`.**
-`1.0.0` menandakan API stabil dan production-ready.
-
----
-
-## How AI Determines Next Version
-
-### Langkah 1: Baca `[Unreleased]` di CHANGELOG
-
-Lihat kategori entry yang ada:
-- `Added` → cenderung MINOR (atau MAJOR jika breaking)
-- `Changed` → bisa MINOR atau MAJOR (tergantung backward-compatible)
-- `Fixed` → PATCH
-- `Deprecated` → MINOR
-- `Removed` → MAJOR
-- `Security` → PATCH (atau MINOR jika signifikan)
-
-### Langkah 2: Pilih bump tertinggi
-
-**Aturan:** Pilih versi berdasarkan entry dengan impact tertinggi.
-
-| Ada Entry... | Versi Bump |
-|--------------|-----------|
-| `Removed` atau breaking `Changed` | **MAJOR** |
-| `Added` atau `Deprecated` (tanpa breaking) | **MINOR** |
-| Hanya `Fixed` + `Security` | **PATCH** |
-| Hanya `Security` (critical) | **PATCH** |
-
-### Langkah 3: Reset angka yang lebih kecil
-
-- Bump MAJOR → MINOR dan PATCH reset ke 0
-- Bump MINOR → PATCH reset ke 0
-- Bump PATCH → hanya PATCH naik
-
-### Langkah 4: Tulis alasan
-
-Jelaskan kenapa versi tersebut dipilih, sebutkan entry changelog mana yang menentukan.
-
----
-
-## Next Version Recommendation
-
-> **Diisi AI sebelum rilis.** Analisis `[Unreleased]` di CHANGELOG, lalu isi di bawah.
-
-### Rekomendasi Rilis
-
-| Repo | Current | Recommended | Bump Type | Alasan |
-|------|---------|-------------|-----------|--------|
-| `{apps/backend/frontend}` | `{versi_saat_ini}` | `{versi_rekomendasi}` | `{MAJOR/MINOR/PATCH}` | `{deskripsi alasan — sebutkan entry CHANGELOG mana yang menentukan}` |
-
-### Ringkasan Perubahan (dari CHANGELOG `[Unreleased]`)
-
-```
-{AI menyalin ringkasan singkat dari CHANGELOG [Unreleased] — ini membantu user memahami kenapa versi rekomendasi dipilih}
-```
-
-### Status Konfirmasi
-
-| Status | User | Tanggal |
-|--------|------|---------|
-| `{Pending / Approved}` | `{nama_user}` | `{YYYY-MM-DD}` |
-
----
-
-## Version History
-
-| Date | Repo | Version | Type | Key Changes |
-|------|------|---------|------|------------|
-| `{YYYY-MM-DD}` | `{apps/backend/frontend}` | `{versi}` | `{MAJOR/MINOR/PATCH}` | `{ringkasan}` |
-
----
-
-## Integration dengan File Lain
-
-| File | Hubungan | Kapan Diupdate |
-|------|---------|---------------|
-| `../CHANGELOG.md` | Sumber input — `[Unreleased]` menentukan versi | Sebelum VERSION.md diisi |
-| `FINAL_SYSTEM_HANDOVER.md` | Destination — versi terbaru dicatat di System Identity | Setelah versi di-release |
-| `REPO_README_TEMPLATE.md` | Versi bisa dicantumkan di repo README | Saat rilis stabil |
-| `../../planning/timeline.md` | Versi bisa direferensikan di milestone timeline | Saat milestone selesai |
-
----
-
-## Template: Rekomendasi Versi (Copy untuk Rilis Baru)
-
-```markdown
-## Rekomendasi Rilis
-
-| Repo | Current | Recommended | Bump Type | Alasan |
-|------|---------|-------------|-----------|--------|
-| {apps} | {versi_saat_ini} | {versi_rekomendasi} | {MAJOR/MINOR/PATCH} | {alasan} |
-
-## Ringkasan Perubahan (dari CHANGELOG [Unreleased])
-
-### Added
-- {fitur_baru_1}
-- {fitur_baru_2}
-
-### Changed
-- {perubahan_1}
-
-### Fixed
-- {bug_yang_difixed}
-
-## Status Konfirmasi
-
-| Status | User | Tanggal |
-|--------|------|---------|
-| Pending | — | — |
-```
+| Date | Repo | Version | Bump | Highlights |
+|---|---|---|---|---|
+| {YYYY-MM-DD} | `{apps}` | `{x.y.z}` | {MINOR} | {…} |

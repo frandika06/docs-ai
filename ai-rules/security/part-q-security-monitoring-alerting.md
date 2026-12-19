@@ -1,83 +1,60 @@
-# Security Monitoring & Alerting (Mandatory)
+# Part Q — Security Logging, Monitoring and Alerting
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** RULE (read-only)
+> **Read when:** adding logging, building alerts or dashboards, preparing go-live, investigating suspicious activity.
 
-> **Status:** GUIDANCE — Bagian dari security standard. Lihat [README.md](./README.md) untuk index lengkap.
+Business audit trail: Part H. Operational monitoring documents: `operations/` templates → `prod-docs/`.
 
-###  Security Monitoring
+## 1. Security event logging
 
-**WAJIB monitor dan alert:**
+Log these events (structured JSON, UTC or `TIMEZONE`-aware timestamps, `request_id`):
 
-1. **Authentication Events:**
-   - Failed login attempts (> 5 per menit dari same IP)
-   - Successful login dari new location/device
-   - Password changes
-   - Account lockouts
+| Category | Events |
+|---|---|
+| Authentication | Login success/failure, lockout, MFA failure, password reset requests, token refresh reuse |
+| Authorization | Access denied (403) on protected resources, impersonation, role switches |
+| Input / abuse | Validation failures at unusual rates, rate-limit hits (429), CAPTCHA failures, CSP violation reports |
+| Application | Unhandled exceptions (5xx), webhook signature failures, integration auth failures |
+| Infrastructure | SSH logins, sudo use, firewall/fail2ban bans, service restarts, deploys, config changes |
 
-2. **Authorization Events:**
-   - Permission denied attempts
-   - Privilege escalation attempts
-   - Admin actions (user creation, deletion, role changes)
+Rules:
+- Never log secrets, tokens, passwords, session IDs or full PII (Part A, Part K).
+- Protect logs from tampering (ship to a separate host/service or restrict write/delete); keep for at least 90 days online and per `AUDIT_RETENTION_DAYS` for security-relevant logs.
+- Synchronise clocks (NTP) on every server.
+- Rotate logs so disks do not fill.
 
-3. **Data Access:**
-   - Bulk data exports (> 1000 records)
-   - Access ke sensitive data (PII, financial)
-   - Database query anomalies (slow queries, full table scans)
+## 2. Alerts
 
-4. **System Events:**
-   - Configuration changes
-   - Deployment events
-   - Service restarts
-   - Disk/memory usage (> 80%)
+| Alert | Example trigger |
+|---|---|
+| Brute force | Failed logins above threshold per IP/account; lockout bursts |
+| Privilege | New Super Admin, role/permission changes, impersonation in production |
+| Data egress | Unusual export volume or frequency |
+| Availability | Health check down, 5xx rate spike, queue backlog, disk > 85 %, memory pressure |
+| Certificates and tokens | TLS certificate or access token expiring within 14 days |
+| Backups | Backup job failed or did not run (Part L) |
+| Integrity | Unexpected file changes in web roots, new system users, new cron entries, new SSH keys |
+| Vulnerabilities | New critical advisory for a component in use (Part J) |
 
-5. **Network Events:**
-   - Unusual traffic patterns
-   - Port scanning attempts
-   - DDoS indicators
-   - Firewall rule violations
+## 3. Alert hygiene (anti-spam)
 
-**Alerting:**
-```yaml
-# Example: Prometheus alerting rules
-groups:
-  - name: security_alerts
-    rules:
-      - alert: HighFailedLogins
-        expr: rate(login_failures_total[5m]) > 10
-        for: 2m
-        labels:
-          severity: critical
-        annotations:
-          summary: "High failed login rate detected"
-          
-      - alert: UnauthorizedAccess
-        expr: rate(permission_denied_total[5m]) > 5
-        for: 1m
-        labels:
-          severity: warning
-        annotations:
-          summary: "Multiple unauthorized access attempts"
-          
-      - alert: DataExfiltration
-        expr: rate(data_export_bytes_total[5m]) > 100000000
-        for: 5m
-        labels:
-          severity: critical
-        annotations:
-          summary: "Potential data exfiltration detected"
-```
+Alerts that fire too often get ignored. Every alert channel MUST:
+1. **Deduplicate** — one notification per incident key (e.g. `alert + host + target`) until it resolves; send a recovery message.
+2. **Throttle** — cooldown per key (e.g. 30 minutes) and a cap per channel per hour; group bursts into a digest.
+3. **Grade** — severity levels (Part J); only Critical/High page immediately; Medium/Low go to a daily digest.
+4. **Be actionable** — include what, where, since when, and a link or command to investigate; no secret values.
+5. **Be reviewed** — noisy alerts are tuned, not muted forever; record changes in `prod-docs/`.
 
-**Logging:**
-- Centralized logging (ELK Stack, Splunk, Datadog)
-- Immutable logs (append-only, tamper-evident)
-- Log retention: 1 year (minimal), 7 years (financial/healthcare)
-- Log format: structured (JSON) dengan timestamp, user_id, IP, action, result
+## 4. Tools (examples)
 
-**SIEM Integration:**
-- Forward security logs ke SIEM (Security Information and Event Management)
-- Correlate events across systems
-- Automated incident response (SOAR - Security Orchestration, Automation, and Response)
+| Need | Options |
+|---|---|
+| Uptime / health | Uptime Kuma, Prometheus Blackbox, provider health checks |
+| Metrics + alerts | Prometheus + Alertmanager (grouping, inhibition, repeat interval), Grafana |
+| Logs | Loki, ELK/OpenSearch, a managed log service |
+| Host intrusion | fail2ban, auditd, Wazuh, file-integrity monitoring |
+| Errors | Sentry or a self-hosted equivalent (scrub PII before sending) |
+| Notifications | Chat bots or email with dedup/throttle in the alert router, not in each script |
 
 ---
-
-Kembali ke [Index](./README.md)
+Back to [Security Baseline](./README.md)

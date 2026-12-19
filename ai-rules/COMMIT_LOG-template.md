@@ -1,64 +1,35 @@
-# COMMIT LOG — Indeks
+# COMMIT_LOG — {Project Name}
 
-> **Status:** INDICES — AI WAJIB mencatat setiap commit di log harian, bukan di file ini.
-> **Purpose:** File ini hanya indeks. Commit detail ada di file per hari di folder `commit-logs/`.
+> **Type:** TEMPLATE → output: `dev-docs/ai/COMMIT_LOG.md` (index) and `dev-docs/ai/commit-logs/YYYY-MM-DD.md` (daily files)
+> T1 documentation (`workflow/06-documentation-sync.md`): every commit is appended to the daily file of the day it was made, and the index gets or updates one line for that day. The index holds no commit details.
+> At session start, compare the newest daily file with `git log -1` in each repo; backfill missing commits before new work.
+> Commit messages follow `workflow/02-commits.md`. No AI attribution anywhere, including this log.
 
----
+## Index
 
-## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
+| Date | Repos | Commits | File |
+|---|---|---|---|
+| {YYYY-MM-DD} | {apps} | {n} | [commit-logs/{YYYY-MM-DD}.md](./commit-logs/{YYYY-MM-DD}.md) |
 
-###  CRITICAL: Anti-Monster Rule + Daily Split
-
-**DILARANG** menulis detail commit di file ini. File ini hanya **indeks**.
-
-**Setiap hari ada file sendiri** di `commit-logs/YYYY-MM-DD.md`. AI mencatat commit di file harian yang sesuai.
-
-| File | Isi |
-|------|-----|
-| `COMMIT_LOG.md` (this file) | Hanya indeks — daftar hari + link ke file harian |
-| `commit-logs/YYYY-MM-DD.md` | Detail commit untuk hari itu (1 file per hari) |
-
-###  Dual-Repo: Tanda Repo di Setiap Entry
-
-Untuk fullstack, tiap entry commit wajib mencantumkan repo (`backend` / `frontend`). AI harus tahu repo mana yang di-commit.
-
-### Rollback Reference
-
-**Cara mencari commit untuk rollback:**
-1. Lihat tabel indeks di bawah — cari rentang tanggal + repo
-2. Buka file harian yang sesuai
-3. Copy hash dari entry commit
-4. Verifikasi hash: `cd {apps|backend|frontend} && git log --oneline -20`
-5. Rollback: `cd {apps|backend|frontend} && git reset --hard <HASH>`
+Newest at the top. One line per day.
 
 ---
 
-## Daily Index
-
-| Date | Repo | Commits | File |
-|------|------|---------|------|
-| `{YYYY-MM-DD}` | `{apps / backend / frontend}` | `{jumlah commit}` | [commit-logs/{YYYY-MM-DD}.md](./commit-logs/{YYYY-MM-DD}.md) |
-
----
-
-## Daily Commit Log Template
-
-> Gunakan template ini untuk setiap file `commit-logs/YYYY-MM-DD.md`
+## Daily file template (`commit-logs/YYYY-MM-DD.md`)
 
 ```markdown
-# Commit Log — {YYYY-MM-DD}
+# Commits — {YYYY-MM-DD}
 
-## {Repo: apps / backend / frontend}
+| Time | Repo | Branch | Hash | Message | Task |
+|---|---|---|---|---|---|
+| {HH:mm} | {apps / backend / frontend} | dev | {abc1234} | {type(module): summary} | {TASK-xxx} |
 
-| # | Time | Hash | Message | Author |
-|---|------|------|---------|--------|
-| 1 | {HH:MM} | {hash_7char} | {commit message} | {AI_model} |
-| 2 | {HH:MM} | {hash_7char} | {commit message} | {AI_model} |
-
-## Summary
-
-- Total commits: {N}
-- Features: {ringkasan fitur yang ditambahkan}
-- Fixes: {ringkasan bug yang difixed}
-- Refactors: {ringkasan refactoring}
+## Notes
+- {optional: migrations added, config keys added (names only), pushed? yes/no}
 ```
+
+## Finding a commit to undo
+
+1. Find the day and repo in the index, open the daily file, copy the hash.
+2. Confirm: `cd {apps|backend|frontend} && git show --stat {hash}`.
+3. Undo with `git revert {hash}` (keeps history). Do not use `git reset --hard` on shared branches. See `ai-rules/AGENTS.md` Section 10.

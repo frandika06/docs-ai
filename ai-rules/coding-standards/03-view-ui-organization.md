@@ -1,263 +1,111 @@
-# View/UI Organization
+# 03 — View and UI Code Organization
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** RULE (read-only)
+> **Read when:** creating or changing pages, templates, components, layouts or front-end state.
 
-> **Status:** WAJIB — Bagian dari coding standards. Lihat [CODING_STANDARDS.md](../CODING_STANDARDS.md) untuk index lengkap.
+This file covers how UI **code** is organized. What the UI must look like and how it behaves is in [15-ui-ux-standards.md](./15-ui-ux-standards.md).
 
-### Prinsip Dasar
+## 1. Rules
 
-- **1 page file = 1 page/view** (maksimal 500 baris)
-- Pages **WAJIB** dipecah ke partials/components untuk section yang reusable atau panjang
-- Setiap partial/component harus punya **1 tanggung jawab**
-- Jika page mendekati 500 baris, **WAJIB** extract ke partials
+1. **One page file = one page.** Pages compose sections; they do not contain every field and table inline. Page <= 400 lines (hard), component <= 300 (see [01](./01-file-size-limits.md)).
+2. **Each component / partial has one responsibility** (a form section, a table, a filter bar, a modal).
+3. **Shared UI lives in one place** (`components/ui/` or the design system / template). Before writing a new button, modal, table, badge or form field, you MUST search for an existing one and reuse it.
+4. **Module-specific UI lives with its module** (`features/hr/components/`, `resources/views/hr/employees/partials/`).
+5. **One layout per area** (admin, public, auth, print). Pages never repeat the shell (sidebar, topbar, footer).
+6. **No business logic in views.** Views format and display. Calculations, permission decisions and queries happen in services / view models / composables / server components. A view MAY check a permission flag that the backend already computed (`@can`, `v-if="can.update"`).
+7. **No data fetching inside presentational components.** Fetch in the page / container / composable / loader, pass data down.
+8. **Same form for create and edit.** One form component with a mode, not two copies.
+9. **No inline styles and no ad-hoc colours.** Use template / design-system classes and tokens. Custom CSS only for components the template lacks, in a module-scoped file.
+10. **No inline scripts** in templates (CSP, see `security/part-b-http-security-headers.md`). Use bundled JS modules.
+11. **All user-facing text** goes through the translation layer when `UI_LANGUAGES` has more than one language, and SHOULD anyway (keys per module: `hr.employees.title`).
+12. **Assets are bundled and self-hosted** (`CDN_ALLOWED: false` by default). No `<script src="https://cdn...">`.
 
-### Laravel Blade (Monolith)
+## 2. Folder patterns
 
-```
-resources/views/pages/hris/employee/
-├── index.blade.php                  (200 baris - main page)
-├── create.blade.php                 (150 baris)
-├── edit.blade.php                   (150 baris)
-├── show.blade.php                   (300 baris)
-├── form.blade.php                   (400 baris - shared form)
-│   ├── @include('pages.hris.employee.partials.form_personal')
-│   ├── @include('pages.hris.employee.partials.form_employment')
-│   ├── @include('pages.hris.employee.partials.form_documents')
-│   └── @include('pages.hris.employee.partials.form_attachments')
-└── partials/
-    ├── form_personal.blade.php      (100 baris - Personal data section)
-    ├── form_employment.blade.php    (120 baris - Employment data section)
-    ├── form_documents.blade.php     (80 baris - Documents upload section)
-    ├── form_attachments.blade.php   (90 baris - Attachments section)
-    ├── show_tabs_regular.blade.php  (50 baris - Regular employee tabs)
-    ├── show_tabs_harian.blade.php   (67 baris - Daily worker tabs)
-    └── attachment_table.blade.php   (55 baris - Reusable attachment table)
-```
-
-**Contoh form.blade.php:**
-```blade
-@extends('layouts.app')
-
-@section('content')
-<div class="container">
-    <form action="{{ $action }}" method="POST" enctype="multipart/form-data">
-        @csrf
-        @if(isset($employee))
-            @method('PUT')
-        @endif
-        
-        {{-- Personal Data Section --}}
-        @include('pages.hris.employee.partials.form_personal', ['employee' => $employee ?? null])
-        
-        {{-- Employment Data Section --}}
-        @include('pages.hris.employee.partials.form_employment', ['employee' => $employee ?? null])
-        
-        {{-- Documents Upload Section --}}
-        @include('pages.hris.employee.partials.form_documents', ['employee' => $employee ?? null])
-        
-        {{-- Attachments Section --}}
-        @include('pages.hris.employee.partials.form_attachments', ['employee' => $employee ?? null])
-        
-        <div class="mt-4">
-            <button type="submit" class="btn btn-primary">{{ $submitText ?? 'Save' }}</button>
-            <a href="{{ route('hris.employee.index') }}" class="btn btn-secondary">Cancel</a>
-        </div>
-    </form>
-</div>
-@endsection
-```
-
-**Contoh partials/form_personal.blade.php:**
-```blade
-<div class="card mb-4">
-    <div class="card-header">
-        <h5>Personal Information</h5>
-    </div>
-    <div class="card-body">
-        <div class="row">
-            <div class="col-md-6">
-                <div class="mb-3">
-                    <label class="form-label">Full Name <span class="text-danger">*</span></label>
-                    <input type="text" name="name" class="form-control @error('name') is-invalid @enderror" 
-                           value="{{ old('name', $employee->name ?? '') }}" required>
-                    @error('name')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="mb-3">
-                    <label class="form-label">Email</label>
-                    <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" 
-                           value="{{ old('email', $employee->email ?? '') }}">
-                    @error('email')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-            </div>
-        </div>
-        {{-- More fields... --}}
-    </div>
-</div>
-```
-
-### React (Fullstack Frontend)
+### Laravel Blade / Livewire
 
 ```
-src/pages/hris/employee/
-├── EmployeeList.tsx                 (200 baris - main page)
-├── EmployeeForm.tsx                 (300 baris - form wrapper)
-│   ├── <PersonalDataSection />
-│   ├── <EmploymentDataSection />
-│   ├── <DocumentsSection />
-│   └── <AttachmentsSection />
-├── EmployeeDetail.tsx               (250 baris)
-└── components/
-    ├── PersonalDataSection.tsx      (120 baris)
-    ├── EmploymentDataSection.tsx    (140 baris)
-    ├── DocumentsSection.tsx         (100 baris)
-    ├── AttachmentsSection.tsx       (110 baris)
-    ├── EmployeeTable.tsx            (150 baris - reusable)
-    └── EmployeeFilters.tsx          (80 baris - reusable)
+resources/views/
+├── layouts/{admin,public,auth,print}.blade.php
+├── components/ui/               # x-ui.button, x-ui.modal, x-ui.data-table ...
+└── hr/employees/
+    ├── index.blade.php          # list page: filter bar + table component
+    ├── form.blade.php           # shared create/edit form
+    ├── show.blade.php           # detail with tabs
+    └── partials/
+        ├── form-personal.blade.php
+        ├── form-employment.blade.php
+        ├── show-tab-documents.blade.php
+        └── filters.blade.php
 ```
 
-**Contoh EmployeeForm.tsx:**
-```tsx
-import { useForm } from 'react-hook-form';
-import PersonalDataSection from './components/PersonalDataSection';
-import EmploymentDataSection from './components/EmploymentDataSection';
-import DocumentsSection from './components/DocumentsSection';
-import AttachmentsSection from './components/AttachmentsSection';
+Livewire: one component class per interactive unit (`Hr\Employees\Table`, `Hr\Employees\Form`); component classes delegate to services exactly like controllers.
 
-interface EmployeeFormProps {
-  employee?: Employee;
-  onSubmit: (data: EmployeeFormData) => void;
-}
-
-export default function EmployeeForm({ employee, onSubmit }: EmployeeFormProps) {
-  const { control, handleSubmit, watch } = useForm<EmployeeFormData>({
-    defaultValues: employee ?? {},
-  });
-
-  return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-      <PersonalDataSection control={control} />
-      <EmploymentDataSection control={control} watch={watch} />
-      <DocumentsSection control={control} employeeId={employee?.id} />
-      <AttachmentsSection control={control} employeeId={employee?.id} />
-      
-      <div className="flex justify-end gap-3">
-        <button type="button" className="btn-secondary">Cancel</button>
-        <button type="submit" className="btn-primary">Save</button>
-      </div>
-    </form>
-  );
-}
-```
-
-**Contoh components/PersonalDataSection.tsx:**
-```tsx
-import { Control, Controller } from 'react-hook-form';
-import { EmployeeFormData } from '../types';
-
-interface Props {
-  control: Control<EmployeeFormData>;
-}
-
-export default function PersonalDataSection({ control }: Props) {
-  return (
-    <div className="card">
-      <h3 className="card-title">Personal Information</h3>
-      <div className="card-body">
-        <div className="grid grid-cols-2 gap-4">
-          <Controller
-            name="name"
-            control={control}
-            rules={{ required: 'Name is required' }}
-            render={({ field, fieldState }) => (
-              <div>
-                <label>Full Name *</label>
-                <input {...field} className={`form-input ${fieldState.error ? 'error' : ''}`} />
-                {fieldState.error && <span className="error-text">{fieldState.error.message}</span>}
-              </div>
-            )}
-          />
-          {/* More fields... */}
-        </div>
-      </div>
-    </div>
-  );
-}
-```
-
-### Vue.js (Fullstack Frontend)
+### Nuxt / Vue
 
 ```
-src/pages/hris/employee/
-├── EmployeeList.vue                 (200 baris)
-├── EmployeeForm.vue                 (250 baris)
-│   ├── <PersonalDataSection />
-│   ├── <EmploymentDataSection />
-│   └── <AttachmentsSection />
-└── components/
-    ├── PersonalDataSection.vue      (130 baris)
-    ├── EmploymentDataSection.vue    (150 baris)
-    └── AttachmentsSection.vue       (120 baris)
+app/
+├── layouts/{admin,public,auth}.vue
+├── components/ui/               # shared, design-system level
+├── features/hr/
+│   ├── components/EmployeeForm.vue
+│   ├── components/EmployeeFormPersonal.vue
+│   ├── components/EmployeeTable.vue
+│   ├── composables/useEmployees.ts   # data fetching + state
+│   └── types.ts
+└── pages/hr/employees/
+    ├── index.vue                # thin: uses features/hr
+    ├── create.vue
+    └── [id]/{index,edit}.vue
 ```
 
-**Contoh EmployeeForm.vue:**
+### Next / React
+
+```
+src/
+├── app/(admin)/hr/employees/{page.tsx, [id]/page.tsx, new/page.tsx}
+├── components/ui/
+└── features/hr/
+    ├── components/{EmployeeForm.tsx, EmployeeTable.tsx}
+    ├── hooks/useEmployees.ts
+    ├── api.ts                   # typed client for /api/v1/hr
+    └── schemas.ts               # zod schemas shared by form + API
+```
+
+## 3. Composition example
+
 ```vue
-<template>
-  <form @submit.prevent="handleSubmit" class="space-y-6">
-    <PersonalDataSection v-model="formData.personal" :errors="errors.personal" />
-    <EmploymentDataSection v-model="formData.employment" :errors="errors.employment" />
-    <AttachmentsSection v-model="formData.attachments" :employee-id="employeeId" />
-    
-    <div class="flex justify-end gap-3">
-      <button type="button" @click="$emit('cancel')" class="btn-secondary">Cancel</button>
-      <button type="submit" class="btn-primary">Save</button>
-    </div>
-  </form>
-</template>
-
+<!-- pages/hr/employees/[id]/edit.vue : thin page -->
 <script setup lang="ts">
-import { ref } from 'vue';
-import PersonalDataSection from './components/PersonalDataSection.vue';
-import EmploymentDataSection from './components/EmploymentDataSection.vue';
-import AttachmentsSection from './components/AttachmentsSection.vue';
-
-const props = defineProps<{ employee?: Employee }>();
-const emit = defineEmits(['submit', 'cancel']);
-
-const formData = ref({
-  personal: props.employee?.personal ?? {},
-  employment: props.employee?.employment ?? {},
-  attachments: [],
-});
-
-const handleSubmit = () => {
-  emit('submit', formData.value);
-};
+const route = useRoute()
+const { employee, update, pending } = useEmployee(route.params.id as string)
 </script>
+
+<template>
+  <PageHeader :title="$t('hr.employees.edit')" :back="{ name: 'hr-employees' }" />
+  <EmployeeForm v-if="employee" mode="edit" :model-value="employee" :loading="pending" @submit="update" />
+</template>
 ```
 
-### Nuxt.js (Fullstack Frontend)
+```blade
+{{-- hr/employees/form.blade.php : shared form, sections as partials --}}
+<x-ui.form :action="$action" :method="$employee->exists ? 'PUT' : 'POST'">
+    @include('hr.employees.partials.form-personal')
+    @include('hr.employees.partials.form-employment')
+    <x-ui.form-actions :cancel="route('hr.employees.index')" />
+</x-ui.form>
+```
 
-```
-pages/hris/employee/
-├── index.vue                        (150 baris - list page)
-├── create.vue                       (100 baris - create wrapper)
-├── [id]/
-│   ├── index.vue                    (200 baris - detail page)
-│   └── edit.vue                     (100 baris - edit wrapper)
-└── components/
-    ├── EmployeeForm.vue             (300 baris - shared form)
-    │   ├── <PersonalSection />
-    │   └── <EmploymentSection />
-    ├── PersonalSection.vue          (130 baris)
-    └── EmploymentSection.vue        (150 baris)
-```
+## 4. State and data
+
+| Concern | Where |
+|---|---|
+| Server data (lists, detail) | Composable / hook / loader with caching (e.g. `useFetch`, TanStack Query) |
+| Form state + validation | Form library + schema shared with API where possible |
+| Global UI state (sidebar, active role, locale) | Store (Pinia, Zustand, Context) — small |
+| Permissions | Computed by backend, delivered with the session/user payload |
+| URL state (filters, page, sort) | Query string, so lists are shareable and survive refresh |
 
 ---
 
-Kembali ke [Index](../CODING_STANDARDS.md)
+Back to [index](./CODING_STANDARDS.md)

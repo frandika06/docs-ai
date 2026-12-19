@@ -1,88 +1,55 @@
-# Module Breakdown — {Nama Produk}
+# Module Breakdown — {Product Name}
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** TEMPLATE → output: `planning/modules.md`
+> Modules, dependencies and build order. For `fullstack`, fill the **Repo** column (`backend` / `frontend` / `both`) on every row. Once built, the living map is `dev-docs/ai/MODULE_MAP.md`.
 
-> **Status:** PLANNING — Dibuat sebelum development. Jangan diubah tanpa diskusi.
-> **Purpose:** Breakdown modul/fitur, dependency, prioritas build.
+## 1. Module list
 
----
+| # | Module | Purpose | Repo | Priority | Depends on |
+|---|---|---|---|---|---|
+| 1 | `core` (auth, users, roles, settings, audit) | foundation | {apps / both} | P0 | — |
+| 2 | `{module}` | {…} | {…} | P0 | core |
 
-##  Project Type Declaration
+Priority: **P0** first release, **P1** important, **P2** nice to have.
+
+## 2. Module detail
+
+### {Module}
 
 | Item | Value |
-|------|-------|
-| Project Type | `{Monolith / Fullstack}` |
+|---|---|
+| Repo | {apps / backend / frontend / both} |
+| Route prefix | `/{module}` (web) · `/api/v1/{module}` (API) |
+| Middleware | `{auth, permission:{module}.*}` |
+| Roles with access | {…} |
+| Source material | {`referensi-data/...`, REQ-xxx} |
 
-**Fullstack:** tambahkan kolom **Repo** (`backend` / `frontend` / `both`) di setiap entry. Module "Auth" misalnya: route & logic di backend, halaman login di frontend.
+| Capability | Included |
+|---|---|
+| List with search, filters, pagination | ✅ |
+| Detail / create / edit | ✅ |
+| Delete (soft) + restore for admins | ✅ |
+| Import (template + example file) / export | {✅ / ❌ reason} |
+| Notifications | {…} |
+| Audit trail | ✅ |
 
----
+Backend: models {…}, services {…}. Frontend: pages {…}, components {…}. External: {integrations}.
 
-## 1. Module Map
-
-| # | Module | Deskripsi | Repo | Priority | Dependencies |
-|---|--------|----------|------|----------|-------------|
-| 1 | `{nama_modul}` | `{fungsi}` | `{backend/frontend/both}` | `{P0}` | — |
-
-**Priority:** P0 = MVP wajib, P1 = penting, P2 = nice to have
-
----
-
-## 2. Module Detail
-
-### {Nama Modul 1}
-
-| Item | Detail |
-|------|--------|
-| Repo | `{backend / frontend / both}` |
-| Route Prefix | `/{prefix}` (Backend: API route, Frontend: page route) |
-| Middleware | `{auth, role:xxx}` |
-| User Roles | `{role_yang_bisa_akses}` |
-
-**Backend (jika ada):**
-
-| Key Features | Key Models | Key Services |
-|-------------|-----------|-------------|
-| `{fitur_api}` | `{NamaModel}` | `{NamaService}` |
-
-**Frontend (jika ada):**
-
-| Key Pages | Key Components |
-|-----------|---------------|
-| `{halaman_index}` — `{fungsi}` | `{NamaKomponen}` |
-| `{halaman_form}` — `{fungsi}` | `{NamaKomponen}` |
-
-**External Dependencies:**
-- `{API apa, package apa}`
-
----
-
-### {Nama Modul 2}
-
-| Item | Detail |
-|------|--------|
-| Repo | `{backend / frontend / both}` |
-| Route Prefix | `/{prefix}` |
-
-**Backend:** `{fitur}` | **Frontend:** `{halaman}`
-
----
-
-## 3. Dependency Graph
+## 3. Dependency graph
 
 ```text
-{deskripsi ketergantungan antar modul}
-
-Modul A (BE) → Modul B (BE) — A depends on B's data
-Modul A (FE) → Modul A (BE) — FE depends on BE API
-Modul C (FE) → Modul A (BE) — lintas repo
+core ◀── {module A} ◀── {module B}
+{module A} (frontend) ──▶ {module A} (backend API)
 ```
+
+## 4. Build order
+
+| Phase | Module | Repo | Why this order |
+|---|---|---|---|
+| 1 | core | both | everything depends on it |
+| 2 | {module} | backend | {…} |
+| 2 | {module} | frontend | in parallel once the API contract is frozen |
 
 ---
 
-## 4. Build Order
-
-| Phase | Modul | Repo | Urutan | Alasan |
-|-------|-------|------|--------|--------|
-| 1 | `{auth, core}` | `{both}` | Paling dasar | Semua modul depend ke ini |
-| 2 | `{modul_a}` | `{backend}` | Setelah core | |
-| 3 | `{modul_a}` | `{frontend}` | Paralel dgn BE | FE bisa jalan paralel setelah API contract fix |
+**Approved by owner on:** {YYYY-MM-DD}

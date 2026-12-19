@@ -1,53 +1,27 @@
-# TECHNICAL_DEBT
+# TECHNICAL_DEBT — {Project Name}
 
-> **Status:** DATA FILE — AI WAJIB mengupdate saat ada tech debt baru atau terselesaikan.
-> **Purpose:** Catatan utang teknis yang diketahui. Untuk sadar risiko, bukan untuk langsung diperbaiki (kecuali diminta).
+> **Type:** TEMPLATE → output: `dev-docs/ai/TECHNICAL_DEBT.md`
+> Known debt, recorded for awareness. Do not fix debt outside the current task unless the owner asks; propose it in the closing report's next steps instead. Baseline gaps (non-UUID keys, missing soft delete/audit trail/throttling, secrets outside `.env`) are always recorded here with priority P0 or P1.
+> Update (T2): when debt is found, deliberately taken on, or paid off.
 
----
+Priority: **P0** can cause outage, data loss or a security incident · **P1** slows development or performance · **P2** code smell, test gap · **P3** cosmetic.
 
-## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
+## Debt list
 
-**What to CREATE in output folder:** Inventaris utang teknis. Jangan langsung memperbaiki tech debt tanpa permintaan user. Cukup catat agar agent berikutnya sadar.
+| ID | Priority | Repo | Area | Debt | Evidence | Suggested direction | Status |
+|---|---|---|---|---|---|---|---|
+| TD-003 | P1 | {apps} | `{module}` | {N+1 queries on list page} | `{file:line}`, {query count} | {eager loading + index} | OPEN |
 
-###  Dual-Repo: Tanda Repo
+Status: `OPEN`, `ACCEPTED` (deliberate, see below), `PAID` (date + commit).
 
-Untuk fullstack, tiap debt entry Wajib mencantumkan repo (`backend` / `frontend`). Debt backend (query N+1) beda konteks dengan debt frontend (bundle size).
+## Risky areas
 
-**When to update:**
-- Saat menemukan area yang perlu refactor
-- Saat menemukan code smell atau anti-pattern
-- Saat ada workaround yang disengaja karena keterbatasan waktu
-- Saat tech debt sudah dilunasi
+| Area | Repo | Risk | Why |
+|---|---|---|---|
+| `{path or module}` | {…} | {HIGH / MED} | {…} |
 
-**Priority definitions:**
-- **P0:** Critical — bisa menyebabkan outage atau data loss
-- **P1:** High — menghambat development atau performa
-- **P2:** Medium — code smell, test gap
-- **P3:** Low — cosmetic, nice to have
+## Accepted debt
 
----
-
-## Priority Debt List
-
-| Priority | Repo | Debt | Evidence | Suggested Direction |
-|----------|------|------|----------|-------------------|
-| `{P0}` | `{backend/frontend/apps}` | `{deskripsi utang}` | `{bukti}` | `{saran perbaikan}` |
-
----
-
-## Risky Areas to Modify
-
-**Area yang berisiko tinggi jika dimodifikasi:**
-
-| Area | Repo | Risk | Reason |
-|------|------|------|--------|
-| `{path/modul}` | `{backend/frontend}` | `{HIGH/MEDIUM}` | `{alasan}` |
-
----
-
-## Debt Acceptance Notes
-
-**Utang teknis yang disengaja dan diterima:**
-
-- Assumption based on repository analysis: `{asumsi}`
-- `{catatan_penerimaan_lain}`
+| ID | Accepted on | By | Reason | Revisit |
+|---|---|---|---|---|
+| TD-001 | {YYYY-MM-DD} | owner | {deadline} | {milestone / date} |

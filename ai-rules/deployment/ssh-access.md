@@ -1,177 +1,75 @@
-# SSH Access & DevOps Rules
+# SSH Access and Server Registry — {Project Name}
 
-> **Status:** DATA FILE — HANYA dibuat jika project membutuhkan akses server via SSH. Jika tidak ada server, file ini TIDAK perlu dibuat.
-> **Purpose:** Aturan akses SSH dari local ke server production. **File ini mengatur "AI masuk ke server"** — bukan "server ambil kode dari git".
-> **Beda dengan git-remote.md:** `ssh-access.md` = local → server. `git-remote.md` = server → git repo. Keduanya bisa ada secara independen.
+> **Type:** TEMPLATE → output: `prod-docs/docs/operations/ssh-access.md`
+> Create only when the project has at least one server the agent may connect to. If this output file does not exist, the agent MUST NOT connect to any server.
+> This file governs **agent → server** access (SSH from the owner's machine). **Server → git** access is in `prod-docs/docs/operations/repository-access.md` ([rules](./git-remote.md)).
+> Access level and flags are NOT set here: they live in `dev-docs/ai/PROJECT_CONFIG.md` (`SERVER_ACCESS`, `MAINTENANCE_ACTIVE`, `AUTO_SETUP_OPERATIONS`). In a server-ops workspace, this registry is `prod-docs/inventory.md` instead (see `ai-rules/server-ops/README.md`).
 
----
+## 1. Current settings (copied from PROJECT_CONFIG.md for reference — PROJECT_CONFIG wins)
 
-## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
+| Key | Value | Meaning |
+|---|---|---|
+| `SERVER_ACCESS` | `{none \| read-only \| maintenance}` | what the agent may do over SSH |
+| `MAINTENANCE_ACTIVE` | `{true \| false}` | yearly maintenance scope active (`ai-rules/deployment/maintenance/`) |
+| `AUTO_SETUP_OPERATIONS` | `{true \| false}` | agent may apply ops configs itself |
 
-**What to CREATE in output folder:** Isi hanya jika project ini memiliki server production yang bisa diakses via SSH dari local.
+## 2. Server registry
 
-**When this file exists:**
-- AI BOLEH mengakses server sesuai aturan di bawah
-- AI WAJIB mematuhi semua batasan yang tertulis
+| SSH alias | Purpose | Env | Ownership | Agent access | Network prerequisite | App path | Out-of-band access |
+|---|---|---|---|---|---|---|---|
+| `{acme-prod}` | {app + nginx} | production | ours | maintenance | none | `{/opt/acme-hr}` | {provider console} |
+| `{acme-db}` | {database} | production | client | read-only | {VPN "{name}" connected} | — | {client IT} |
+| `{acme-staging}` | {staging} | staging | ours | maintenance | {jump host `{alias}`} | `{/opt/staging/acme-hr}` | {provider console} |
 
-**When this file does NOT exist:**
-- AI TIDAK BOLEH mengakses server manapun
-- Semua kerja development hanya di local
+Rules for this table:
+- **Ownership**: `ours` / `client` / `vendor`. Anything not `ours` is **read-only** regardless of the access column, unless the owner approves a specific operation.
+- **Agent access** per server is capped by `SERVER_ACCESS`; the stricter value wins.
+- **Network prerequisite**: if SSH fails, check this first and ask the owner to switch it on. Do not try alternative routes or credentials.
+- The SSH alias must exist in the owner's `~/.ssh/config`. Host IPs, users and key paths are in `~/.ssh/config` and `prod-docs/credentials/servers.md`, not in this table.
 
----
+## 3. Directory map
 
-##  CRITICAL: SSH Context
+| SSH alias | App dir (`{APP_DIR}`) | Shared/state dir | Logs | Backups (`{BACKUP_DIR}`) | Agent reports (`{AGENT_REPORTS_DIR}`) |
+|---|---|---|---|---|---|
+| `{acme-prod}` | `{/opt/acme-hr}` | `{/opt/acme-hr/shared}` | `{/opt/acme-hr/shared/logs}` | `{/srv/backup/acme-hr}` | `{/opt/reports-agent}` |
 
-SSH config terdaftar di `~/.ssh/config` local MacBook. AI bisa mengakses server langsung dengan perintah `ssh <config-name>`.
+## 4. Access rules
 
-**Semua perubahan kode aplikasi TETAP dilakukan di local.** Server production hanya menjalankan `git pull` — AI tidak boleh mengedit file kode langsung di server. Jika ditemukan bug di server, perbaiki di local → commit & push → server pull.
+### Allowed
 
----
+| `SERVER_ACCESS` | Allowed actions |
+|---|---|
+| `none` | nothing; give the owner commands to run instead |
+| `read-only` | status, logs, versions, disk/memory, `nginx -t`, `docker ps`, `git status`/`git describe` in the app dir, downloading backups the owner requested |
+| `maintenance` | the above, plus deploys and operations per `ai-rules/deployment/README.md`, `ai-rules/workflow/03-release-sop.md` and `ai-rules/server-ops/shared-host-rules.md` |
 
-## Maintenance Mode
+### Always forbidden (any level)
 
-```yaml
-MAINTENANCE_ACTIVE: false  # Set false jika masa maintenance sudah selesai
-MAINTENANCE_YEAR: 2026
-```
+1. Editing application code on the server. Code changes go: local repo → commit → release → deploy.
+2. Changing passwords, keys, tokens or database users, unless that is the approved task.
+3. Printing secret values (`cat .env`, `env`, `printenv`) — read key names only (`grep -o '^[A-Z_]*=' .env`).
+4. Writing server IPs, SSH aliases or credentials into any file inside a code folder. Use "the application server" or "see prod-docs" there.
+5. Destructive, firewall, SSH or fail2ban changes without approval for that operation (see `server-ops/shared-host-rules.md`).
 
-**Aturan Maintenance:**
-1. Semua scope dan aturan maintenance berlaku **selama `MAINTENANCE_ACTIVE: true`**.
-2. Jika `MAINTENANCE_ACTIVE: false`, AI **tidak boleh** mengakses server atau menjalankan scope maintenance, **kecuali** user meminta secara eksplisit.
-3. Setiap tahun maintenance memiliki scope yang berbeda tergantung kondisi infrastruktur.
+### Before a session that changes server state
 
----
+1. Confirm the network prerequisite and the current access path.
+2. Check that no other agent or person is deploying on that host (ask, or check `{AGENT_REPORTS_DIR}` / `CURRENT_STATE.md`).
+3. Note the safe time window: `{e.g. weekdays after 17:00 {TIMEZONE}}`.
 
-## Server Registry
-
-> **SECURITY:** File ini berada di `ai-rules/` (IMMUTABLE template). Output akan dibuat di `prod-docs/` (DI LUAR git repo). IP dan credential BOLEH di prod-docs/ karena tidak di-push ke GitHub. Tapi DILARANG menulis IP/credential di file .md di dalam folder kode (`apps/`, `backend/`, `frontend/`).
-
-| SSH Config | Server | Purpose | Detail Location |
-|-----------|--------|---------|----------------|
-| `{ssh-config-name}` | `{deskripsi server}` | `{aplikasi / database / keduanya}` | See prod-docs/docs/architecture/overview.md |
-
----
-
-## Access Rules
-
-### Kapan AI Boleh Akses Server
-
-- `{kondisi — contoh: "Selama MAINTENANCE_ACTIVE: true" atau "Hanya jika user meminta secara eksplisit"}`
-
-### Larangan Keras
-
-1. **DILARANG** mengubah password database di server manapun.
-2. **DILARANG** mengedit file kode langsung di server — semua perubahan via local → git push → server pull.
-3. **DILARANG** menghapus file/data tanpa konfirmasi user.
-4. **DILARANG** menyebutkan SSH config name, IP, atau credential server di file .md yang ada DI DALAM folder kode (`apps/`, `backend/`, `frontend/`). BOLEH di folder documentation di project root (`prod-docs/`, `dev-docs/`, `reports/`) karena DI LUAR git repo. Gunakan istilah generik di folder kode: "Akses ke server aplikasi" atau "See prod-docs/ for details".
-5. **DILARANG** mengubah credential apapun (SSH key, DB password, API key di server).
-
-### Kewajiban
-
-1. **WAJIB** sync data dari server di awal sesi: pull repo terbaru, sync storage/logs jika diperlukan.
-2. **WAJIB** catat setiap akses server di laporan maintenance sesuai aturan yang berlaku.
-3. **WAJIB** pastikan local sinkron dengan production sebelum mulai kerja.
-
----
-
-## Sample SSH Commands
+## 5. Common commands
 
 ```bash
-# Akses server
-ssh {ssh-config-name}
-
-# Cek status server
-ssh {ssh-config-name} 'cd /path/to/app && git status'
-
-# Pull terbaru di server
-ssh {ssh-config-name} 'cd /path/to/app && git pull'
-
-# Sync storage dari server ke local (jika diperlukan)
-rsync -avz --no-perms {ssh-config-name}:/path/to/app/storage/ ./storage/
+ssh {acme-prod} 'cd {APP_DIR} && git describe --tags 2>/dev/null || readlink current'   # running version
+ssh {acme-prod} 'curl -fsS http://127.0.0.1:{port}/health'                               # health
+ssh {acme-prod} 'tail -n 100 {APP_DIR}/shared/logs/{app}.log'                            # recent log
+rsync -av --dry-run {acme-prod}:{APP_DIR}/shared/storage/ ./backup/storage/              # dry-run before any sync
 ```
 
----
+## 6. Access log
 
-## Server Directory Mapping
+Each session that changed server state is reported in `reports/task/YYYY-MM/` (and in `reports/maintenance/{YYYY}/` during maintenance). This table is an index only.
 
-| Server | App Path | Storage Path | Log Path |
-|--------|----------|-------------|----------|
-| `{ssh-config-name}` | `{/var/www/app}` | `{/var/www/app/storage}` | `{/var/www/app/storage/logs}` |
-
----
-
-## Maintenance Workflow (Hanya Jika MAINTENANCE_ACTIVE: true)
-
-### Struktur Folder Maintenance
-
-Folder maintenance ada di **root project** (bukan di dalam `dev-docs/`):
-
-```text
-{project-root}/
-└── reports/
-    └── maintenance/{tahun}/
-        ├── KAK/
-        │   └── kak-maintenance-{project}-{tahun}.md
-        └── Laporan/
-            ├── YYYY-MM-DD-laporan-maintenance-{project}.md  ← laporan utama/ringkasan
-            ├── scope-{a,b,c}-{nama-scope}.md                ← laporan detail per scope
-            └── assets/
-                └── png/                                      ← diagram Mermaid → PNG
-```
-
-### Alur Kerja Maintenance
-
-1. **AI memeriksa `MAINTENANCE_ACTIVE`** — jika false, hentikan. Tidak ada akses server.
-2. **AI wajib membaca KAK** (Kerangka Acuan Kerja) dari `reports/maintenance/{tahun}/KAK/` — ini dokumen kontrak yang berisi scope pekerjaan maintenance.
-3. **Jika KAK belum ada**, AI wajib membuat draft KAK berdasarkan:
-   - Kondisi existing project (versi, stack, infrastruktur)
-   - Backup production — WAJIB sebagai scope pertama
-   - Audit keamanan/performa dari kondisi eksisting
-   - Rencana upgrade/rekomendasi
-4. **AI menjalankan task sesuai scope KAK** satu per satu
-5. **Setiap scope selesai → laporan detail** di `scope-{a,b,c}-{nama-scope}.md`
-6. **Laporan utama** (`YYYY-MM-DD-laporan-maintenance-{project}.md`) merangkum semua scope yang sudah/akan dikerjakan
-7. Lihat template laporan di [maintenance/](./maintenance/)
-
-### Aturan Backup Production (Wajib — Scope A)
-
-1. Aplikasi di-zip di server, lalu diunduh ke local via `scp`
-2. Database di-dump + gzip di server, lalu diunduh ke local via `scp`
-3. Setiap backup wajib di-verifikasi integritasnya (file size, checksum)
-4. Data backup disimpan di path backup yang sudah ditentukan
-5. Lihat SOP lengkap: [maintenance/backup-procedure.md](./maintenance/backup-procedure.md)
-
----
-
-## Git Repository Access di Server
-
-> **Untuk setup repository di server** (clone, pull, deploy key, token), lihat: **[git-remote.md](./git-remote.md)**
-
-File `git-remote.md` mengatur bagaimana server production mengakses git repository:
-- Auto-detection remote URL dari local project
-- Pilihan auth: SSH deploy key vs HTTPS token
-- Setup credential store di server
-- Migrasi dari SFTP/drag-drop ke git-based deploy
-
-**Hubungan antar file:**
-
-| File | Arah | Fungsi |
-|------|------|--------|
-| `ssh-access.md` (file ini) | Local → Server | AI SSH ke server, jalankan perintah |
-| `git-remote.md` | Server → Git Repo | Server clone/pull kode dari GitHub/GitLab |
-
-**Kapan keduanya dibutuhkan:**
-- AI butuh SSH ke server **dan** server butuh akses ke git repo → pakai keduanya
-- Server sudah punya akses ke git, AI tinggal SSH → cukup `ssh-access.md`
-- Server belum ada, AI setup dari nol → pakai keduanya
-
----
-
-## Deployment Commands
-
-> **Gunakan command sesuai stack project.** Contoh untuk Laravel — ganti dengan command yang sesuai.
-
-```bash
-# Deploy (pull + build + restart)
-ssh {ssh-config-name} 'cd /path/to/app && git pull && {php artisan migrate --force | npm run migrate | ...} && {php artisan config:cache | ...} && {php artisan queue:restart | pm2 restart | ...}'
-```
+| Date | Server | Action | Report |
+|---|---|---|---|
+| {YYYY-MM-DD} | `{alias}` | {deploy v1.4.2} | `reports/task/{YYYY-MM}/{file}.md` |

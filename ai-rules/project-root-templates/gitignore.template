@@ -1,0 +1,65 @@
+# =============================================================================
+# TEMPLATE -> output: {project-root}/.gitignore   (rename to ".gitignore")
+#
+# The project root is NOT a git repository. Only the code folders (apps/, or
+# backend/ + frontend/) are repositories. This file is a safety net: if the root
+# is ever initialised as a repo (by mistake or as a monorepo), documentation,
+# credentials and data produced by ai-rules/ will never be committed.
+#
+# Monorepo note: if the owner deliberately makes the root a monorepo, keep every
+# rule below and only un-ignore the code folders.
+# =============================================================================
+
+# --- Rulebook and documentation produced by ai-rules/ ---
+/ai-rules/
+/planning/
+/dev-docs/
+/prod-docs/
+/reports/
+/revamp/
+/AGENTS.md
+/CLAUDE.md
+/GEMINI.md
+
+# --- Owner input and data (may contain personal data or secrets) ---
+/referensi-data/
+/old_apps/
+/backup/
+/backups/
+
+# --- Agent and tool working files ---
+/.artifacts/
+/.private/
+/.claude/
+/.codex/
+/.cursor/
+/.gemini/
+/.playwright-mcp/
+
+# --- Secrets anywhere ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials*.json
+client_secret*.json
+service-account*.json
+
+# --- Database dumps and archives ---
+*.sql
+*.sql.gz
+*.dump
+*.bak
+*.zip
+*.tar.gz
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

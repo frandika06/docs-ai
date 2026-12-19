@@ -1,139 +1,92 @@
-# {Nama Project} — {Tagline Singkat}
+# {Project Name} — {Short tagline}
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** TEMPLATE → output: `{apps}/README.md` (one per code repo: `apps/`, or `backend/` and `frontend/`)
+> The repository README: what a developer needs to set up, run, test and deploy this repo. It is the only general documentation inside a code repo; everything else stays in the project root folders.
+> Rules: no secrets, no real hostnames/IPs of servers, no personal data, no links to files outside the repo. List `.env` keys by name only. Remove this quote block in the output.
+> Update (T3): on every release, and whenever setup steps, env keys, commands or modules change.
 
-> **Auto-generated oleh AI. Diupdate setiap milestone. Lihat `../dev-docs/` untuk dokumentasi development lengkap.**
+{1–2 sentences: what the application does and for whom.}
 
----
-
-## Apa Ini?
-
-**{1-2 kalimat — apa aplikasi ini, untuk siapa, masalah apa yang diselesaikan}**
-
----
-
-## Tech Stack
+## Stack
 
 | Layer | Technology |
-|-------|-----------|
-| Runtime | `{Go / PHP / Node.js / ...}` |
-| Framework | `{Fiber / Laravel / Express / ...}` |
-| Database | `{PostgreSQL / MySQL / ...}` |
-| Cache | `{Redis / ...}` |
-| Queue | `{Redis Streams / ...}` |
-| Storage | `{MinIO / S3 / Local}` |
+|---|---|
+| Language / runtime | {e.g. PHP 8.4 / Node 22 / Go 1.23 / Python 3.12} |
+| Framework | {…} |
+| Database | {…} |
+| Cache / queue | {…} |
+| Frontend | {…} |
 
----
+## Requirements
 
-## Quick Start
+- {runtime + version}
+- {database engine + version — same as production}
+- {package managers: composer / npm / pnpm / uv / go}
+- {local web server: Valet / Herd / Docker}
 
-### Prerequisites
-
-- `{runtime & version}`
-- `{database & version}`
-- `{package manager}`
-
-### Setup
+## Setup
 
 ```bash
-# Clone
-git clone {repo_url}
-cd {project_folder}
-
-# Install dependencies
-{go mod tidy | npm install | composer install}
-
-# Setup environment
-cp .env.example .env
-# Edit .env — isi credential yang diperlukan
-
-# Setup database
-{go run main.go migrate | php artisan migrate | npm run migrate}
-
-# Seed data (opsional)
-{go run main.go seed | php artisan db:seed}
-
-# Run dev server
-{go run main.go | npm run dev | php artisan serve}
+git clone {repo-url}
+cd {repo-folder}
+{composer install && npm ci}          # install dependencies
+cp .env.example .env                   # then fill values (ask the project owner)
+{php artisan key:generate}
+{php artisan migrate --seed}           # seeds reference data + local test accounts
+{npm run dev}
 ```
 
-### Access
+Open the app at your local URL, e.g. `https://{app}.test` (Valet/Herd) or `http://localhost:{port}` (Docker).
 
-| Service | URL |
-|---------|-----|
-| API | `http://localhost:{port}` |
-| Frontend | `http://localhost:{port}` |
+## Environment keys
 
----
+All keys are listed in `.env.example` with placeholder values. Never commit `.env`.
 
-## Project Structure
+| Key | Required | Purpose |
+|---|---|---|
+| `APP_URL` | yes | base URL of this environment |
+| `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | yes | database connection |
+| `{SERVICE}_CLIENT_ID`, `{SERVICE}_CLIENT_SECRET` | {yes/no} | {integration, e.g. SSO} |
+| `SEED_PASSWORD_DEFAULT` | local/staging | password for seeded test accounts |
 
-```
-{apps|backend|frontend}/
-├── {src/app}/
-│   ├── {controllers/handlers}/
-│   ├── {models/entities}/
-│   ├── {services}/
-│   └── {routes}/
-├── {database/migrations}/
-├── {config}/
-├── {tests}/
-└── {main.go / index.js / index.php}
-```
+## Commands
 
----
+| Task | Command |
+|---|---|
+| Run tests | `{TEST_CMD}` |
+| Lint / static analysis | `{LINT_CMD}` |
+| Build assets | `{BUILD_CMD}` |
+| Queue worker (local) | `{php artisan queue:work}` |
+| Scheduler (local) | `{php artisan schedule:work}` |
 
 ## Modules
 
-| Module | Deskripsi | Status |
-|--------|----------|--------|
-| `{nama_modul}` | `{fungsi}` | `{Production / In Progress / Planned}` |
+| Module | Purpose | Status |
+|---|---|---|
+| `{module}` | {…} | {Production / Beta / In progress} |
 
----
+## Project structure
 
-## API Documentation
-
-| Method | Endpoint | Auth | Deskripsi |
-|--------|----------|------|----------|
-| `GET` | `/api/v1/{resource}` | `{role}` | `{deskripsi}` |
-
-> Lihat `../planning/api-contract.md` untuk kontrak API lengkap.
-
----
-
-## Testing
-
-```bash
-# Run all tests
-{go test ./... | npm test | php artisan test}
-
-# Run specific suite
-{go test ./... -run TestName | npm test -- --grep pattern}
 ```
-
----
+{repo}/
+├── {app/Modules/}       # domain modules
+├── {routes/}            # one route file per module
+├── {database/}          # migrations (UUID keys), seeders
+├── {resources/}         # views, assets
+├── {tests/}
+└── deploy/              # server configs, deploy scripts, deploy README
+```
 
 ## Deployment
 
-```bash
-# Production build
-{go build | npm run build | composer install --no-dev}
-
-# Run
-{./binary | node dist/index.js | php artisan serve --env=production}
-```
-
-> Lihat `../dev-docs/deployment/README.md` untuk panduan deployment lengkap.
-
----
+See [`deploy/README.md`](./deploy/README.md) for the deploy method, required services (queue workers, scheduler, web server config) and post-deploy steps.
 
 ## Contributing
 
-- **Branch:** `dev` untuk development, `main` untuk production
-- **Commit:** Format `type: judul` (contoh: `feat: add user authentication`)
-- **Review:** Semua perubahan wajib melalui code review dan testing sebelum merge
+- Branches: `dev` for development, `main` for production (protected). {Other branches per team policy.}
+- Commit messages: `type(module): summary` — e.g. `feat(leave): add approval reminder`.
+- Before a pull/merge request: tests and lint pass, no secrets in the diff.
 
----
+## Version
 
-**Last Updated:** {YYYY-MM-DD}
-dated:** {YYYY-MM-DD}
+Current version: `v{X.Y.Z}` — see git tags.

@@ -1,66 +1,47 @@
-# Frontend Structure
+# Frontend Structure — {Project Name}
 
-> **Status:** DATA FILE — AI WAJIB mengupdate saat ada perubahan struktur frontend.
-> **Purpose:** Dokumentasi struktur frontend: rendering, layout, komponen, dependency, asset pipeline.
+> **Type:** TEMPLATE → output: `dev-docs/architecture/frontend-structure.md`
+> How the UI is rendered, organised and built (`apps/` views or `frontend/`). UI rules: `coding-standards/15-ui-ux-standards.md`; template/framework: `dev-docs/ai/PROJECT_CONTEXT.md` Section 4.
+> Update (T2): when the rendering model, layout/component structure, frontend dependencies or build pipeline change.
 
----
+## 1. Rendering model
 
-## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
+{Server-rendered / SPA / SSR / hybrid (e.g. Livewire, Inertia). How data reaches the page. Where auth state lives.}
 
-**What to CREATE in output folder:** Peta frontend — bagaimana UI diorganisir, dirender, dan dibangun. AI harus bisa menemukan dan memodifikasi komponen UI dengan memahami struktur ini.
-
-**When to update:**
-- Saat ada perubahan rendering model (SSR/SPA/Hybrid)
-- Saat ada perubahan struktur layout/komponen
-- Saat ada dependency frontend baru
-- Saat ada perubahan build pipeline
-
----
-
-## Rendering Model
-
-**Jelaskan bagaimana halaman dirender:**
-- SSR (Server-Side Rendering)?
-- SPA (Single Page Application)?
-- Hybrid / Inertia.js / Livewire?
-- Bagaimana data dikirim dari backend ke frontend?
-
----
-
-## Layout Architecture
+## 2. Layouts and components
 
 | Path | Purpose |
-|------|---------|
-| `{resources/views/layouts}` | `{tujuan — layout utama}` |
-| `{resources/views/components}` | `{tujuan — komponen reusable}` |
-| `{resources/views/modules}` | `{tujuan — view per modul}` |
+|---|---|
+| `{layouts/}` | admin, public, auth, error layouts |
+| `{components/}` | shared components (data table, form controls, modals, badges) |
+| `{modules/{module}/}` or `{pages/}` | pages per module |
 
----
+Template mapping: shared components wrap the UI template's markup; new components follow the template's style.
 
-## Page Organization
+## 3. Pages and navigation
 
-**Dokumentasikan bagaimana halaman diorganisir:**
-- Apakah per modul? Per fitur?
-- Apakah ada partial/slot pattern?
-- Bagaimana navigasi/sidebar?
+{Organisation per module, menu generation from permissions, breadcrumbs, active-role switcher placement, environment badge on non-production.}
 
----
+## 4. State and data
 
-## Frontend Dependencies
+{State management, API client location, error and loading handling, form validation display.}
 
-| Dependency | Version | Use |
-|-----------|---------|-----|
-| `{Bootstrap}` | `{5.x}` | `{tujuan — CSS framework}` |
-| `{DataTables}` | `{2.x}` | `{tujuan — server-side table}` |
-| `{SweetAlert2}` | `{11.x}` | `{tujuan — alert/modal}` |
-| `{Chart.js}` | `{4.x}` | `{tujuan — chart/graph}` |
+## 5. Dependencies
 
----
+| Dependency | Version | Use | Source |
+|---|---|---|---|
+| {UI framework / template} | {…} | {…} | self-hosted |
+| {data table} | {…} | {…} | {…} |
+| {charts} | {…} | {…} | {…} |
 
-## Asset Pipeline
+New dependencies and any CDN need owner approval (`CDN_ALLOWED`).
 
-**Dokumentasikan bagaimana asset dibuild:**
-- Vite / Webpack / Laravel Mix?
-- Di mana source file (CSS/JS)?
-- Di mana output build?
-- Bagaimana hot reload di development?
+## 6. Assets and build
+
+| Item | Value |
+|---|---|
+| Build tool | {Vite / …} |
+| Sources / output | `{resources/…}` → `{public/build}` |
+| Fonts and icons | self-hosted at `{path}` |
+| CSP compatibility | {no inline scripts/handlers; nonce usage if `CSP_MODE: strict`} |
+| Translations | `{lang/ path}` per `UI_LANGUAGES` |

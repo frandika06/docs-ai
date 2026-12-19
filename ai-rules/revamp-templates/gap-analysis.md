@@ -1,72 +1,61 @@
-# Gap Analysis — Old vs New System
+# Gap Analysis — {Legacy} → {New System}
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** TEMPLATE → output: `revamp/gap-analysis.md`
+> What stays, changes, is added or dropped between the legacy system (`revamp/old-system.md`) and the planned system (`planning/`). Input for `migration-strategy.md` and `data-migration.md`. Dropping a feature needs owner approval (record in `planning/decisions-log.md`).
 
-> **Status:** PLANNING — Setelah audit old system selesai. Dokumentasikan perbedaan sebelum mulai coding.
-> **Purpose:** Identifikasi apa yang berubah, apa yang tetap, apa yang baru. Acuan untuk `migration-strategy.md`.
+## 1. Stack
 
----
+| Layer | Legacy | New | Reason |
+|---|---|---|---|
+| Backend | {…} | {…} | {…} |
+| Frontend | {…} | {…} | {…} |
+| Database | {…} | {…} | {…} |
+| Auth | {…} | {…} | {…} |
 
-## 1. Stack Comparison
+## 2. Features
 
-| Layer | Old | New | Reason for Change |
-|-------|-----|-----|------------------|
-| Backend | `{old_framework}` | `{new_framework}` | `{alasan}` |
-| Frontend | `{old_ui}` | `{new_ui}` | `{alasan}` |
-| Database | `{old_db}` | `{new_db}` | `{alasan — atau "tetap"}` |
-| Auth | `{old_auth}` | `{new_auth}` | `{alasan}` |
+| Module | Legacy | New | Action | Decision |
+|---|---|---|---|---|
+| `{a}` | ✅ | ✅ | migrate as is | |
+| `{b}` | ✅ | ❌ | drop — {reason} | DEC-xxx |
+| `{c}` | ❌ | ✅ | build new | REQ-xxx |
+| `{d}` | ✅ basic | ✅ improved | improve — {what} | |
 
----
+## 3. Data model
 
-## 2. Feature Gap
+| Entity | Legacy | New | Transformation |
+|---|---|---|---|
+| `{users}` | integer id, MD5 password | UUID id, modern hash | id mapping table; password reset |
+| `{…}` | | | |
 
-| Module | Old System | New System | Action |
-|--------|-----------|-----------|--------|
-| `{modul_a}` | ✅ Ada | ✅ Dipertahankan | Migrasi |
-| `{modul_b}` | ✅ Ada | ❌ Dihapus | Drop — alasan: `{kenapa}` |
-| `{modul_c}` | ❌ Tidak ada | ✅ Baru | Build new |
-| `{modul_d}` | ✅ Ada (basic) | ✅ Enhanced | Improve — `{apa yang di-improve}` |
+Dropped data: `{table}` — {reason}. Retention or archive of dropped data: {…}.
 
----
+## 4. URLs and APIs
 
-## 3. Database Gap
+| Legacy URL / endpoint | New URL / endpoint | Redirect needed |
+|---|---|---|
+| `/admin/users` | `/users` · `/api/v1/users` | ✅ 301 |
 
-| Table | Old Schema | New Schema | Migration Strategy |
-|-------|-----------|-----------|------------------|
-| `{users}` | `{struktur lama}` | `{struktur baru}` | Mapping: `{field_lama}` → `{field_baru}` |
-| `{tabel_lain}` | — | — | — |
+## 5. Business logic
 
-**Data yang DROP (tidak dimigrasi):**
-- `{tabel}` — alasan: `{kenapa}`
+| Logic | Legacy | New | Notes |
+|---|---|---|---|
+| {approval flow} | {…} | {…} | {needs stakeholder confirmation} |
 
-**Data yang perlu TRANSFORM:**
-- `{tabel.field}` — dari format `{lama}` ke `{baru}` via `{script/logic}`
+## 6. Security and baseline
 
----
+| Control | Legacy | New |
+|---|---|---|
+| Primary keys | {integer} | UUID (`ID_STRATEGY`) |
+| Soft delete / audit trail | {…} | on |
+| Throttling / lockout | {…} | per `PROJECT_CONFIG.md` |
+| File storage | {…} | private + authorised route |
 
-## 4. API / Endpoint Gap
+## 7. Infrastructure
 
-| Old Endpoint (monolith route) | New Endpoint (REST API) | Notes |
-|------------------------------|------------------------|-------|
-| `GET /admin/users` | `GET /api/v1/users` | |
-| `POST /admin/users` | `POST /api/v1/users` | |
-
----
-
-## 5. Business Logic Gap
-
-| Logic | Old Implementation | New Implementation | Notes |
-|-------|------------------|-------------------|-------|
-| `{auth}` | `{session-based}` | `{JWT-based}` | Perlu logout massal? |
-| `{pagination}` | `{laravel paginate}` | `{custom pagination}` | |
-
----
-
-## 6. Infrastructure Gap
-
-| Component | Old | New | Notes |
-|-----------|-----|-----|-------|
-| Hosting | `{shared hosting}` | `{VPS / cloud}` | |
-| CI/CD | `{tidak ada}` | `{GitHub Actions}` | |
-| Monitoring | `{tidak ada}` | `{Sentry / Grafana}` | |
-| Backup | `{manual}` | `{automated cron}` | |
+| Component | Legacy | New |
+|---|---|---|
+| Hosting | {…} | {…} |
+| Deploy method | {…} | {git pull with deploy key / release artifact / container image} |
+| Backups | {…} | {scheduled + restore tested} |
+| Monitoring | {…} | {…} |

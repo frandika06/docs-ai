@@ -1,64 +1,54 @@
-# Database Architecture
+# Database Architecture — {Project Name}
 
-> **Status:** DATA FILE — AI WAJIB mengupdate saat ada perubahan skema database.
-> **Purpose:** Dokumentasi arsitektur database: koneksi, migrasi, relasi, storage.
+> **Type:** TEMPLATE → output: `dev-docs/architecture/database.md`
+> The database as built: connections, conventions, migrations, storage. The plan is in `planning/database.md`; standards in `coding-standards/13-database-standards.md`. Per-module tables are documented in `dev-docs/modules/{module}/database.md`.
+> No hosts, usernames or passwords here — `.env` key names only.
+> Update (T2): when a connection, a fundamental migration, a convention, or the storage setup changes.
 
----
+## 1. Connections
 
-## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
+| Connection | Driver + version | Database | `.env` keys | Purpose |
+|---|---|---|---|---|
+| `default` | {mariadb 11} | `{name}` | `DB_*` | primary |
+| `{legacy}` | {…} | {…} | `{LEGACY_DB_*}` | read-only source |
 
-**What to CREATE in output folder:** Peta database — koneksi, skema, migrasi, pola relasi, storage. AI harus bisa memahami struktur data hanya dari dokumen ini.
+Local engine and major version match production (`LOCAL_DB_ENGINE`).
 
-**When to update:**
-- Saat ada database/koneksi baru
-- Saat ada perubahan skema signifikan
-- Saat ada migration baru yang fundamental
-- Saat ada perubahan storage/policy
+## 2. Conventions in force
 
----
+| Convention | Implementation | Exceptions |
+|---|---|---|
+| UUID primary keys (`ID_STRATEGY`) | {trait / column type} | {tables + reason} |
+| Soft delete | {trait} on business entities | {…} |
+| Audit columns | `created_by`, `updated_by`, `deleted_by` | |
+| Audit trail | see `dev-docs/architecture/auth-and-access.md` Section 6 | |
+| Naming | {snake_case plural tables, `{table}_id` FKs} | |
+| Money / time | {decimal / integer minor units; UTC timestamps} | |
 
-## Connection Map
-
-| Connection | Driver | Host | Schema / Database | Notes |
-|-----------|--------|------|-------------------|-------|
-| `{default}` | `{mysql/pgsql}` | `{host}` | `{nama_db}` | `{catatan}` |
-| `{nama_koneksi}` | `{mysql/pgsql/sqlite}` | `{host}` | `{nama_db}` | `{catatan}` |
-
----
-
-## Migration Layout
+## 3. Migrations
 
 | Path | Domain |
-|------|--------|
-| `{database/migrations}` | `{domain — core / modul_x / shared}` |
+|---|---|
+| `{database/migrations/}` | {core + modules} |
 
----
+Rules after go-live: additive and reversible; backup before running in production; destructive changes need owner approval.
 
-## Cross-Database Relationship Style
+## 4. Cross-database access
 
-**Jelaskan bagaimana relasi antar database/skema ditangani:**
-- Apakah ada cross-database query?
-- Apakah data direplikasi?
-- Apakah ada eventual consistency pattern?
+{Cross-database queries, replication, sync jobs, eventual consistency, ownership of shared tables.}
 
----
+## 5. File storage
 
-## Storage Implications
+| Disk | Driver | Visibility | Served via |
+|---|---|---|---|
+| `{private}` | {local / s3} | private (`UPLOAD_STORAGE`) | authorised route `{route}` |
+| `{public}` | {…} | public | only non-sensitive assets |
 
-**Dokumentasikan storage setup:**
-- Di mana file upload disimpan?
-- Apakah pakai local disk, S3, atau lainnya?
-- Apakah ada symbolic link?
-- Bagaimana akses file publik vs private?
+## 6. Operational commands
 
----
-
-## Operational Commands
-
-> **Gunakan command sesuai stack project.** Contoh untuk Laravel — ganti dengan command yang sesuai.
-
-| Domain | Command | Notes |
-|--------|---------|-------|
-| `{migrasi}` | `{php artisan migrate | npm run migrate | ...}` | `{catatan}` |
-| `{seeder}` | `{php artisan db:seed | ...}` | `{catatan}` |
-| `{backup}` | `{command}` | `{catatan}` |
+| Task | Command | Notes |
+|---|---|---|
+| Migrate | `{…}` | `--force` only in the release SOP |
+| Seed reference data | `{…}` | production-safe seeders only |
+| Seed demo / test accounts | `{…}` | local and staging only |
+| Backup / restore | see `prod-docs/docs/operations/backup.md` | |

@@ -1,104 +1,124 @@
-# ai-rules/ -- Master Template untuk Vibe Coding
+# ai-rules/ — Rulebook for AI Vibe Coding
 
-> **Status:** IMMUTABLE -- AI TIDAK BOLEH mengubah file apapun di folder ini.
-> **Purpose:** Semua panduan, aturan, dan template yang dibutuhkan AI untuk bekerja.
+> **Type:** GUIDE (read-only)
+> **Version:** 2.0.0
+> Copy this folder into a project root. Agents read it; they never edit it. Everything an agent produces goes to the output folders listed below.
 
-## Cara Pakai AI
+## 1. How agents use this folder
 
-1. **PERTAMA KALI:** Baca `AGENTS.md` di folder ini
-2. Baca file ini untuk memahami struktur ai-rules
-3. Setiap kali butuh aturan: cari di sub-folder yang sesuai
-4. Setiap kali butuh buat output: cari template di kolom "Template Source"
+1. Read `AGENTS.md` (the contract) once per session.
+2. Use this file to find the right template or rule for the task.
+3. Read only the sections relevant to the task.
+4. Create output files from templates on first need; update them afterwards (never recreate from scratch).
+5. Project-specific overrides go to `dev-docs/ai/STANDING_RULES.md` and `dev-docs/ai/PROJECT_CONFIG.md`, never into `ai-rules/`.
 
-## Mapping: Template -> Output
+## 2. Scenarios
 
-### Folder Output: `planning/` (New / Revamp / Merger)
+| # | Scenario | Signal | Outputs | Start with |
+|---|---|---|---|---|
+| 1 | **New project** | no code yet | root files, `planning/`, `dev-docs/` | `planning-templates/_PROJECT_BRIEF_TEMPLATE.md` |
+| 2 | **Revamp 1:1** | rewrite one legacy app | + `revamp/`, `old_apps/` (read-only) | `revamp-templates/README.md` |
+| 3 | **Merger N:1** | several apps into one | + `revamp/` | `revamp-templates/merger-plan.md` |
+| 4 | **Adoption** | existing app, no docs-ai yet | `dev-docs/` reconciled with code | `dev-docs-ai-templates/START_HERE-template.md` |
+| 5 | **Maintenance** | app in production | `reports/maintenance/` | `deployment/maintenance/README.md` |
+| 6 | **Docs migration** | existing unstructured docs | `backup/old-docs/`, all outputs | `migration/README.md` |
+| 7 | **Server operations** | managing servers, no code | `prod-docs/`, `reports/` | `server-ops/README.md` |
+| 8 | **Documents only** | reports, proposals, presentations | `reports/`, `planning/` | `reports-templates/README.md` |
 
-| File Output | Template Source | Keterangan |
-|-------------|----------------|------------|
-| `planning/PROJECT_BRIEF.md` | `ai-rules/planning-templates/_PROJECT_BRIEF_TEMPLATE.md` | Brief project (13 section) |
-| `planning/prd.md` | `ai-rules/planning-templates/prd.md` | Product Requirements Document |
-| `planning/architecture.md` | `ai-rules/planning-templates/architecture.md` | Tech stack + system design |
-| `planning/database.md` | `ai-rules/planning-templates/database.md` | ERD + schema plan |
-| `planning/modules.md` | `ai-rules/planning-templates/modules.md` | Module/feature breakdown |
-| `planning/api-contract.md` | `ai-rules/planning-templates/api-contract.md` | API contract (fullstack) |
-| `planning/wireframe.md` | `ai-rules/planning-templates/wireframe.md` | UI/UX plan |
-| `planning/timeline.md` | `ai-rules/planning-templates/timeline.md` | Milestones + release plan |
+Every scenario starts by creating the root entry files (Section 3.1) and `dev-docs/ai/PROJECT_CONFIG.md` with the right `PROJECT_TYPE`.
 
-### Folder Output: `dev-docs/` (Semua Skenario)
+## 3. Template → output map
 
-| File/Folder Output | Template Source | Keterangan |
-|--------------------|----------------|------------|
-| `dev-docs/CHANGELOG.md` | `ai-rules/CHANGELOG-template.md` | Log perubahan kronologis |
-| `dev-docs/ai/PROJECT_CONTEXT.md` | `ai-rules/dev-docs-ai-templates/PROJECT_CONTEXT-template.md` | System overview |
-| `dev-docs/ai/PROJECT_MENTAL_MODEL.md` | `ai-rules/dev-docs-ai-templates/PROJECT_MENTAL_MODEL-template.md` | Architectural patterns |
-| `dev-docs/ai/MODULE_MAP.md` | `ai-rules/dev-docs-ai-templates/MODULE_MAP-template.md` | Module-to-code mapping |
-| `dev-docs/ai/AGENTS.md` | `ai-rules/dev-docs-ai-templates/AGENTS-template.md` | Repo-level AI contract |
-| `dev-docs/ai/CODING_RULES.md` | `ai-rules/dev-docs-ai-templates/CODING_RULES-template.md` | Project coding conventions |
-| `dev-docs/ai/CURRENT_STATE.md` | `ai-rules/dev-docs-ai-templates/CURRENT_STATE-template.md` | Current dev state |
-| `dev-docs/ai/START_HERE.md` | `ai-rules/dev-docs-ai-templates/START_HERE-template.md` | Onboarding entry point |
-| `dev-docs/ai/TASKS.md` | `ai-rules/dev-docs-ai-templates/TASKS-template.md` | Active task tracking |
-| `dev-docs/ai/FINAL_SYSTEM_HANDOVER.md` | `ai-rules/dev-docs-ai-templates/FINAL_SYSTEM_HANDOVER-template.md` | Handover doc |
-| `dev-docs/ai/TECHNICAL_DEBT.md` | `ai-rules/dev-docs-ai-templates/TECHNICAL_DEBT-template.md` | Tech debt tracking |
-| `dev-docs/ai/KNOWN_ISSUES.md` | `ai-rules/dev-docs-ai-templates/KNOWN_ISSUES-template.md` | Open issues |
-| `dev-docs/ai/VERSION.md` | `ai-rules/dev-docs-ai-templates/VERSION-template.md` | Version tracking |
-| `dev-docs/ai/TASKS-ARCHIVE.md` | `ai-rules/TASKS-ARCHIVE-template.md` | Archived tasks |
-| `dev-docs/ai/RESOLVED.md` | `ai-rules/RESOLVED-template.md` | Resolved issues |
-| `dev-docs/ai/COMMIT_LOG.md` | `ai-rules/COMMIT_LOG-template.md` | Commit log index |
-| `dev-docs/ai/commit-logs/YYYY-MM-DD.md` | (tanpa template -- dibuat AI) | Daily commit log |
-| `dev-docs/architecture/api-flow.md` | `ai-rules/architecture-templates/api-flow.md` | API flow |
-| `dev-docs/architecture/backend-structure.md` | `ai-rules/architecture-templates/backend-structure.md` | Backend structure |
-| `dev-docs/architecture/database.md` | `ai-rules/architecture-templates/database.md` | Database architecture |
-| `dev-docs/architecture/frontend-structure.md` | `ai-rules/architecture-templates/frontend-structure.md` | Frontend structure |
-| `dev-docs/modules/{modul}/*.md` | `ai-rules/modules-template/_template/*.md` | Per-module docs (8 file) |
-| `dev-docs/integrations/{service}.md` | `ai-rules/integrations/_template.md` | Third-party API docs |
-| `dev-docs/decisions/NNN-description.md` | `ai-rules/decisions/001-architecture.md` | ADR records |
-| `dev-docs/postman/*` | `ai-rules/postman/*` | Postman artifacts (jika external dev) |
-| `dev-docs/temp/` | (tanpa template -- AI scratchpad) | File sementara AI |
+### 3.1 Project root
 
-### Folder Output: `revamp/` (Revamp / Merger)
+| Output | Template |
+|---|---|
+| `AGENTS.md` | `project-root-templates/AGENTS.md` |
+| `CLAUDE.md` (and other vendor pointers) | `project-root-templates/CLAUDE.md` |
+| `README.md` | `project-root-templates/README.md` |
+| `.gitignore` | `project-root-templates/gitignore.template` |
+| `referensi-data/README.md` | `referensi-data-template/README.md` |
 
-| File Output | Template Source | Keterangan |
-|-------------|----------------|------------|
-| `revamp/old-system.md` | `ai-rules/revamp-templates/old-system.md` | Audit sistem lama |
-| `revamp/gap-analysis.md` | `ai-rules/revamp-templates/gap-analysis.md` | Gap old vs new |
-| `revamp/migration-strategy.md` | `ai-rules/revamp-templates/migration-strategy.md` | Strategi migrasi |
-| `revamp/merger-plan.md` | `ai-rules/revamp-templates/merger-plan.md` | Merger N:1 plan |
-| `revamp/data-migration.md` | `ai-rules/revamp-templates/data-migration.md` | Data migration plan |
+### 3.2 `dev-docs/`
 
-### Folder Output: `prod-docs/` (Production-ready)
+| Output | Template |
+|---|---|
+| `dev-docs/ai/PROJECT_CONFIG.md` | `dev-docs-ai-templates/PROJECT_CONFIG-template.md` |
+| `dev-docs/ai/STANDING_RULES.md` | `dev-docs-ai-templates/STANDING_RULES-template.md` |
+| `dev-docs/ai/START_HERE.md` | `dev-docs-ai-templates/START_HERE-template.md` |
+| `dev-docs/ai/PROJECT_CONTEXT.md` | `dev-docs-ai-templates/PROJECT_CONTEXT-template.md` |
+| `dev-docs/ai/PROJECT_MENTAL_MODEL.md` | `dev-docs-ai-templates/PROJECT_MENTAL_MODEL-template.md` |
+| `dev-docs/ai/MODULE_MAP.md` | `dev-docs-ai-templates/MODULE_MAP-template.md` |
+| `dev-docs/ai/CODING_RULES.md` | `dev-docs-ai-templates/CODING_RULES-template.md` |
+| `dev-docs/ai/CURRENT_STATE.md` | `dev-docs-ai-templates/CURRENT_STATE-template.md` |
+| `dev-docs/ai/TASKS.md` / `TASKS-ARCHIVE.md` | `dev-docs-ai-templates/TASKS-template.md` / `TASKS-ARCHIVE-template.md` |
+| `dev-docs/ai/KNOWN_ISSUES.md` / `RESOLVED.md` | `dev-docs-ai-templates/KNOWN_ISSUES-template.md` / `RESOLVED-template.md` |
+| `dev-docs/ai/TECHNICAL_DEBT.md` | `dev-docs-ai-templates/TECHNICAL_DEBT-template.md` |
+| `dev-docs/ai/VERSION.md` | `dev-docs-ai-templates/VERSION-template.md` |
+| `dev-docs/ai/TEST_ACCOUNTS.md` | `dev-docs-ai-templates/TEST_ACCOUNTS-template.md` |
+| `dev-docs/knowledge/{topic}.md` | `referensi-data-template/README.md` (extraction rules) |
+| `dev-docs/ai/FINAL_SYSTEM_HANDOVER.md` | `dev-docs-ai-templates/FINAL_SYSTEM_HANDOVER-template.md` |
+| `dev-docs/ai/COMMIT_LOG.md` + `commit-logs/YYYY-MM-DD.md` | `COMMIT_LOG-template.md` |
+| `dev-docs/CHANGELOG.md` | `CHANGELOG-template.md` |
+| `dev-docs/architecture/*.md` (incl. `auth-and-access.md`) | `architecture-templates/*.md` |
+| `dev-docs/modules/{module}/*.md` (incl. `permissions.md`) | `modules-template/_template/*.md` |
+| `dev-docs/integrations/{service}.md` | `integrations/_template.md` |
+| `dev-docs/decisions/NNN-{title}.md` | `decisions/001-architecture.md` |
+| `dev-docs/postman/*` | `postman/*` (only when external developers consume the API) |
+| `dev-docs/messages/*.md` | `collaboration/messages.md` |
+| `dev-docs/temp/` | none — disposable scratchpad |
 
-| File/Folder Output | Template Source | Keterangan |
-|--------------------|----------------|------------|
-| `prod-docs/AGENTS.md` | `ai-rules/prod-docs-templates/AGENTS.md` | Kontrak AI di server |
-| `prod-docs/README.md` | `ai-rules/prod-docs-templates/README.md` | Panduan penggunaan |
-| `prod-docs/docs/*` | `ai-rules/prod-docs-templates/docs/*` | Dokumentasi teknis server |
-| `prod-docs/reports-agents/*` | `ai-rules/prod-docs-templates/reports-agents/*` | Audit log + templates |
+### 3.3 `planning/`
 
-### Folder Output: `reports/` (Maintenance + Task Reports)
+| Output | Template |
+|---|---|
+| `planning/PROJECT_BRIEF.md` | `planning-templates/_PROJECT_BRIEF_TEMPLATE.md` |
+| `planning/prd.md`, `architecture.md`, `database.md`, `modules.md`, `api-contract.md`, `wireframe.md`, `timeline.md` | `planning-templates/*.md` |
+| `planning/requests-log.md`, `planning/decisions-log.md` | `planning-templates/requests-log.md`, `decisions-log.md` |
+| `planning/meetings/YYYY-MM-DD-{topic}.md` | `planning-templates/meeting-notes.md` |
 
-| File/Folder Output | Template Source | Keterangan |
-|--------------------|----------------|------------|
-| `reports/task/backend/YYYY-MM-DD-{task}.md` | `ai-rules/TASK_REPORT_TEMPLATE.md` | Laporan task backend |
-| `reports/task/frontend/YYYY-MM-DD-{task}.md` | `ai-rules/TASK_REPORT_TEMPLATE.md` | Laporan task frontend |
-| `reports/maintenance/{tahun}/KAK/*` | `ai-rules/reports-templates/README.md` | KAK maintenance |
+### 3.4 Other outputs
 
-### Skenario: Docs Migration (Existing Unstructured Docs)
+| Output | Template / rule |
+|---|---|
+| `revamp/*` (incl. `fork-source.md` when adapting an owner's project) | `revamp-templates/*` |
+| `prod-docs/*` | `prod-docs-templates/*` |
+| `prod-docs/docs/operations/{topic}.md` + `{apps}/deploy/*` | `operations/_templates/*` |
+| `reports/task/YYYY-MM/*` | `reports-templates/task-report-template.md` (rules: `task-report-rules.md`) |
+| `reports/monthly/YYYY-MM/*` + `reports/monthly/README.md` | `reports-templates/monthly-report-template.md`, `monthly-conversion-readme-template.md` |
+| `reports/audit/*` | `reports-templates/audit-report-template.md` |
+| `reports/maintenance/{YYYY}/*` | `deployment/maintenance/_template-annual-scope.md`, `_template-scope-report.md` |
+| `prod-docs/docs/operations/ssh-access.md` | `deployment/ssh-access.md` |
+| `prod-docs/docs/production-readiness.md` | `deployment/production-readiness.md` |
+| server-ops workspace (`prod-docs/inventory.md`, `prod-docs/servers/{server}/`, `prod-docs/shared/`) | `server-ops/README.md` |
+| `reports/{YYYY-MM-DD}-{purpose}/package/` | `reports-templates/external-package.md` |
+| `reports/delivery-log.md`, `reports/user-changelog.md` | `reports-templates/README.md`, `deliverables.md` |
+| `reports/procurement/*` | `reports-templates/procurement/*` (optional) |
+| `dev-docs/testing.md` | `testing/README.md` |
+| `dev-docs/troubleshooting/` | `troubleshooting/README.md`, `resolved.md` |
+| `dev-docs/integrations/consumers/{app}.md` | `collaboration/integration-guide-template.md` |
+| `{apps}/README.md` | `REPO_README_TEMPLATE.md` |
+| `dev-docs/ai/DOCS_MIGRATION_REPORT.md` | `migration/_OLD_DOCS_AUDIT_TEMPLATE.md` |
 
-| File/Folder Output | Template Source | Keterangan |
-|--------------------|----------------|------------|
-| `dev-docs/ai/DOCS_MIGRATION_REPORT.md` | `ai-rules/migration/_OLD_DOCS_AUDIT_TEMPLATE.md` | Laporan audit + mapping + status |
-| `dev-docs/ai/START_HERE.md` | `ai-rules/dev-docs-ai-templates/START_HERE-template.md` | Diupdate dengan info migrasi |
-| `backup/old-docs/` | (tanpa template — copy dari existing) | Backup semua dokumen existing |
-| Semua file output lainnya | `ai-rules/planning-templates/`, `ai-rules/dev-docs-ai-templates/`, dll | Dibuat sesuai mapping konten dari old docs |
+## 4. Rules index
 
-> **Panduan lengkap:** `ai-rules/migration/README.md`
-> **Mapping konten:** `ai-rules/migration/_DOCS_MAPPING_TEMPLATE.md`
+| Area | Entry file |
+|---|---|
+| Working contract | `AGENTS.md` |
+| Branches, commits, release, staging, modes, doc tiers | `workflow/README.md` |
+| Clean code, project structure, routes, database, features, UI/UX | `coding-standards/CODING_STANDARDS.md` |
+| Security baseline (OWASP, ISO/IEC 27001) | `security/README.md` |
+| Testing and UAT | `testing/README.md` |
+| Deployment and server access | `deployment/README.md` |
+| Operations documentation | `operations/README.md` |
+| Server operations workspace | `server-ops/README.md` |
+| Multi-agent and cross-project work | `collaboration/README.md` |
+| Reports and deliverables | `reports-templates/README.md` |
+| Troubleshooting log | `troubleshooting/README.md` |
 
-## Aturan Emas
+## 5. Golden rules
 
-1. **AI TIDAK BOLEH mengubah file apapun di `ai-rules/`** -- baca, jangan tulis
-2. **AI WAJIB membuat folder output** saat pertama kali dibutuhkan (jangan tunggu diminta)
-3. **AI WAJIB membaca template** dari `ai-rules/` sebelum membuat/mengupdate file output
-4. **Output folder TETAP di PROJECT ROOT** -- paralel dengan `ai-rules/` dan folder kode (`apps/` untuk monolith, `backend/` + `frontend/` untuk fullstack), JANGAN dipindahkan ke dalam folder kode
-5. **Jika ragu, baca ulang template di `ai-rules/`** -- template SELALU utuh
+1. `ai-rules/` is read-only for agents.
+2. Output folders live in the project root, never inside a code folder.
+3. Only code folders are git repositories; the root `.gitignore` guards everything else.
+4. When in doubt, re-read the relevant template here — it is always intact.

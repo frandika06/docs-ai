@@ -1,431 +1,210 @@
-# docs-ai — AI Vibe Coding Documentation Template
+# docs-ai — Rulebook for AI Vibe Coding
 
-> **Version:** 1.4.0 — Single source: `ai-rules/`. All other folders are AI-generated output.
+> **Version:** 2.0.0 · **Language:** [English](#english) · [Bahasa Indonesia](#bahasa-indonesia)
 > **Repository:** [github.com/frandika06/docs-ai](https://github.com/frandika06/docs-ai)
 
 ---
 
-## Apa Ini?
+## English
 
-Template dokumentasi untuk **vibe coding** — development berbantuan AI. Satu folder `ai-rules/` berisi semua kontrak kerja, aturan, dan template. AI membaca template dari `ai-rules/`, lalu membuat folder output (`planning/`, `dev-docs/`, dll) di root project.
+### What is this?
 
-**Prinsip: `ai-rules/` = IMMUTABLE (AI hanya baca). Folder lain = OUTPUT (AI yang buat).**
+`docs-ai` is a drop-in rulebook that makes AI coding agents (Claude Code, Codex, Gemini CLI, Cursor, Copilot, OpenCode, …) work like a disciplined senior engineer inside your project. Copy one folder, `ai-rules/`, into your project root. Agents read it, follow it, and write all their documentation into separate output folders. They never edit the rulebook itself.
 
----
+Out of the box, every project gets:
 
-## Quick Start — 1 Command
+- **A working contract** — clear rules for git, commits, releases, scope and honesty ([`ai-rules/AGENTS.md`](./ai-rules/AGENTS.md))
+- **Security by default** — OWASP Top 10, OWASP API Security Top 10, OWASP ASVS Level 2 and ISO/IEC 27001:2022 Annex A controls, applied without being asked
+- **Enterprise data model** — UUID primary keys (no auto-increment IDs), soft delete, audit columns and an append-only audit trail
+- **Abuse protection** — throttling and account lockout on login, API and public endpoints
+- **Clean, consistent code** — module-first folder structure, grouped routes, layered architecture, file size limits
+- **Complete features and solid UI/UX** — full CRUD, import/export, configurable settings, responsive and accessible interfaces
+- **Living documentation** — planning, dev docs, production docs and reports that stay current as a side effect of work
+- **Operations and reporting** — release SOP, staging rules, server operations, monthly and audit reports
+
+### Quick start
 
 ```bash
-# Copy ai-rules/ ke project baru
-cp -r ai-rules/ /path/to/new-project/
+# 1. Copy the rulebook into your project root
+cp -r ai-rules/ /path/to/your-project/
 
-# Prompt AI (pilih salah satu):
-# Mode A (Brief Manual):
-#   "baca PROJECT_BRIEF.md yang sudah saya isi, lalu setup planning/ dan dev-docs/"
-# Mode B (Interaktif):
-#   "saya mau bikin aplikasi [deskripsi]. Setup project ini untuk vibe coding."
+# 2. Ask your agent, for example:
+#    "Read ai-rules/AGENTS.md and set up this project for vibe coding.
+#     Ask me what you need to know about the project."
 ```
+
+The agent will create the root entry files (`AGENTS.md`, `CLAUDE.md`, `README.md`, `.gitignore`), `dev-docs/ai/PROJECT_CONFIG.md`, `dev-docs/ai/STANDING_RULES.md`, and then the planning and documentation your scenario needs.
+
+### Project layout
+
+```
+your-project/                 <- NOT a git repository
+├── ai-rules/                 <- the rulebook (read-only for agents)
+├── apps/                     <- code (monolith)            — git repo
+│   or backend/ + frontend/   <- code (fullstack)           — two git repos
+├── planning/                 <- PRD, architecture, database, modules, timeline
+├── dev-docs/                 <- living dev docs; dev-docs/ai/ holds agent state
+├── prod-docs/                <- server and operations docs; credentials/ holds secrets
+├── reports/                  <- task, monthly, audit, maintenance, external reports
+├── referensi-data/           <- your source documents (read-only for agents)
+└── AGENTS.md, CLAUDE.md, README.md, .gitignore
+```
+
+Only the code folders are git repositories. Documentation never enters your code repos, and the root `.gitignore` guards against accidental commits.
+
+### Scenarios
+
+| # | Scenario | When | Example prompt |
+|---|---|---|---|
+| 1 | New project | no code yet | "I want to build an inventory system (Laravel monolith, MariaDB). Read `ai-rules/AGENTS.md`, interview me, then create the brief and planning." |
+| 2 | Revamp 1:1 | rewrite one legacy app | "The old app is in `old_apps/legacy/` (read-only). Audit it, write the gap analysis, then plan the new system." |
+| 3 | Merger N:1 | combine several apps | "Audit the three apps in `old_apps/`, find overlaps and propose a merger plan." |
+| 4 | Adoption | existing app without docs-ai | "Adopt this project: read the code in `apps/`, reconcile it with any docs, fill `dev-docs/`. Do not change code yet." |
+| 5 | Maintenance | app in production | "Set `MAINTENANCE_ACTIVE: true`. Start with a production backup, then work through the maintenance scope and report each item." |
+| 6 | Docs migration | unstructured existing docs | "Migrate the docs in `docs/` and the wiki export into the docs-ai structure. Back up the originals first." |
+| 7 | Server operations | managing servers, no code | "This workspace manages our servers. Onboard server `web-01` read-only and document it in `prod-docs/`." |
+| 8 | Documents only | reports, proposals, presentations | "Draft the monthly report for this month from `reports/task/`, then produce the .docx from my template." |
+
+More detail: [`ai-rules/README.md`](./ai-rules/README.md).
+
+### Key rules at a glance
+
+| Rule | Where |
+|---|---|
+| `main` = production, `dev` = development; other branches per `BRANCH_POLICY` | `ai-rules/workflow/01-git-branching.md` |
+| Commit is not push — push, merge, release and deploy only on your explicit command | `ai-rules/AGENTS.md` §2.1 |
+| No AI attribution in commits, PRs, tags or release notes | `ai-rules/workflow/02-commits.md` |
+| Secrets only in `.env` (code) and `prod-docs/credentials/` (docs); never printed | `ai-rules/security/part-a-credential-management.md` |
+| Security and data-model baseline always on; parameters tunable per project | `ai-rules/security/README.md`, `dev-docs/ai/PROJECT_CONFIG.md` |
+| Your permanent decisions are written down, not left in agent memory | `dev-docs/ai/STANDING_RULES.md` |
+| Documentation tiers T1/T2/T3 keep docs current without bloat | `ai-rules/workflow/06-documentation-sync.md` |
+
+### Customising for your project
+
+Never edit `ai-rules/` inside a project — you lose easy upgrades and agents treat it as fixed. Instead:
+
+- **Values** (project type, branch policy, lockout seconds, CSP mode, language, timezone, commands) → `dev-docs/ai/PROJECT_CONFIG.md`
+- **Rules** ("always use formal language in the UI", "release only after 17:00") → `dev-docs/ai/STANDING_RULES.md`
+
+To change the rulebook for everyone, fork this repository.
+
+### Upgrading from v1.x
+
+v2.0.0 is a major release. The rulebook is now in English and several locations changed:
+
+| v1.x | v2.0.0 |
+|---|---|
+| `ai-rules/reference/` | `referensi-data/` in the project root (template: `ai-rules/referensi-data-template/`) |
+| `{apps}/docs/operations/` | prose → `prod-docs/docs/operations/`; configs and scripts → `{apps}/deploy/` |
+| `reports/task/backend/`, `reports/task/frontend/` | `reports/task/YYYY-MM/` with a `repo:` field |
+| `MAINTENANCE_ACTIVE` in `ai-rules/deployment/ssh-access.md` | `dev-docs/ai/PROJECT_CONFIG.md` |
+| `ai-rules/TASK_REPORT_*.md` | `ai-rules/reports-templates/task-report-*.md` |
+| `dev-docs/ai/AGENTS.md` | removed — root `AGENTS.md` is the only entry file |
+| `Co-authored-by: {AI}` in commit format | forbidden |
+| Merge step `git restore ../ai-rules ../dev-docs …` | removed — documentation is never in a repo |
+
+Upgrade steps: replace `ai-rules/` with the new folder, then ask your agent: *"ai-rules was upgraded to v2. Read `ai-rules/AGENTS.md` and `README.md` (Upgrading from v1.x), create the missing root files and `PROJECT_CONFIG.md`/`STANDING_RULES.md`, and move existing outputs to the new locations. Do not change code."*
+
+v1.4.0 (Indonesian) remains available under the [`v1.4.0` tag](https://github.com/frandika06/docs-ai/releases/tag/v1.4.0).
 
 ---
 
-## Struktur
+## Bahasa Indonesia
 
-```
-docs-ai/
-├── README.md              ← File ini
-└── ai-rules/              ← SATU-SATUNYA SOURCE — copy ini ke project baru
-    ├── AGENTS.md          ← Root AI contract
-    ├── README.md          ← Mapping template → output
-    ├── planning-templates/       ← AI baca → buat planning/
-    ├── dev-docs-ai-templates/    ← AI baca → buat dev-docs/ai/
-    ├── architecture-templates/   ← AI baca → buat dev-docs/architecture/
-    ├── modules-template/         ← AI baca → buat dev-docs/modules/
-    ├── revamp-templates/         ← AI baca → buat revamp/
-    ├── prod-docs-templates/      ← AI baca → buat prod-docs/
-    ├── reports-templates/        ← AI baca → buat reports/
-    ├── coding-standards/         ← Aturan coding (11 section)
-    ├── security/                 ← Security standards (17 Part)
-    ├── operations/               ← Ops templates
-    ├── deployment/               ← Deploy rules/templates
-    ├── migration/               ← Docs migration guides
-    └── ... (postman, testing, troubleshooting, dll)
-```
+### Apa ini?
 
----
+`docs-ai` adalah buku aturan siap pakai yang membuat agent AI coding (Claude Code, Codex, Gemini CLI, Cursor, Copilot, OpenCode, dll.) bekerja seperti engineer senior yang disiplin di dalam project Anda. Cukup salin satu folder, `ai-rules/`, ke root project. Agent membaca dan mematuhinya, lalu menulis semua dokumentasi ke folder output terpisah. Agent tidak pernah mengubah buku aturannya.
 
-## 6 Skenario
+Setiap project otomatis mendapatkan:
 
-### Decision Matrix
+- **Kontrak kerja** — aturan jelas untuk git, commit, rilis, batas scope, dan kejujuran ([`ai-rules/AGENTS.md`](./ai-rules/AGENTS.md))
+- **Keamanan sebagai default** — OWASP Top 10, OWASP API Security Top 10, OWASP ASVS Level 2, dan kontrol ISO/IEC 27001:2022 Annex A, diterapkan tanpa perlu diminta
+- **Model data enterprise** — primary key UUID (tanpa ID auto-increment), soft delete, kolom audit, dan audit trail yang hanya bisa ditambah
+- **Perlindungan dari penyalahgunaan** — throttling dan penguncian akun pada login, API, dan endpoint publik
+- **Kode rapi dan konsisten** — struktur folder per modul, route yang dikelompokkan, arsitektur berlapis, batas ukuran file
+- **Fitur lengkap dan UI/UX yang baik** — CRUD lengkap, impor/ekspor, pengaturan yang bisa dikonfigurasi, antarmuka responsif dan aksesibel
+- **Dokumentasi yang selalu hidup** — planning, dev docs, prod docs, dan laporan yang terus mutakhir sebagai efek samping pekerjaan
+- **Operasional dan laporan** — SOP rilis, aturan staging, manajemen server, laporan bulanan dan audit
 
-| # | Skenario | Ciri | Folder Output Dibuat | AI Prompt Sample |
-|---|----------|------|---------------------|-----------------|
-| 1 | **New** | Belum ada kode | `planning/`, `dev-docs/` | Lihat di bawah |
-| 2 | **Revamp 1:1** | 1 old app → 1 new app | `revamp/`, `planning/`, `dev-docs/` | Lihat di bawah |
-| 3 | **Merger N:1** | N apps → 1 app | `revamp/`, `planning/`, `dev-docs/` | Lihat di bawah |
-| 4 | **Adopsi** | Existing app non-vibe | `dev-docs/` | Lihat di bawah |
-| 5 | **Maintenance** | Production app | `reports/` | Lihat di bawah |
-| 6 | **Docs Migration** | Existing unstructured docs → template | `planning/`, `dev-docs/`, `prod-docs/`, `backup/old-docs/` | Lihat di bawah |
+### Mulai cepat
 
----
+```bash
+# 1. Salin buku aturan ke root project
+cp -r ai-rules/ /path/ke/project-anda/
 
-## Sample AI Prompts
-
-### Skenario 1: New Project (Belum Ada Kode)
-
-**Mode A — User isi brief dulu:**
-```
-Saya sudah mengisi planning/PROJECT_BRIEF.md. Baca brief tersebut, lalu:
-1. Isi semua file planning/ dari template di ai-rules/planning-templates/
-2. Isi semua file dev-docs/ai/ dari template di ai-rules/dev-docs-ai-templates/
-3. Isi file dev-docs/architecture/ dari template di ai-rules/architecture-templates/
-4. Setup struktur folder kode (apps/ untuk monolith, atau backend/+frontend/ untuk fullstack)
-5. Init git di folder kode
-6. Mulai coding sesuai planning
+# 2. Minta agent Anda, misalnya:
+#    "Baca ai-rules/AGENTS.md dan siapkan project ini untuk vibe coding.
+#     Tanyakan kepada saya apa saja yang perlu kamu ketahui tentang project ini."
 ```
 
-**Mode B — AI bertanya interaktif (tidak ada brief):**
-```
-Saya mau bikin aplikasi [deskripsi singkat, misal: "sistem HRIS untuk perusahaan 500 karyawan"].
-Setup project ini untuk vibe coding. Baca AGENTS.md dulu, lalu tanya kebutuhan project secara interaktif.
-```
+Agent akan membuat file-file di root (`AGENTS.md`, `CLAUDE.md`, `README.md`, `.gitignore`), `dev-docs/ai/PROJECT_CONFIG.md`, `dev-docs/ai/STANDING_RULES.md`, lalu planning dan dokumentasi yang dibutuhkan skenario Anda.
 
-**Mode C — Langsung dengan detail:**
-```
-Saya mau bikin aplikasi inventory management.
-
-Framework: Laravel + Livewire (monolith)
-Database: PostgreSQL
-Cache: Redis
-Queue: Redis
-UI: Stisla template (sudah ada di ai-rules/reference/template/)
-
-Baca AGENTS.md, lalu buat PROJECT_BRIEF.md, isi planning/, setup kode (apps/ untuk monolith, atau backend/ + frontend/ untuk fullstack), lalu mulai coding.
-```
-
-### Skenario 2: Revamp 1:1 (Rewrite 1 Aplikasi)
+### Struktur project
 
 ```
-Saya punya aplikasi lama di /path/to/old-app. Aplikasi ini adalah [deskripsi].
-Saya mau rewrite total ke [stack baru: monolith/fullstack, framework, database].
-
-Baca AGENTS.md, lalu:
-1. Audit aplikasi lama → isi revamp/old-system.md dari template ai-rules/revamp-templates/
-2. Gap analysis → isi revamp/gap-analysis.md
-3. Buat planning/ untuk sistem baru dari template ai-rules/planning-templates/
-4. Setup kode baru di apps/ (atau backend/+frontend/)
-5. Mulai coding. Old system READ-ONLY — hanya dibaca, tidak diubah.
+project-anda/                 <- BUKAN repository git
+├── ai-rules/                 <- buku aturan (hanya dibaca agent)
+├── apps/                     <- kode (monolith)            — repo git
+│   atau backend/ + frontend/ <- kode (fullstack)           — dua repo git
+├── planning/                 <- PRD, arsitektur, database, modul, timeline
+├── dev-docs/                 <- dokumentasi development; dev-docs/ai/ berisi status kerja agent
+├── prod-docs/                <- dokumentasi server dan operasional; credentials/ berisi rahasia
+├── reports/                  <- laporan task, bulanan, audit, maintenance, eksternal
+├── referensi-data/           <- dokumen sumber dari Anda (hanya dibaca agent)
+└── AGENTS.md, CLAUDE.md, README.md, .gitignore
 ```
 
-### Skenario 3: Merger N:1 (Gabung Beberapa Aplikasi)
+Hanya folder kode yang menjadi repository git. Dokumentasi tidak pernah masuk ke repo kode, dan `.gitignore` di root mencegah commit yang tidak disengaja.
 
-```
-Saya punya [N] aplikasi terpisah:
-- App A: /path/to/app-a (sistem kepegawaian, Laravel)
-- App B: /path/to/app-b (sistem keuangan, Laravel)
-- App C: /path/to/app-c (sistem aset, Laravel)
+### Skenario
 
-Saya mau gabung ke 1 aplikasi utama. Target di /path/to/new-project.
+| # | Skenario | Kapan | Contoh prompt |
+|---|---|---|---|
+| 1 | Project baru | belum ada kode | "Saya mau bikin sistem inventaris (Laravel monolith, MariaDB). Baca `ai-rules/AGENTS.md`, wawancarai saya, lalu buat brief dan planning." |
+| 2 | Revamp 1:1 | tulis ulang satu aplikasi lama | "Aplikasi lama ada di `old_apps/legacy/` (read-only). Audit, buat gap analysis, lalu rencanakan sistem baru." |
+| 3 | Merger N:1 | gabung beberapa aplikasi | "Audit tiga aplikasi di `old_apps/`, temukan fitur yang tumpang tindih, dan usulkan rencana penggabungan." |
+| 4 | Adopsi | aplikasi existing tanpa docs-ai | "Adopsi project ini: baca kode di `apps/`, selaraskan dengan dokumen yang ada, isi `dev-docs/`. Jangan ubah kode dulu." |
+| 5 | Maintenance | aplikasi sudah production | "Set `MAINTENANCE_ACTIVE: true`. Mulai dengan backup production, lalu kerjakan scope maintenance satu per satu dan laporkan tiap item." |
+| 6 | Migrasi dokumen | dokumen lama belum terstruktur | "Migrasikan dokumen di `docs/` dan ekspor wiki ke struktur docs-ai. Backup dokumen asli dulu." |
+| 7 | Manajemen server | mengelola server, tanpa kode | "Workspace ini untuk mengelola server kami. Daftarkan server `web-01` secara read-only dan dokumentasikan di `prod-docs/`." |
+| 8 | Dokumen saja | laporan, proposal, paparan | "Susun laporan bulanan bulan ini dari `reports/task/`, lalu buat file .docx dari template saya." |
 
-Baca AGENTS.md, lalu:
-1. Audit semua apps → isi revamp/ dari template ai-rules/revamp-templates/
-2. Overlap check — fitur yang tumpang tindih
-3. Merger plan — app mana jadi target, mana yang di-drop
-4. Buat planning/ + dev-docs/ untuk sistem gabungan
-5. Mulai coding
-```
+Detail lengkap: [`ai-rules/README.md`](./ai-rules/README.md) (berbahasa Inggris).
 
-### Skenario 4: Adopsi (Existing Non-Vibe Project)
+### Aturan utama sekilas
 
-```
-Saya punya aplikasi existing di /path/to/existing-project.
-Sebelumnya dikerjakan tanpa AI (vibe coding). Stack: [sebutkan].
+| Aturan | Lokasi |
+|---|---|
+| `main` = production, `dev` = development; branch lain sesuai `BRANCH_POLICY` | `ai-rules/workflow/01-git-branching.md` |
+| Commit bukan push — push, merge, rilis, dan deploy hanya atas perintah eksplisit Anda | `ai-rules/AGENTS.md` §2.1 |
+| Tidak ada atribusi AI di commit, PR, tag, atau catatan rilis | `ai-rules/workflow/02-commits.md` |
+| Rahasia hanya di `.env` (kode) dan `prod-docs/credentials/` (dokumen); tidak pernah ditampilkan | `ai-rules/security/part-a-credential-management.md` |
+| Baseline keamanan dan model data selalu aktif; parameternya bisa diatur per project | `ai-rules/security/README.md`, `dev-docs/ai/PROJECT_CONFIG.md` |
+| Keputusan permanen Anda dicatat di file, bukan hanya di memori agent | `dev-docs/ai/STANDING_RULES.md` |
+| Tingkat dokumentasi T1/T2/T3 menjaga dokumen tetap mutakhir tanpa membengkak | `ai-rules/workflow/06-documentation-sync.md` |
 
-Saya mau adopsi project ini ke vibe coding. Copy-kan ai-rules/ ke project tersebut,
-lalu baca AGENTS.md dan lakukan onboarding analysis 10-step:
-1. Baca seluruh codebase
-2-10. Isi semua file dev-docs/ dari template di ai-rules/
+### Menyesuaikan untuk project Anda
 
-Jangan ubah kode dulu — dokumentasikan dulu apa yang ada.
-```
+Jangan mengubah `ai-rules/` di dalam project — upgrade jadi sulit dan agent menganggapnya baku. Sebagai gantinya:
 
-### Skenario 5: Maintenance (Project Production)
+- **Nilai** (tipe project, kebijakan branch, durasi lockout, mode CSP, bahasa, zona waktu, perintah) → `dev-docs/ai/PROJECT_CONFIG.md`
+- **Aturan** ("selalu gunakan bahasa formal di UI", "rilis hanya setelah pukul 17.00") → `dev-docs/ai/STANDING_RULES.md`
 
-```
-Project di /path/to/production-project sudah mature dan di production.
-Saya mau scheduled maintenance untuk tahun [2026].
+Untuk mengubah buku aturan bagi semua project, fork repository ini.
 
-Baca AGENTS.md, lalu:
-1. Baca ai-rules/deployment/ssh-access.md untuk aturan akses server
-2. Set MAINTENANCE_ACTIVE: true
-3. Baca KAK maintenance (jika sudah ada) atau buat draft KAK dari template
-4. Eksekusi scope satu per satu
-5. Laporan per scope di reports/maintenance/
-6. Backup production WAJIB sebagai scope pertama
+### Upgrade dari v1.x
 
-Lingkup: [sebutkan — misal: upgrade Laravel 10→11, security audit, performance tuning]
-```
+v2.0.0 adalah rilis mayor. Buku aturan kini berbahasa Inggris dan beberapa lokasi berubah — lihat tabel di bagian [Upgrading from v1.x](#upgrading-from-v1x). Langkah upgrade: ganti folder `ai-rules/` dengan yang baru, lalu minta agent Anda: *"ai-rules sudah di-upgrade ke v2. Baca `ai-rules/AGENTS.md` dan bagian Upgrading from v1.x di README, buat file root dan `PROJECT_CONFIG.md`/`STANDING_RULES.md` yang belum ada, lalu pindahkan output lama ke lokasi baru. Jangan ubah kode."*
 
-### Skenario 6: Docs Migration (Restrukturisasi Dokumentasi Existing)
-
-```
-Saya punya project existing di /path/to/project yang sudah ada dokumentasi,
-tapi belum terstruktur. Dokumentasi ada di folder: [docs/], [wiki/], [README].
-Stack: [sebutkan — Laravel monolith / Go + React fullstack]. Project type: [monolith/fullstack].
-
-Saya mau migrasikan dokumentasi existing ke struktur docs-ai.
-Copy-kan ai-rules/ ke project tersebut, lalu baca AGENTS.md dan
-ai-rules/migration/README.md, lalu:
-1. Audit semua dokumentasi existing
-2. Backup ke backup/old-docs/
-3. Map konten ke folder output sesuai ai-rules/migration/_DOCS_MAPPING_TEMPLATE.md
-4. Ekstrak info dari old docs → isi file output (planning/, dev-docs/, prod-docs/)
-5. Buat DOCS_MIGRATION_REPORT.md di dev-docs/ai/
-6. Update START_HERE.md dengan informasi hasil migrasi
-7. Laporkan gaps yang butuh klarifikasi
-```
-
-**Setelah migrasi selesai:**
-
-```
-Review DOCS_MIGRATION_REPORT.md yang baru dibuat. Jawab pertanyaan di section Gaps & Ambiguities.
-Setelah itu, lanjut isi file-file yang masih kosong.
-```
-
-**Migrasi dari spesifik format:**
-
-```
-Saya punya dokumentasi di [Google Docs / Notion / Confluence / wiki] yang sudah
-saya export ke .md di folder /path/to/docs-export/.
-
-Baca ai-rules/migration/README.md, lalu migrasikan semua konten
-ke struktur docs-ai.
-```
-
----
-
-## Production Deploy & Server Setup
-
-### Deploy Pertama Kali (Initial Server Setup)
-
-```
-Project sudah siap production. Server di [IP/Host], SSH config name: [config-name].
-
-Baca ai-rules/deployment/git-remote.md dan ai-rules/deployment/ssh-access.md, lalu:
-1. SSH ke server
-2. Clone repository ke /var/www/[app-name] (pakai deploy key atau token — lihat git-remote.md)
-3. Setup .env dari .env.example
-4. Install dependencies (composer/npm)
-5. Build assets, migrate database
-6. Setup supervisor (queue worker), cronjob (scheduler)
-7. Setup nginx config + SSL
-8. Buat dokumentasi server di prod-docs/ dari template ai-rules/prod-docs-templates/
-9. Copy prod-docs/ ke server: scp -r prod-docs/ user@server:/root/docs-ai/
-10. Verifikasi: curl https://[domain]/health
-```
-
-### Deploy Rutin (CD — Continuous Delivery)
-
-```
-Ada perubahan baru di branch [dev/main]. Deploy ke server production.
-
-Baca ai-rules/deployment/ssh-access.md, lalu:
-1. SSH ke server
-2. cd /var/www/[app-name] && git pull origin [branch]
-3. composer install --no-dev && npm ci && npm run build
-4. php artisan migrate --force (jika ada migration baru)
-5. php artisan config:cache && php artisan route:cache
-6. php artisan queue:restart
-7. systemctl reload nginx
-8. Verifikasi: curl https://[domain]/health
-9. Buat laporan task di reports/task/
-```
-
-### Setup Dokumentasi Server (Production Documentation)
-
-```
-Server production [IP/Host] sudah running aplikasi [nama].
-Belum ada dokumentasi server. Saya mau buat dokumentasi lengkap untuk AI agent yang akan maintain server ini.
-
-Baca ai-rules/prod-docs-templates/, lalu:
-1. Buat folder prod-docs/ di local dari template
-2. Isi AGENTS.md dengan informasi server aktual (IP, SSH config, app path)
-3. Isi docs/architecture/overview.md — arsitektur server
-4. Isi docs/architecture/network-topology.md — network setup
-5. Isi docs/tech-stack/[app].md — dokumentasi per komponen (nginx, docker, app, database)
-6. Isi docs/operations/deployment.md — proses deploy aktual
-7. Isi docs/operations/backup.md — strategi backup
-8. Isi docs/operations/monitoring.md — monitoring & alerting
-9. Isi docs/operations/security.md — security hardening
-10. Copy ke server: scp -r prod-docs/ user@server:/root/docs-ai/
-```
-
-### Deploy Multi-Server (Load Balanced)
-
-```
-Aplikasi [nama] di-deploy ke 2 server production:
-- Server A: [IP/Host] (web + app)
-- Server B: [IP/Host] (web + app)
-Load balancer: [IP/Host] (nginx/haproxy)
-
-Shared: database di [IP/Host], redis di [IP/Host], storage di S3.
-
-Baca ai-rules/deployment/ssh-access.md dan ai-rules/prod-docs-templates/, lalu:
-1. Setup deploy key di masing-masing server
-2. Clone repository ke /var/www/[app-name] di kedua server
-3. Pastikan .env konsisten (beda APP_URL, sama DB/REDIS/S3)
-4. Setup auto-deploy webhook atau systemd timer di kedua server
-5. Setup health check: GET /health → return 200
-6. Dokumentasikan di prod-docs/docs/architecture/network-topology.md
-7. Dokumentasikan per-server di prod-docs/docs/tech-stack/server-a.md dan server-b.md
-```
-
-### Rollback Production
-
-```
-Deploy terakhir ke production menyebabkan error [deskripsi].
-Rollback ke versi sebelumnya.
-
-Baca ai-rules/deployment/ssh-access.md, lalu:
-1. SSH ke server
-2. cd /var/www/[app-name]
-3. git log --oneline -20 → cari hash commit yang aman
-4. git reset --hard [hash_commit_aman]
-5. composer install --no-dev && npm run build (jika aset berubah)
-6. php artisan migrate:rollback (jika migration perlu di-rollback)
-7. systemctl reload nginx
-8. Verifikasi: curl https://[domain]/health
-9. Buat laporan incident di reports/task/YYYY-MM-DD-rollback-production.md
-```
-
-### Server Maintenance & Audit
-
-```
-Server production [IP/Host] perlu maintenance rutin bulanan.
-
-Baca ai-rules/deployment/ssh-access.md (set MAINTENANCE_ACTIVE: true), lalu:
-1. Backup database + storage → lihat ai-rules/deployment/maintenance/backup-procedure.md
-2. Cek disk usage: df -h
-3. Cek service status: systemctl status nginx php*-fpm supervisor redis
-4. Cek log errors: tail -100 /var/log/nginx/error.log
-5. Rotate logs jika perlu
-6. Cek SSL expiry: openssl s_client -connect [domain]:443 -servername [domain]
-7. Update dependencies security patch: composer update && npm update
-8. Security audit: lihat ai-rules/security/part-i-security-pre-merge-checklist.md
-9. Restart services jika perlu
-10. Buat laporan di reports/maintenance/[tahun]/Laporan/
-```
-
----
-
-## Skenario Tambahan (Referensi)
-
-### 11. Emergency Hotfix (Production Down)
-
-```
-Production down — aplikasi [nama] error [deskripsi error].
-Bypass proses normal. Baca ai-rules/security/ dan ai-rules/deployment/ssh-access.md,
-lalu:
-1. SSH ke server, cek logs
-2. Identifikasi root cause
-3. Fix di local, test minimal
-4. Deploy segera
-5. Laporan incident setelah stabil
-```
-
-### 12. API-First (Backend Service untuk Multi Client)
-
-```
-Saya mau bikin backend API untuk [deskripsi service].
-Akan dikonsumsi oleh mobile app (Flutter) dan web app (Vue 3).
-
-Stack: Go Fiber + PostgreSQL + Redis. Fullstack (backend/ + frontend/).
-Baca AGENTS.md, setup dengan fokus di API contract dan Postman documentation.
-Gunakan template dari ai-rules/postman/ untuk dokumentasi API.
-```
-
-### 13. Plugin/Extension (Platform Existing)
-
-```
-Saya mau bikin plugin [WordPress / Shopify / Moodle / lain] untuk [deskripsi fitur].
-Project diletakkan di [lokasi]. Platform SDK/docs di [url].
-
-Baca AGENTS.md. Karena ini plugin untuk platform existing:
-- Tidak bisa pilih framework bebas — ikuti konvensi platform
-- Tidak perlu planning/architecture/database — platform sudah sediakan
-- Fokus di dev-docs/modules/ dan testing/
-```
-
-### 14. Microservice Extraction (Monolith → N Services)
-
-```
-Dari monolith di apps/, saya mau extract modul [nama_modul] jadi service terpisah.
-Pakai pendekatan strangler fig — extract bertahap.
-
-Baca AGENTS.md, lalu:
-1. Analisis domain boundaries dari modul yang akan di-extract
-2. Buat revamp/ untuk dokumentasi strategi extraction (pakai template dari ai-rules/revamp-templates/)
-3. Definisikan API contract antar service
-4. Buat repo baru untuk service yang di-extract
-5. Migration data — database mana milik service mana
-```
-
-### 15. Proof of Concept → Production (MVP Hardening)
-
-```
-Aplikasi [nama] sudah jalan sebagai POC/MVP di [lokasi]. Kode masih kotor, belum ada tests,
-security belum diterapkan.
-
-Baca AGENTS.md. Lakukan hardening:
-1. Audit existing code → isi dev-docs/ai/TECHNICAL_DEBT.md
-2. Terapkan security standards dari ai-rules/security/
-3. Refactor sesuai coding standards dari ai-rules/coding-standards/
-4. Tambah tests
-5. Buat dev-docs/architecture/ jika belum ada
-6. Production readiness review
-```
-
----
-
-## Fitur Utama Template
-
-### Untuk AI Agent
-- **Onboarding cepat** — `AGENTS.md` sebagai titik masuk, `README.md` sebagai panduan struktur
-- **Template immutable** — AI baca template di `ai-rules/`, output di folder terpisah
-- **Split-per-concern** — file dokumentasi dipecah per aspek (CURRENT_STATE terpisah dari MODULE_MAP)
-- **Anti-monster rule** — arsip otomatis untuk file tumbuh tak terbatas
-- **Laporan wajib** — setiap push/merge buat laporan task dengan snapshot
-- **Security enforcement** — Part A-Q (17 files) di `ai-rules/security/`
-- **UI/UX template rules** — WAJIB gunakan template HTML atau framework established
-- **Version recommendation** — AI rekomendasikan versi rilis berdasarkan CHANGELOG
-
-### Untuk Human Developer
-- **1 command copy** — `cp -r ai-rules/ /path/to/project/`
-- **Template tidak pernah rusak** — AI tidak bisa overwrite template di `ai-rules/`
-- **Visibility** — lihat semua kerja AI via `reports/task/`
-- **Rollback safety** — `COMMIT_LOG.md` dengan hash tiap commit
-- **Git-based deployment** — menggantikan SFTP drag-drop
-- **Production readiness** — bridge document + prod-docs untuk handover
-
----
-
-## Prinsip Desain
-
-1. **AI membaca seminimal mungkin** — split-per-concern + anti-monster rule
-2. **AI tidak mengubah kontrak** — `ai-rules/` adalah IMMUTABLE, AI hanya baca
-3. **Human tetap in control** — semua keputusan besar tetap minta persetujuan
-4. **Dokumentasi adalah side-effect** — AI otomatis update docs setiap selesai task
-5. **Stack-agnostic** — placeholder `{cd apps|cd backend}` untuk monolith dan fullstack
-6. **Security by default** — AI WAJIB terapkan security standards tanpa diminta
-7. **Bridge document** — mekanisme transfer informasi dari development ke production
-8. **Operations-first** — setiap fitur yang butuh deployment WAJIB punya dokumentasi ops
-9. **Credential boundary** — credential di folder kode (`apps/`, `backend/`, `frontend/`) HANYA di `.env`. DILARANG di file .md yang masuk git. Credential BOLEH di dokumentasi folder root (`prod-docs/`, `dev-docs/`) karena DI LUAR git repo.
+Versi v1.4.0 (berbahasa Indonesia) tetap tersedia di [tag `v1.4.0`](https://github.com/frandika06/docs-ai/releases/tag/v1.4.0).
 
 ---
 
 ## Changelog
 
-- **v1.4.0** — Security overhaul: credential boundary rule (Part A rule #11), .md credential grep di pre-merge checklist, operations templates menggunakan .env references bukan inline credentials, INSIDE/OUTSIDE git location labels di templates, resolve ssh-access.md IP contradiction, FINAL_SYSTEM_HANDOVER content restriction, NoSQL Injection + ReDoS + LDAP Injection + SRI + Cookie Security di Part B/D, Postman environment credential fix. Tambah Skenario 6: Docs Migration (audit + mapping + migrasi dokumentasi unstructured ke template structure)
-- **v1.3.0** — Restruktur total: `ai-rules/` sebagai satu-satunya source immutable. Semua folder output dibuat AI dari template. Tambah sample prompts untuk 5 skenario + 5 skenario referensi.
-- v1.2.0 — Bridge document, security enforcement (Part A-Q), operations templates, UI/UX rules, Postman templates
-- v1.1.0 — Production server documentation (prod-docs/), operations documentation system
-- v1.0.0 — Initial release dengan 5 skenario (New, Revamp, Merger, Adopsi, Maintenance)
+- **v2.0.0** — Rulebook rewritten in English; bilingual README. New: project root templates, `PROJECT_CONFIG` and `STANDING_RULES`, `workflow/` (branching, commits without AI attribution, release SOP, staging, working modes, documentation tiers), security baseline mapped to OWASP Top 10:2025, API Top 10, ASVS L2 and ISO/IEC 27001:2022 (Part R), database standards (UUID, soft delete, audit trail), feature and UI/UX standards, project structure standard, `server-ops/`, `collaboration/`, expanded `reports-templates/` (monthly, audit, external packages, procurement), `testing/uat.md`, `referensi-data/` convention. Fixed v1 contradictions (documentation vs git, mutable flags in read-only files, operations docs inside code folders).
+- **v1.4.0** — Security overhaul, credential boundary rule, docs migration scenario.
+- **v1.3.0** — `ai-rules/` as the single immutable source; sample prompts.
+- **v1.2.0** — Bridge document, security Parts A–Q, operations templates, UI/UX rules, Postman templates.
+- **v1.1.0** — Production server documentation (`prod-docs/`).
+- **v1.0.0** — Initial release (New, Revamp, Merger, Adoption, Maintenance).

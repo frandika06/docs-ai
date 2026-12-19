@@ -1,59 +1,43 @@
-# Revamp Plan — Migrasi dari Old System ke New System
+# revamp-templates/ — Revamp, Merger and Fork Projects
 
-> **Status:** GUIDANCE — Folder ini HANYA dibuat jika project adalah revamp/migrasi dari sistem lama ke baru.
-> **Purpose:** Dokumentasi analisis project lama dan rencana transisi ke arsitektur baru.
+> **Type:** GUIDE (read-only)
+> **Read when:** rebuilding an existing system, merging several systems into one, or starting from one of the owner's other projects.
 
----
+Output folder: `revamp/` in the project root. New projects from scratch do not need it — use `planning/` only.
 
-## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
+## 1. Scenarios
 
-###  Kapan Folder Ini Dibuat
+| Scenario | Description | Templates |
+|---|---|---|
+| **Revamp 1:1** | one legacy system rebuilt as one new system (same or different stack; monolith may become fullstack) | `old-system.md` → `gap-analysis.md` → `migration-strategy.md` (+ `data-migration.md`) |
+| **Merger N:1** | several systems consolidated into one target; sources are retired | `merger-plan.md` (+ `old-system.md` per source if large, `data-migration.md`) |
+| **Fork / adapt** | start from another project of the owner and adapt it | `fork-source.md` (+ `gap-analysis.md` if the domain differs) |
 
-Folder `revamp/` HANYA untuk skenario:
-- Migrasi dari monolith → fullstack (1 old → 1 new)
-- Rewrite dari framework lama → framework baru
-- Re-architect dari legacy → modern stack
-- **Merger/konsolidasi:** beberapa sistem terpisah → 1 platform (N apps → 1 app)
+## 2. Template → output
 
-**Jika project baru dari nol**, folder ini TIDAK perlu. Gunakan `planning/` saja.
+| Template | Output |
+|---|---|
+| [old-system.md](./old-system.md) | `revamp/old-system.md` (or `revamp/old-system-{name}.md` per source) |
+| [gap-analysis.md](./gap-analysis.md) | `revamp/gap-analysis.md` |
+| [migration-strategy.md](./migration-strategy.md) | `revamp/migration-strategy.md` |
+| [merger-plan.md](./merger-plan.md) | `revamp/merger-plan.md` |
+| [data-migration.md](./data-migration.md) | `revamp/data-migration.md` |
+| [fork-source.md](./fork-source.md) | `revamp/fork-source.md` |
 
-### Dua Sub-Skenario
+## 3. Inputs and where they live
 
-| Skenario | Deskripsi | File Utama |
-|----------|----------|-----------|
-| **Revamp 1:1** | 1 old system di-rewrite ke 1 new system | `old-system.md` + `gap-analysis.md` + `migration-strategy.md` |
-| **Merger N:1** | Beberapa aplikasi terpisah digabung ke 1 aplikasi utama | `merger-plan.md` (gantikan `old-system.md`) |
+| Input | Location | Rule |
+|---|---|---|
+| Legacy source code | `old_apps/{name}/` | read-only; never commit it into the new repo |
+| Legacy database dumps | `backup/db/{name}-{YYYY-MM-DD}.sql.gz` | never inside a code repo; may contain personal data |
+| Legacy uploaded files | `backup/files/{name}/` | same |
+| Stakeholder material | `referensi-data/` | read-only |
 
-**Catatan Revamp 1:1:** New system bisa tetap monolith (1 repo `apps/`) atau jadi fullstack (2 repo `backend/` + `frontend/`). Contoh: Laravel monolith → Goravel backend + React frontend. Template ini mengakomodir keduanya — AI akan menyesuaikan berdasarkan `planning/architecture.md`.
+## 4. Rules
 
-### Posisi dalam Project Lifecycle
-
-```
-Revamp 1:1:
-[Old System]  ──revamp/──▶  [planning/]  ──▶  [dev-docs/]  ──▶  [New System]
-   (existing)    analisis     (cetak biru)       (living)       (kode baru)
-
-Merger N:1:
-[App A] ──┐
-[App B] ──┤
-[App C] ──┼──revamp/──▶ [planning/] ──▶ [dev-docs/] ──▶ [App A' — sudah gabung]
-[App N] ──┘   merger        (cetak biru)     (living)       (hanya A yg dipertahankan)
-```
-
-### Struktur Folder
-
-| # | File | Purpose | Skenario | Wajib? |
-|---|------|---------|---------|--------|
-| 1 | `old-system.md` | Audit sistem lama — fitur, DB, arsitektur, pain points | Revamp 1:1 | ✅ (untuk revamp) |
-| 2 | `gap-analysis.md` | Gap: apa yang berubah, apa yang di-improve dari old ke new | Revamp 1:1 | ✅ (untuk revamp) |
-| 3 | `migration-strategy.md` | Strategi: paralel, big-bang, phased, rollback plan | Revamp 1:1 | ✅ (untuk revamp) |
-| 4 | `data-migration.md` | Rencana migrasi data: mapping schema, script, verifikasi | Keduanya | ✅ (jika ada DB) |
-| 5 | `merger-plan.md` | **Merger N:1** — audit multi apps + overlap analysis + strategi gabung | Merger only | ✅ (untuk merger) |
-
-### Aturan
-
-- AI WAJIB membaca `old-system.md` sebelum menyentuh kode baru — pahami apa yang sudah ada
-- AI WAJIB membaca `migration-strategy.md` sebelum deploy — jangan sampai old system broken
-- Folder `apps/` (old system monolith) bersifat **READ-ONLY** — AI hanya membaca, tidak mengubah
-- Semua kode baru ditulis di `backend/` + `frontend/`
-- Old system hanya disentuh saat eksekusi data migration (itupun dengan izin eksplisit)
+1. Read `revamp/old-system.md` (or `fork-source.md`) before writing new code; read `migration-strategy.md` before any cutover work.
+2. `old_apps/` and legacy servers are read-only. Running anything against a legacy production system (exports, queries) needs owner approval for that operation.
+3. New code goes only into the new code folder(s) (`apps/` or `backend/` + `frontend/`).
+4. Legacy data copied to local or staging is masked unless the owner approves raw data for a stated purpose (`security/part-k-data-protection-privacy.md`).
+5. The new system meets the full baseline (UUID keys, soft delete, audit trail, throttling, security) even if the legacy system did not. Do not port legacy weaknesses (MD5 passwords, sequential IDs in URLs, public uploads).
+6. Results feed `planning/` (PRD, architecture, database, modules); `revamp/` explains the transition.

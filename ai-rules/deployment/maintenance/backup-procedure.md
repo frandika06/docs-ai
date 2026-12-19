@@ -1,132 +1,97 @@
-# SOP Backup Production (Scope A — Wajib)
+# Production Backup Procedure (Maintenance Scope A)
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** RULE (read-only)
+> **Read when:** executing maintenance Scope A, or the owner asks for a full production backup pulled to the workspace.
 
-> **Status:** PROCEDURE — AI WAJIB menjalankan ini sebagai Scope A setiap maintenance.
-> **Purpose:** Prosedur standar backup aplikasi dan database dari server production ke lokal.
-
----
+Scope A produces a complete, verified, offsite copy of production before any other maintenance work. Server-side automated backups ([server-ops/backup-strategy.md](../../server-ops/backup-strategy.md)) do not replace it; Scope A also proves those backups can be retrieved.
 
 ## Prerequisites
 
-- [ ] `MAINTENANCE_ACTIVE: true` di `deployment/ssh-access.md`
-- [ ] SSH config aktif dan bisa connect ke server
-- [ ] Path backup lokal sudah ada (`{path-backup-lokal}`)
-- [ ] Space cukup di lokal (cek: `df -h`)
+- [ ] `MAINTENANCE_ACTIVE: true` and `SERVER_ACCESS` ≥ `read-only` in `dev-docs/ai/PROJECT_CONFIG.md`
+- [ ] Network prerequisite for the server is on (`prod-docs/docs/operations/ssh-access.md`)
+- [ ] Free space: on the server ≥ 2 × expected dump size in `{BACKUP_DIR}`; locally in `backup/` (`df -h`)
+- [ ] Database credentials available to the dump command without typing them on the command line (see Step 1)
+- [ ] Safe time window agreed (dumps add load)
 
----
+## Target list
 
-## Step 1: Dump Database di Server
+| Item | Server source | Server temp | Local destination | Expected size |
+|---|---|---|---|---|
+| DB `{db_name}` | {container `{app}-db` / host DB} | `{BACKUP_DIR}/scope-a/` | `backup/{YYYY}/{app}/db/` | {…} |
+| Application | `{APP_DIR}` | `{BACKUP_DIR}/scope-a/` | `backup/{YYYY}/{app}/app/` | {…} |
+| Uploads / storage | `{APP_DIR}/shared/storage` | `{BACKUP_DIR}/scope-a/` | `backup/{YYYY}/{app}/files/` | {…} |
 
-```bash
-# Connect ke server
-ssh {ssh-config-name}
+## Step 1 — Dump databases on the server
 
-# Dump semua database yang relevan
-mysqldump -u root -p {nama_db} | gzip > /tmp/{nama_db}_$(date +%Y%m%d).sql.gz
-
-# Catat ukuran file
-ls -lh /tmp/{nama_db}_*.sql.gz
-
-# Exit dari server
-exit
-```
-
-## Step 2: Download Database Dump ke Lokal
+Credentials come from a root-only option file or the app's `.env` inside the container; never `-p{password}` on the command line.
 
 ```bash
-# Download dari server via SCP
-scp {ssh-config-name}:/tmp/{nama_db}_*.sql.gz {path-backup-lokal}/DB/
+ssh {server} 'mkdir -p {BACKUP_DIR}/scope-a && chmod 700 {BACKUP_DIR}/scope-a'
 
-# Verifikasi integritas
-ls -lh {path-backup-lokal}/DB/{nama_db}_*.sql.gz
-gunzip -t {path-backup-lokal}/DB/{nama_db}_*.sql.gz  # test integritas gzip
+# MySQL / MariaDB (host install, credentials in /root/.my.cnf mode 600)
+ssh {server} 'mysqldump --single-transaction --routines --triggers {db_name} | gzip > {BACKUP_DIR}/scope-a/{app}_db_$(date +%Y%m%d-%H%M).sql.gz'
+
+# MySQL / MariaDB in a container — run in a shell on the server (the password stays inside the container's env)
+docker exec {db_container} sh -c 'exec mysqldump --single-transaction --routines --triggers -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' \
+  | gzip > {BACKUP_DIR}/scope-a/{app}_db_$(date +%Y%m%d-%H%M).sql.gz
+
+# PostgreSQL
+ssh {server} 'docker exec {db_container} pg_dump -U {db_user} -Fc {db_name} > {BACKUP_DIR}/scope-a/{app}_db_$(date +%Y%m%d-%H%M).dump'
 ```
 
-## Step 3: Backup Aplikasi di Server
+## Step 2 — Archive application and files on the server
 
 ```bash
-# Connect ke server
-ssh {ssh-config-name}
-
-# Zip aplikasi (exclude yang tidak perlu)
-cd /var/www
-tar -czf /tmp/{app-name}_$(date +%Y%m%d).tar.gz \
-    --exclude='{app-name}/storage/logs' \
-    --exclude='{app-name}/vendor' \
-    --exclude='{app-name}/node_modules' \
-    {app-name}
-
-# Catat ukuran file
-ls -lh /tmp/{app-name}_*.tar.gz
-
-# Exit dari server
-exit
+ssh {server} 'tar -czf {BACKUP_DIR}/scope-a/{app}_app_$(date +%Y%m%d-%H%M).tar.gz \
+  --exclude=node_modules --exclude=vendor --exclude="*/storage/logs/*" --exclude=".env" \
+  -C $(dirname {APP_DIR}) $(basename {APP_DIR})'
+ssh {server} 'tar -czf {BACKUP_DIR}/scope-a/{app}_files_$(date +%Y%m%d-%H%M).tar.gz -C {APP_DIR}/shared storage'
 ```
 
-## Step 4: Download Aplikasi ke Lokal
+`.env` is excluded on purpose: its key names are recorded in `prod-docs/docs/production-readiness.md`, its values in `prod-docs/credentials/`.
+
+## Step 3 — Checksums on the server
 
 ```bash
-# Download dari server
-scp {ssh-config-name}:/tmp/{app-name}_*.tar.gz {path-backup-lokal}/APPS/
-
-# Verifikasi integritas
-ls -lh {path-backup-lokal}/APPS/{app-name}_*.tar.gz
-tar -tzf {path-backup-lokal}/APPS/{app-name}_*.tar.gz | head  # test integritas tar
+ssh {server} 'cd {BACKUP_DIR}/scope-a && sha256sum *.gz *.dump 2>/dev/null > SHA256SUMS && cat SHA256SUMS && ls -lh'
 ```
 
-## Step 5: Bersihkan File Temporary di Server
+## Step 4 — Download and verify locally
 
 ```bash
-# Connect ke server
-ssh {ssh-config-name}
-
-# Hapus file temporary
-rm /tmp/{nama_db}_*.sql.gz
-rm /tmp/{app-name}_*.tar.gz
-
-# Exit
-exit
+mkdir -p backup/{YYYY}/{app}/{db,app,files}
+rsync -av --progress {server}:{BACKUP_DIR}/scope-a/ backup/{YYYY}/{app}/incoming/
+cd backup/{YYYY}/{app}/incoming && sha256sum -c SHA256SUMS        # macOS: shasum -a 256 -c SHA256SUMS
+gzip -t *.gz && tar -tzf {app}_app_*.tar.gz > /dev/null            # archive integrity
 ```
 
-## Step 6: Verifikasi Akhir
+Then move files into `db/`, `app/`, `files/` and keep `SHA256SUMS` alongside.
+
+## Step 5 — Offsite copy (encrypted)
 
 ```bash
-# Cek semua file backup
-ls -lhR {path-backup-lokal}/
-
-# Catat checksum
-md5 {path-backup-lokal}/DB/*.sql.gz
-md5 {path-backup-lokal}/APPS/*.tar.gz
+rclone copy backup/{YYYY}/{app}/ {remote}:{bucket-or-folder}/{app}/{YYYY}/ --progress     # remote configured with crypt, or encrypt first with age/gpg
+rclone check backup/{YYYY}/{app}/ {remote}:{bucket-or-folder}/{app}/{YYYY}/
 ```
 
-## Step 7: Upload ke Google Drive (Opsional)
+## Step 6 — Clean up the server temp folder
 
-> Jika diperlukan sebagai bukti serah terima:
+Only after Steps 4 and 5 succeeded:
 
 ```bash
-# Gunakan gdrive atau rclone
-rclone copy {path-backup-lokal}/ "gdrive:{folder-backup}/" --progress
+ssh {server} 'rm -f {BACKUP_DIR}/scope-a/*.gz {BACKUP_DIR}/scope-a/*.dump {BACKUP_DIR}/scope-a/SHA256SUMS && rmdir {BACKUP_DIR}/scope-a'
 ```
 
----
+## Step 7 — Restore test
 
-## Target Backup
+Restore the database dump into a local or staging database of the same engine and major version, run a row-count check on key tables, and record the result. Mask personal data if the restored copy stays on a workstation (`security/part-k-data-protection-privacy.md`).
 
-| Item | Server Path | Local Path | Expected Size |
-|------|-----------|------------|-------------|
-| DB: `{nama_db}` | `/tmp/{nama_db}_*.sql.gz` | `{path-backup-lokal}/DB/` | `{ukuran}` |
-| Apps: `{app-name}` | `/tmp/{app-name}_*.tar.gz` | `{path-backup-lokal}/APPS/` | `{ukuran}` |
+## Verification checklist
 
----
-
-## Verification Checklist
-
-- [ ] Semua database berhasil di-dump
-- [ ] File dump tidak corrupt (test `gunzip -t`)
-- [ ] Semua aplikasi berhasil di-zip
-- [ ] File zip tidak corrupt (test `tar -tzf`)
-- [ ] File size sesuai ekspektasi
-- [ ] Checksum tercatat
-- [ ] File temporary di server sudah dihapus
-- [ ] Upload ke Google Drive selesai (jika diperlukan)
+- [ ] Every database dumped; dump not empty; `gzip -t` / `pg_restore -l` passes
+- [ ] Application and files archives readable (`tar -tzf`)
+- [ ] Checksums match on server, local and offsite copies
+- [ ] Offsite copy encrypted
+- [ ] Server temp files removed
+- [ ] Restore test done and recorded
+- [ ] Scope A report written (`_template-scope-report.md`) with sizes and checksums (no IPs, no credentials)

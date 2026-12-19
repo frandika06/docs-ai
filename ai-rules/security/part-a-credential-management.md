@@ -1,115 +1,77 @@
-# Credential & Secret Management (Mandatory)
+# Part A — Credentials and Secrets
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** RULE (read-only)
+> **Read when:** adding configuration or keys, receiving a secret from the owner, before every commit/push, creating a repository or access token.
 
-> **Status:** GUIDANCE — Bagian dari security standard. Lihat [README.md](./README.md) untuk index lengkap.
+A **secret** is anything that grants access: passwords, API keys, tokens, OAuth client secrets, private keys, connection strings with credentials, session/app keys, webhook signing secrets, backup encryption keys.
 
-###  HARD RULES — Jangan Dilanggar
+## 1. Where secrets live
 
-1. **SEMUA credential WAJIB di `.env`** — API keys, DB password, token, secret key, OAuth client secret, SMTP password, S3 access key. Tidak ada pengecualian.
-2. **`.env` WAJIB di `.gitignore`** — pastikan tidak pernah ter-commit. Cek: `cd {folder_kode} && git status` tidak menampilkan `.env`.
-3. **`.env.example` WAJIB ada** — berisi semua key dengan value kosong atau placeholder, tanpa credential real.
-4. **DILARANG hardcode credential** di file config, controller, service, atau file apapun. Semua credential dipanggil via `env('KEY')` atau environment variable.
-5. **Token/seeder password default** WAJIB di `.env`, bukan hardcode di seeder file.
-6. **Secret scanning WAJIB aktif** — gunakan tool seperti `trufflehog`, `git-secrets`, atau `gitleaks` untuk mencegah credential leak di git history.
-7. **`.env` file permissions** — set ke `600` (read/write owner only) di production server.
-8. **Environment separation** — gunakan `.env.development`, `.env.staging`, `.env.production` yang berbeda. Jangan pakai credential production di development.
-9. **Secret rotation policy** — semua credential sensitif (API keys, JWT secret) WAJIB di-rotate setiap 90 hari untuk production.
-10. **Encryption at rest** — data sensitif di database (PII, financial data, health data) WAJIB di-encrypt menggunakan AES-256 atau setara.
-11. **DILARANG menulis credential aktual di file .md yang ada di dalam folder kode (`apps/`, `backend/`, `frontend/`)** — termasuk file di `{apps}/docs/operations/`, README.md, dan file dokumentasi lainnya. Credential (password, token, API key, SSH key, secret, database username, connection string, server IP) HANYA boleh di `.env`. File .md di folder kode WAJIB menggunakan referensi: `"Lihat .env"` atau `"Stored in .env"` atau placeholder `{value_from_env}`. Pengecualian: file .md di folder documentation di project root (`dev-docs/`, `prod-docs/`, `planning/`, `revamp/`, `reports/`) BOLEH mengandung credential karena berada DI LUAR git repository.
+| Context | Allowed location | Everywhere else |
+|---|---|---|
+| Code folders (`{apps}`) | `.env` (git-ignored); platform secret store in CI/containers | Reference by key: `See .env: DB_PASSWORD` |
+| Documentation | `prod-docs/credentials/` only | Reference by file: `See prod-docs/credentials/smtp.md` |
+| Servers | `.env` with mode `600`, owned by the app user; or the orchestrator's secret store | Never in images, compose files, cron lines or shell history |
+
+Rules:
+1. You MUST NOT hardcode secrets in source, config files, seeders, tests, fixtures, Dockerfiles or CI files. Read them from the environment.
+2. Every new key MUST be added to `.env.example` with an empty value or placeholder in the same batch.
+3. Each code repo's `.gitignore` MUST exclude `.env`, `.env.*` (except `.env.example`), `*.pem`, `*.key`, `*.p12`, `*.pfx`, `credentials*.json`, `service-account*.json`, database dumps.
+4. Production, staging and local MUST use different secrets. Never reuse a production secret elsewhere.
+5. Default/seed passwords come from `.env` (e.g. `SEED_ADMIN_PASSWORD`) and MUST be rotated at go-live.
+6. Server addresses and usernames are not secrets but are sensitive: keep them out of code repos; document them in `prod-docs/`.
+
+## 2. Secrets in conversation and tooling
+
+7. You MUST NOT print secret values in chat, logs, reports, commit messages, test output or **tool arguments** (e.g. do not pass a token inline in a command that is echoed; read it from the environment or a file).
+8. When the owner pastes a secret: store it where it belongs (`.env` or `prod-docs/credentials/`), confirm by **key name only**, and never repeat the value again. If it was pasted somewhere unsafe (a commit, a shared file), recommend rotation.
+9. When showing config, mask values: `DB_PASSWORD=****` or `DB_PASSWORD=<set>`.
+10. Editing `.env` / `.env.*` requires the owner's permission for that task (`AGENTS.md` 2.3).
+
+## 3. Scan before every commit and push
+
+Run a secret **and** personal-data scan on the staged diff before every commit, and on the outgoing range before every push.
 
 ```bash
-# Contoh benar (.env):
-APP_KEY=base64:...
-DB_PASSWORD=secret123
-MAIL_PASSWORD=secret456
-AWS_ACCESS_KEY_ID=AKIA...
-JWT_SECRET=random-string-here
-DEFAULT_ADMIN_PASSWORD=admin123
+# Preferred
+gitleaks protect --staged --redact          # before commit
+gitleaks detect --redact --log-opts="origin/dev..HEAD"   # before push
 
-# Contoh benar (.env.example):
-APP_KEY=
-DB_PASSWORD=
-MAIL_PASSWORD=
-AWS_ACCESS_KEY_ID=
-JWT_SECRET=
-DEFAULT_ADMIN_PASSWORD=
+# Fallback when gitleaks is not installed
+git diff --cached | grep -nEi '(api[_-]?key|secret|token|passw(or)?d|private key|BEGIN [A-Z ]*KEY|AKIA[0-9A-Z]{16}|eyJ[a-zA-Z0-9_-]{10,}\.)'
+git diff --cached --name-only | grep -Ei '\.env($|\.)|\.pem$|\.key$|\.sql(\.gz)?$|dump'
 ```
 
-```php
-// Contoh benar (config/app.php):
-'key' => env('APP_KEY'),
-'cipher' => 'AES-256-CBC',
+Also check fixtures, seeders and test files for real personal data (national ID numbers, phone numbers, real names with addresses). Findings block the commit until fixed. If a secret was already committed: treat it as leaked — rotate first, then clean history (Part J).
 
-// Contoh benar (seeder):
-User::create([
-    'name' => 'Admin',
-    'email' => 'admin@example.com',
-    'password' => Hash::make(env('DEFAULT_ADMIN_PASSWORD', 'change-me')),
-]);
-```
+## 4. Tokens and access keys
 
-```javascript
-// Contoh benar (Node.js):
-const apiKey = process.env.API_KEY; // BUKAN: const apiKey = 'sk-abc123...'
-```
+| Rule | Detail |
+|---|---|
+| Least privilege | Fine-grained tokens scoped to one repository / one resource and the minimum permissions (e.g. read-only contents for a deploy key) |
+| Expiry | Every token has an expiry date. Record it in `prod-docs/credentials/` and in `PROJECT_CONFIG.md` Section 5 (`expires YYYY-MM-DD`) |
+| Rotation | Rotate before expiry, after staff changes, and immediately after suspected exposure. Production keys SHOULD rotate at least yearly |
+| One purpose | One token per purpose (deploy, CI, integration); never a personal all-access token on a server |
+| Deploy keys | Read-only, per repository, per server |
 
-```markdown
-# Contoh benar (.md di dalam folder kode — apps/docs/operations/):
-| Setting | Value |
-|---------|-------|
-| DB Host | localhost |
-| DB Password | See .env: DB_PASSWORD |
-| API Key | See .env: API_KEY |
-| Server IP | See prod-docs/docs/architecture/overview.md |
+## 5. Repositories
 
-# Contoh SALAH (.md di dalam folder kode):
-| Setting | Value |
-|---------|-------|
-| DB Host | 10.35.4.60 |          ← DILARANG — IP di .md di git repo
-| DB Password | MyP@ssw0rd123 |    ← DILARANG — password di .md di git repo
-| API Key | sk-abc123... |          ← DILARANG — key di .md di git repo
-| Server IP | 203.0.113.5 |        ← DILARANG — IP di .md di git repo
-```
+- New repositories MUST be **private** by default. Making one public requires explicit owner approval and a full-history secret scan first.
+- Enable the host's secret-scanning / push-protection feature when available.
+- Never paste secrets into issue trackers, pull requests or CI logs; mask CI variables.
 
-**6. File sensitif yang WAJIB di `.gitignore`:**
-```gitignore
-# Environment
-.env
-.env.*
-!.env.example
+## 6. Encryption at rest
 
-# Credentials
-*.pem
-*.key
-*.p12
-*.pfx
-credentials.json
-service-account.json
+Fields holding secrets of third parties (OAuth refresh tokens, integration API keys) or highly sensitive PII MUST be encrypted at the application layer (e.g. Laravel `encrypted` cast, a KMS-backed library). Encryption keys follow the rules above.
 
-# Dependencies
-/vendor/
-/node_modules/
+## 7. Framework examples
 
-# Build
-/dist/
-/build/
-/public/build/
-
-# IDE
-/.idea/
-/.vscode/
-
-# OS
-.DS_Store
-Thumbs.db
-
-# AI
-/.commandcode/
-```
-
-7. **AI WAJIB memeriksa** sebelum commit: `cd {folder_kode} && git diff --cached` — pastikan tidak ada credential atau file sensitif yang ter-stage.
+| Stack | Read secret | Note |
+|---|---|---|
+| Laravel | `config('services.x.key')` backed by `env('X_KEY')` in `config/*.php` only | Never call `env()` outside config files (breaks config cache) |
+| Node / Nuxt / Next | `process.env.X_KEY`; Nuxt `runtimeConfig` (private keys not under `public`) | Never prefix secrets with `NEXT_PUBLIC_` / `NUXT_PUBLIC_` / `VITE_` |
+| Go | `os.Getenv("X_KEY")` loaded once into a config struct | Fail fast when a required key is empty |
+| Python | `os.environ["X_KEY"]`, pydantic-settings / django-environ | Do not commit `settings_local.py` with secrets |
 
 ---
-
-Kembali ke [Index](./README.md)
+Back to [Security Baseline](./README.md)

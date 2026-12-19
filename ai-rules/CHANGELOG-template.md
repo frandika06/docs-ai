@@ -1,117 +1,49 @@
-# CHANGELOG
+# CHANGELOG — {Project Name}
 
-> **Status:** DATA FILE — AI WAJIB mencatat perubahan signifikan per milestone/sprint.
-> **Purpose:** Log historis perubahan. File ini adalah **sumber input** untuk rekomendasi versi rilis di `dev-docs/ai/VERSION.md`.
+> **Type:** TEMPLATE → output: `dev-docs/CHANGELOG.md`
+> Developer-facing changelog in [Keep a Changelog](https://keepachangelog.com/) style. The `[Unreleased]` section is the input for the version proposal in `dev-docs/ai/VERSION.md`.
+> Update (T2): add entries to `[Unreleased]` when a feature, fix or change is done. Close `[Unreleased]` only during a release, after the owner confirms the version.
+> Archive: keep the current year here; at the start of a new year move older entries to `dev-docs/CHANGELOG-{YYYY}.md` and link it at the bottom.
+> A separate plain-language changelog for end users MAY be produced at release (T3); this file is for developers.
 
----
+## Categories and version impact
 
-## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
+| Category | Meaning | Usual bump |
+|---|---|---|
+| Added | new feature | MINOR |
+| Changed | change to existing behaviour | MINOR, or MAJOR if breaking |
+| Deprecated | will be removed later | MINOR |
+| Removed | feature removed | MAJOR |
+| Fixed | bug fix | PATCH |
+| Security | vulnerability fix or hardening | PATCH |
 
-**What to CREATE in output folder:** Catatan kronologis perubahan signifikan. Satu entry per milestone/sprint/rilis besar. Setiap entry dikategorikan (Added/Changed/Fixed/Deprecated/Removed/Security) untuk mempermudah penentuan versi rilis.
-
-###  CRITICAL: Hubungan dengan VERSION.md
-
-CHANGELOG dan VERSION.md bekerja bersama:
-
-| Step | File | Action |
-|------|------|--------|
-| 1 | **CHANGELOG** | AI mencatat perubahan di `[Unreleased]` setiap selesai task |
-| 2 | **VERSION.md** | AI menganalisis `[Unreleased]` → rekomendasikan versi berikutnya |
-| 3 | **User** | Approve rekomendasi versi |
-| 4 | **CHANGELOG** | AI menutup `[Unreleased]` → rename ke `[{versi_baru}]` |
-| 5 | **CHANGELOG** | AI membuat section `[Unreleased]` baru untuk sprint berikutnya |
-| 6 | **VERSION.md** | AI update Current Version + Version History |
-
-**AI WAJIB** mengisi rekomendasi versi di `VERSION.md` **sebelum** menutup `[Unreleased]`. Lihat `VERSION.md` untuk aturan SemVer lengkap (MAJOR.MINOR.PATCH).
-
-###  CRITICAL: Anti-Monster Rule
-
-JANGAN biarkan file ini tumbuh tanpa batas. Setelah satu tahun penuh, **arsipkan entry lama ke file terpisah**:
-
-| File | Isi |
-|------|-----|
-| `CHANGELOG.md` | Hanya tahun berjalan (dan link ke arsip) |
-| `CHANGELOG-{YYYY}.md` | Arsip per tahun |
-
-Prosedur arsip:
-1. Saat mulai tahun baru, rename `CHANGELOG.md` → `CHANGELOG-{tahun_sebelumnya}.md`
-2. Buat `CHANGELOG.md` baru untuk tahun berjalan
-3. Tambahkan link arsip di bagian bawah file baru
-
-**When to update:**
-- Setiap selesai task → tambahkan entry di `[Unreleased]`
-- Setiap selesai milestone/sprint → rekomendasikan versi di `VERSION.md`
-- Sebelum merge `dev` → `main` → tutup `[Unreleased]` dengan versi final
-- Setiap kali ada rilis/deploy ke production
-
-**Format per entry:**
-- Added: fitur baru → trigger MINOR
-- Changed: perubahan fitur yang sudah ada → bisa MINOR atau MAJOR (jika breaking)
-- Fixed: bug fix → trigger PATCH
-- Deprecated: fitur yang akan dihapus → trigger MINOR
-- Removed: fitur yang dihapus → trigger MAJOR
-- Security: perbaikan keamanan → trigger PATCH
+Entry format: `- {module}: {what changed, user-visible effect} ({repo}, REQ-xxx/TASK-xxx)`. Mark breaking changes with **BREAKING**.
 
 ---
 
-## [Unreleased] — Current Sprint/Milestone
+## [Unreleased]
 
 ### Added
-- `{fitur_baru}`
+- {module}: {…} ({repo}, TASK-xxx)
 
 ### Changed
-- `{perubahan}`
 
 ### Fixed
-- `{bug_yang_difixed}`
-
----
-
-## [{versi}] — {YYYY-MM-DD}
-
-### Added
-- `{fitur_baru}`
-
-### Changed
-- `{perubahan}`
-
-### Fixed
-- `{bug_yang_difixed}`
-
-### Deprecated
-- `{fitur_yang_akan_dihapus}`
-
-### Removed
-- `{fitur_yang_dihapus}`
 
 ### Security
-- `{perbaikan_keamanan}`
 
 ---
 
-## Template Entry (Copy for New Release)
-
-```markdown
-## [{versi}] — {YYYY-MM-DD}
+## [{X.Y.Z}] — {YYYY-MM-DD}
 
 ### Added
-- 
-
-### Changed
-- 
+- {…}
 
 ### Fixed
-- 
-
-### Removed
-- 
-
-### Security
-- 
-```
+- {…}
 
 ---
 
-## Archived Changelogs
+## Archives
 
-- `CHANGELOG-{2026}.md` ← Rename & arsip saat ganti tahun
+- [CHANGELOG-{YYYY}.md](./CHANGELOG-{YYYY}.md)

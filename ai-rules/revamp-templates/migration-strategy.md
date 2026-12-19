@@ -1,106 +1,60 @@
-# Migration Strategy — Old → New System
+# Migration Strategy — {Legacy} → {New System}
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** TEMPLATE → output: `revamp/migration-strategy.md`
+> How users move from the legacy system to the new one with minimal disruption. Based on `gap-analysis.md`. Cutover is a release: it follows `workflow/03-release-sop.md` and happens only on the owner's explicit command, outside `RELEASE_FREEZE` windows.
 
-> **Status:** PLANNING — Setelah gap analysis selesai. Ini adalah cetak biru transisi.
-> **Purpose:** Bagaimana beralih dari old system ke new system dengan dampak minimal ke user.
+## 1. Approach
 
----
+| Approach | Description | Chosen |
+|---|---|---|
+| Big bang | switch everything at once | |
+| Phased | module by module | |
+| Parallel run | both systems live; users move in groups | |
+| Strangler | new system takes over routes one by one | |
 
-## 1. Migration Approach
+Chosen: {…}. Why: {…}. Approved by owner on {YYYY-MM-DD}.
 
-| Approach | Deskripsi | Dipilih? |
-|----------|----------|---------|
-| **Big Bang** | Switch sekaligus — old system mati, new system live | |
-| **Phased** | Modul per modul dipindahkan bertahap | |
-| **Parallel** | Kedua sistem jalan bareng, user dialihkan bertahap | |
-| **Strangler Fig** | New system "membungkus" old system, fitur diganti satu per satu | |
+## 2. Phases
 
-**Approach terpilih:** `{pilihan}`
+| Phase | Work | Exit criteria |
+|---|---|---|
+| 0 Preparation | audit, gap analysis, planning, repo + staging setup | docs approved |
+| 1 Foundation | auth, roles, audit, layout, deploy pipeline | staging live |
+| 2 Core modules | {modules} + data migration scripts | UAT sign-off per module |
+| 3 Remaining modules | {…} | UAT sign-off |
+| 4 Cutover | final data migration, redirects, legacy read-only | smoke tests pass |
+| 5 Decommission | archive legacy code and data, shut down | owner approval |
 
-**Alasan:** `{kenapa approach ini}`
+## 3. Cutover checklist
 
----
+- [ ] Owner gave the cutover command; date communicated to users
+- [ ] Legacy system set read-only; final backup taken (`backup/db/…`), size recorded
+- [ ] Final data migration run; verification queries pass (`data-migration.md` Section 6)
+- [ ] DNS / proxy switched; legacy URLs redirect
+- [ ] Users informed how to sign in (password reset or SSO)
+- [ ] Smoke test: login per role, key workflows, error logs
+- [ ] Monitoring watched for {24 h}
 
-## 2. Phase Plan
+## 4. Rollback
 
-### Phase 0: Preparation
+| Step | Action | Time |
+|---|---|---|
+| 1 | switch DNS / proxy back to legacy | {…} |
+| 2 | re-enable writes on legacy | {…} |
+| 3 | reconcile data entered in the new system during the window | {…} |
 
-| Task | Detail | Status |
-|------|--------|--------|
-| Audit old system | `old-system.md` | ✅ / ❌ |
-| Gap analysis | `gap-analysis.md` | ✅ / ❌ |
-| Setup new repo & CI/CD | `{backend/` + `frontend/` | ✅ / ❌ |
-| API contract | `planning/api-contract.md` | ✅ / ❌ |
-| Test environment | Staging server untuk new system | ✅ / ❌ |
+Rollback triggers: {e.g. users cannot sign in, data corruption detected, error rate above {x}%}.
 
-### Phase 1: Foundation
+## 5. Communication and training
 
-| Task | Repo | Detail |
-|------|------|--------|
-| Auth system | `backend` | JWT-based, role & permission |
-| Auth pages | `frontend` | Login, register, forgot password |
-| Layout & navigation | `frontend` | Admin + public layout |
-| CI/CD pipeline | `both` | GitHub Actions |
+| Audience | Message | When | Channel |
+|---|---|---|---|
+| {all users} | {…} | {…} | {…} |
 
-### Phase 2: Core Module Migration
-
-| Old Module | New Module | Backend | Frontend | Data Migration |
-|-----------|-----------|---------|----------|---------------|
-| `{modul_a}` | `{modul_a}` | `{task}` | `{task}` | `{script}` |
-
-### Phase 3: Remaining Modules
-
-| Old Module | New Module | Backend | Frontend |
-|-----------|-----------|---------|----------|
-| `{modul_b}` | `{modul_b}` | `{task}` | `{task}` |
-
-### Phase 4: Cutover
-
-| Task | Detail |
-|------|--------|
-| Data migration final | Full sync dari old DB ke new DB |
-| DNS switch | Arahkan domain ke new server |
-| Old system freeze | Read-only mode atau shutdown |
-| Monitoring | Pantau error rate 24 jam pertama |
-
----
-
-## 3. Rollback Plan
-
-**Jika new system gagal setelah cutover:**
-
-| Step | Action | Time Estimate |
-|------|--------|-------------|
-| 1 | DNS switch back ke old server | 5 menit |
-| 2 | Restart old system (jika perlu) | 2 menit |
-| 3 | Verifikasi old system berjalan normal | 10 menit |
-| 4 | Investigasi new system, perbaiki, jadwal ulang cutover | — |
-
-**Rollback trigger:**
-- Error rate >5%
-- User tidak bisa login
-- Data corruption terdeteksi
-
----
-
-## 4. Timeline Summary
-
-| Phase | Duration | Target |
-|-------|----------|--------|
-| Phase 0: Preparation | `{durasi}` | `{tanggal}` |
-| Phase 1: Foundation | `{durasi}` | `{tanggal}` |
-| Phase 2: Core Migration | `{durasi}` | `{tanggal}` |
-| Phase 3: Remaining | `{durasi}` | `{tanggal}` |
-| Phase 4: Cutover | `{durasi}` | `{tanggal}` |
-
----
-
-## 5. Risk Register
+## 6. Risks
 
 | Risk | Likelihood | Impact | Mitigation |
-|------|-----------|--------|-----------|
-| Data loss saat migrasi | `{Med}` | `{Critical}` | Backup old DB sebelum tiap migrasi |
-| User bingung UI baru | `{High}` | `{Med}` | Training + dokumentasi |
-| Old system crash sebelum cutover | `{Low}` | `{High}` | Read-only mode, daily backup |
-| API downtime saat cutover | `{Med}` | `{High}` | Cutover di jam sepi (weekend/malam) |
+|---|---|---|---|
+| Data loss during migration | Med | Critical | backup before every run; repeatable scripts |
+| Users confused by new UI | High | Med | training, guide, transition period |
+| Legacy crashes before cutover | Low | High | read-only mode, daily backups |

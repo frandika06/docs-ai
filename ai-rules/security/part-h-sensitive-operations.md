@@ -1,127 +1,76 @@
-# Sensitive Operations (Mandatory)
+# Part H — Sensitive Operations, Audit Trail and Soft Delete
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** RULE (read-only)
+> **Read when:** building create/update/delete for business entities, exports, bulk actions, permission changes, or any admin feature.
 
-> **Status:** GUIDANCE — Bagian dari security standard. Lihat [README.md](./README.md) untuk index lengkap.
+Database schema details (UUID keys, soft-delete columns, audit tables, indexes) live in [`coding-standards/13-database-standards.md`](../coding-standards/13-database-standards.md). This Part defines **what** must be protected and recorded.
 
-###  Audit Trail & Logging
+## 1. Sensitive operations
 
-**WAJIB log semua sensitive operations dengan detail:**
+| Operation | Required guards |
+|---|---|
+| Delete (single) | Permission + confirmation dialog + POST/DELETE with CSRF + soft delete + audit |
+| Bulk change / bulk delete | Permission + confirmation showing the count + re-authentication or MFA step-up above a threshold (e.g. > 50 records) + audit with affected IDs |
+| Export / download of personal data | Dedicated `*.export` permission + PII masking per Part K + throttling + audit (filters, record count) |
+| Role / permission change | Super Admin or delegated permission + audit with before/after + session regeneration of the target |
+| Password / MFA reset by admin | Permission + audit + notify the user |
+| Impersonation | Part G Section 4 |
+| System configuration change | Super Admin + audit (old/new value, secrets masked) |
+| Restore / force delete | Super Admin + audit; force delete only via retention jobs or explicit owner instruction |
 
-| Operation | Log Details | Retention |
-|-----------|-------------|-----------|
-| Login/logout | User ID, IP, timestamp, success/failure, user agent | 1 year |
-| Password change | User ID, timestamp, IP | 1 year |
-| Data export | User ID, data type, record count, timestamp, IP | 2 years |
-| Data deletion | User ID, data type, record ID, timestamp, reason | Permanent |
-| Permission changes | Admin ID, target user, old/new permissions, timestamp | Permanent |
-| Admin actions | Admin ID, action type, affected resources, timestamp | Permanent |
-| Failed auth attempts | IP, username/email, timestamp, failure reason | 90 days |
+State-changing actions MUST NOT use GET. All forms carry CSRF protection (or use SameSite cookies + token for SPAs).
 
-**Log format:**
-```
-[2026-06-09 14:30:45] SECURITY.INFO: User login successful {"user_id":123,"ip":"192.168.1.1","user_agent":"Mozilla/5.0..."}
-[2026-06-09 14:31:20] SECURITY.WARNING: Failed login attempt {"email":"admin@example.com","ip":"10.0.0.5","reason":"invalid_password"}
-[2026-06-09 14:32:10] SECURITY.CRITICAL: Data export initiated {"user_id":123,"data_type":"users","record_count":5000}
-```
+Step-up verification (re-enter password or MFA code, valid ~5 minutes) SHOULD protect: bulk deletes, PII exports, role changes, MFA reset, and changes to payout/bank details.
 
-### Two-Step Verification for Critical Operations
+## 2. Audit trail (always on, `AUDIT_TRAIL`)
 
-**WAJIB implement untuk:**
-- Bulk data deletion (> 10 records)
-- Export sensitive data (PII, financial)
-- Permission/role changes
-- System configuration changes
-- Production deployment
-- Database schema changes
+Record every event below in an **append-only** audit log.
 
-**Implementation:**
-```php
-// Step 1: Request verification
-POST /api/admin/users/bulk-delete
-{
-    "user_ids": [1, 2, 3, ...],
-    "verification_token": "temp-token-123"
-}
+| Events | Examples |
+|---|---|
+| Data changes | create, update, delete, restore, force delete of business entities |
+| Authentication | login success/failure, logout, lockout, MFA enrol/reset, password change/reset |
+| Authorization | role/permission assignment, role switch, impersonation start/stop, access denied on sensitive resources |
+| Data egress | export, report generation with personal data, download of sensitive documents |
+| Administration | configuration changes, integration key changes, user enable/disable |
 
-// Response:
-{
-    "requires_verification": true,
-    "verification_url": "/api/admin/verify",
-    "expires_in": 300 // 5 minutes
-}
+Each entry contains:
 
-// Step 2: Verify (email/SMS/2FA)
-POST /api/admin/verify
-{
-    "verification_token": "temp-token-123",
-    "code": "123456" // from email/SMS/authenticator
-}
+| Field | Notes |
+|---|---|
+| `id` | UUIDv7 / ULID |
+| `occurred_at` | UTC timestamp with timezone |
+| `actor_id`, `actor_type` | User or system/job; `on_behalf_of` during impersonation |
+| `action` | `created`, `updated`, `deleted`, `login_failed`, `exported`, ... |
+| `entity_type`, `entity_id` | Model name + UUID |
+| `changes` | Before/after diff of changed fields only; `PII_FIELDS` masked, secrets never stored |
+| `ip`, `user_agent` | From the trusted proxy chain |
+| `request_id` | Correlates with application logs (Part Q) |
+| `meta` | Context: active role, export filters, record count, reason |
 
-// Response:
-{
-    "verified": true,
-    "action_token": "verified-token-456" // valid for 10 minutes
-}
+Rules:
+1. **Append-only**: the application DB user has INSERT and SELECT only on audit tables (no UPDATE/DELETE); no UI to edit or delete entries.
+2. **Tamper resistance**: at least one of — hash chain (`hash = H(prev_hash + entry)`), periodic export to write-once/off-host storage, or shipping to a separate log system. Record which one in `dev-docs/architecture/`.
+3. **Retention**: keep for `AUDIT_RETENTION_DAYS` (default 365, or longer if law requires), then archive or purge via a scheduled job that is itself audited.
+4. Write the audit entry in the same transaction as the change, or via a reliable outbox, so a committed change always has its entry.
+5. **Viewer**: Super Admin (or an `audit.view` permission) gets a read-only viewer with filters (actor, entity, action, date range) and export; viewing PII in the viewer follows Part K masking.
+6. Do not duplicate: framework request logs and security monitoring (Part Q) are separate from the business audit trail.
 
-// Step 3: Execute with action_token
-POST /api/admin/users/bulk-delete
-{
-    "user_ids": [1, 2, 3, ...],
-    "action_token": "verified-token-456"
-}
-```
+## 3. Soft delete (`SOFT_DELETE`)
 
-### Data Masking in UI & Logs
+- Business entities are soft-deleted (`deleted_at`, `deleted_by`); default queries exclude them.
+- Unique constraints account for soft-deleted rows (e.g. composite with `deleted_at` or partial indexes).
+- Restore is a permissioned, audited action. Hard delete happens only through retention/privacy jobs (Part K) or explicit owner instruction.
+- Pure technical tables (cache, sessions, jobs, pivot tables without business meaning) MAY hard delete.
 
-**Masking rules:**
-```javascript
-// Email: show first char + domain
-"john.doe@example.com" → "j*******@example.com"
+## 4. Framework examples
 
-// Phone: show last 4 digits
-"+6281234567890" → "+6281***7890"
-
-// Credit card: show last 4
-"4111111111111111" → "****-****-****-1111"
-
-// NIK/KTP: show last 4
-"1234567890123456" → "************3456"
-
-// Address: show city only
-"Jl. Sudirman No. 123, Jakarta Pusat" → "Jakarta Pusat"
-```
-
-**Implementation:**
-```php
-// Backend masking helper
-class DataMasker {
-    public static function email(string $email): string {
-        $parts = explode('@', $email);
-        return substr($parts[0], 0, 1) . '*******@' . $parts[1];
-    }
-    
-    public static function phone(string $phone): string {
-        return substr($phone, 0, 5) . '***' . substr($phone, -4);
-    }
-    
-    public static function nik(string $nik): string {
-        return str_repeat('*', 12) . substr($nik, -4);
-    }
-}
-```
-
-### Sensitive Operations Table
-
-| Area | Risk | Guard |
-|------|------|-------|
-| `{form delete}` | `{HIGH — data loss}` | `{konfirmasi + POST method + CSRF + permission check + audit log}` |
-| `{export data}` | `{MEDIUM — data leak}` | `{permission check + rate limit + two-step verification + audit log}` |
-| `{upload file}` | `{MEDIUM — malicious file}` | `{file validation + size limit + MIME check + virus scan}` |
-| `{mass assignment}` | `{HIGH — unauthorized update}` | `{$fillable guard / DTO validation}` |
-| `{bulk operations}` | `{CRITICAL — mass data change}` | `{two-step verification + audit log + rollback capability}` |
-| `{admin actions}` | `{CRITICAL — privilege abuse}` | `{super admin only + audit log + notification to other admins}` |
+| Stack | Audit trail | Soft delete |
+|---|---|---|
+| Laravel | `owen-it/laravel-auditing` or `spatie/laravel-activitylog` + DB grants for append-only | `SoftDeletes` trait |
+| Node | Prisma/TypeORM/Sequelize middleware or subscribers writing to an audit table | `deletedAt` + default scope / `paranoid: true` |
+| Go | Repository layer writes audit rows in the same transaction | `gorm.DeletedAt` |
+| Django | `django-auditlog` / `django-simple-history` | `django-safedelete` or a manager excluding deleted rows |
 
 ---
-
-Kembali ke [Index](./README.md)
+Back to [Security Baseline](./README.md)

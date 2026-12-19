@@ -1,60 +1,27 @@
-# MODULE_MAP
+# MODULE_MAP — {Project Name}
 
-> **Status:** DATA FILE — AI WAJIB mengupdate saat ada modul baru atau perubahan struktur modul.
-> **Purpose:** Mapping visual antara modul bisnis dan komponen kode (routes, controllers, models, services, views).
+> **Type:** TEMPLATE → output: `dev-docs/ai/MODULE_MAP.md`
+> Map from business module to code location. One table for all repos; the **Repo** column says where each part lives (`apps` for monolith; `backend` / `frontend` / `mobile` / `sites/{site}` otherwise). Paths are relative to the repo.
+> Update (T2) when: a module is added, moved, renamed, or its state changes; shared infrastructure changes.
 
----
+## 1. Modules
 
-## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
+| Module | Repo | State | Routes | Controllers / handlers | Models | Services | Views / pages | Docs |
+|---|---|---|---|---|---|---|---|---|
+| `{module}` | apps | {Planned / In progress / Beta / Production / Deprecated} | `routes/{module}.php` | `app/Modules/{Module}/Http/Controllers/` | `app/Modules/{Module}/Models/` | `app/Modules/{Module}/Services/` | `resources/views/modules/{module}/` | `dev-docs/modules/{module}/` |
+| `{module}` | backend | | `{…}` | `{…}` | `{…}` | `{…}` | — | |
+| `{module}` | frontend | | `{pages/…}` | — | — | `{api client, store}` | `{components/…}` | |
 
-**What to CREATE in output folder:** Peta hubungan antara modul bisnis dan file kode aktual.
+State: **Planned** no code · **In progress** being built · **Beta** feature-complete, not production-ready · **Production** live and stable · **Deprecated** scheduled for removal.
 
-###  CRITICAL: Dual-Repo Support
+## 2. Shared infrastructure
 
-**Lihat deklarasi project type di `PROJECT_CONTEXT.md`.**
-
-- **Monolith** (`apps/`) → isi 1 tabel Module to Code Map di bawah
-- **Fullstack** (`backend/` + `frontend/`) → isi **2 sub-section**: `Backend Module Map` dan `Frontend Module Map`
-
-Contoh fullstack: modul "Auth" bisa punya controller di backend (`backend/app/Controllers/Auth`) dan halaman login di frontend (`frontend/pages/login.vue`).
-
-**When to update:**
-- Saat modul baru dibuat
-- Saat struktur file modul berubah
-- Saat ada shared infrastructure baru
-
----
-
-## Module to Code Map
-
-### Monolith
-
-> Isi section ini jika project monolith (`apps/`). Jika fullstack, hapus section ini dan isi Backend + Frontend di bawah.
-
-| Module | Route File | Controllers | Models | Services | Views |
-|--------|-----------|-------------|--------|----------|-------|
-| `{nama_modul}` | `{path}` | `{path}` | `{path}` | `{path}` | `{path}` |
-
-### Backend Map (Fullstack Only)
-
-| Module | Route File | Controllers | Models | Services |
-|--------|-----------|-------------|--------|----------|
-| `{nama_modul}` | `{path}` | `{path}` | `{path}` | `{path}` |
-
-### Frontend Map (Fullstack Only)
-
-| Module | Pages | Components | API Client | Store |
-|--------|-------|-----------|-----------|-------|
-| `{nama_modul}` | `{path}` | `{path}` | `{path}` | `{path}` |
-
----
-
-## Shared Infrastructure Map
-
-| Area | Path | Repo | Notes |
-|------|------|------|-------|
-| `{Middleware}` | `{path}` | `{backend / apps}` | `{catatan}` |
-| `{Auth/Guard}` | `{path}` | `{backend / apps}` | `{catatan}` |
-| `{Helpers}` | `{path}` | `{backend / apps}` | `{catatan}` |
-| `{Base Classes}` | `{path}` | `{backend / apps}` | `{catatan}` |
-| `{Config}` | `{path}` | `{backend / apps}` | `{catatan}` |
+| Area | Repo | Path | Notes |
+|---|---|---|---|
+| Auth, guards, SSO | {…} | {…} | |
+| Roles and permissions | {…} | {…} | |
+| Audit trail | {…} | {…} | |
+| Settings / master data | {…} | {…} | |
+| Notifications | {…} | {…} | |
+| Base classes, helpers | {…} | {…} | |
+| Layouts and UI components | {…} | {…} | |

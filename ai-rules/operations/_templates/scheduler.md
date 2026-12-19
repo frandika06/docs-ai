@@ -1,428 +1,70 @@
-# Scheduler Setup — {Application Framework}
+# Application Scheduler — {App Name}
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** TEMPLATE → output: `prod-docs/docs/operations/scheduler.md` + trigger entry in `{apps}/deploy/cron/{app}.cron`
+> For schedules defined inside the application (Laravel scheduler, node-cron, Celery beat, APScheduler, gocron). For stand-alone cron jobs use [cronjob.md](./cronjob.md).
 
-> **Status:** WAJIB jika aplikasi menggunakan built-in scheduler (Laravel Scheduler, Node-cron, dll)
-> **Purpose:** Dokumentasi setup application-level scheduler
-> **Output Location:** `{apps|backend|frontend}/docs/operations/cronjobs/` — **INSIDE git repo. DILARANG menulis credential aktual. Gunakan referensi .env atau prod-docs/.**
+## 1. What and why
 
----
+| Item | Value |
+|---|---|
+| Framework / package | {Laravel scheduler / node-cron / Celery beat / gocron} |
+| Trigger | {one cron entry every minute / long-running process / container service} |
+| App timezone | `{TIMEZONE}` from `PROJECT_CONFIG.md` (`APP_TIMEZONE` or equivalent) |
+| Server timezone | `{UTC}` (`timedatectl`) |
+| Overlap protection | {`withoutOverlapping()` / lock / single instance} |
+| Multi-server | {runs on one server only: `onOneServer()` / leader lock / single scheduler container} |
 
-## Overview
+## 2. Scheduled tasks
 
-**Framework:** {Laravel / Node.js / Go / Python}  
-**Scheduler Package:** {Built-in / node-cron / gocron / APScheduler}  
-**Tasks:** {List scheduled tasks}
+Keep this table in sync with the code (`php artisan schedule:list`, scheduler module, beat schedule).
 
----
+| Task | Schedule ({TIMEZONE}) | Purpose | On failure |
+|---|---|---|---|
+| `{cleanup:expired-sessions}` | daily 02:00 | {…} | {logged + alert} |
+| `{reports:weekly}` | Mon 06:00 | {…} | {email owner} |
+| `{backup:run}` | daily 01:30 | {see backup.md} | {alert} |
 
-## Laravel Scheduler
+## 3. Trigger by stack
 
-### Overview
+| Stack | Trigger |
+|---|---|
+| Laravel | `* * * * * {app-user} cd {APP_DIR}/current && php artisan schedule:run >> /dev/null 2>&1` in `/etc/cron.d/{app}` |
+| Node (node-cron) | scheduler runs inside a long-running process managed like a worker ([queue-workers.md](./queue-workers.md)); exactly **one** instance |
+| Python (Celery beat) | `celery -A {project} beat` as a single supervised process |
+| Go (gocron) | started from `main()`; ensure only one replica runs schedules (env flag `SCHEDULER_ENABLED=true` on one instance) |
+| Containers | dedicated `scheduler` service (`command: php artisan schedule:work` or equivalent), replicas = 1 |
 
-Laravel Scheduler memungkinkan definisi cron jobs di dalam aplikasi (file `app/Console/Kernel.php`) dan hanya membutuhkan **1 cronjob entry** di server.
+`{apps}/deploy/cron/{app}.cron` (Laravel example, for `/etc/cron.d/`):
 
-### Prerequisites
-
-- Laravel sudah terinstall
-- Database migration sudah dijalankan
-- Queue driver sudah dikonfigurasi (jika task menggunakan queue)
-
-### Setup
-
-**1. Check if scheduler is configured:**
-```bash
-cd {project_path}
-php artisan schedule:list
+```cron
+# {app} scheduler trigger — installed to /etc/cron.d/{app}
+SHELL=/bin/bash
+PATH=/usr/local/bin:/usr/bin:/bin
+* * * * * {app-user} cd {APP_DIR}/current && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-**Expected output:**
-```
-0 0 * * *  App\Console\Commands\CleanupOldRecords ..........  Next Due In 5 hours
-0 */6 * * *  App\Console\Commands\GenerateReports ..........  Next Due In 2 hours
-```
-
-**2. Add single cronjob entry:**
-```bash
-crontab -e
-```
-
-**Add:**
-```bash
-* * * * * cd {project_path} && php artisan schedule:run >> /dev/null 2>&1
-```
-
-**3. Verify cronjob:**
-```bash
-crontab -l
-```
-
-### Define Scheduled Tasks
-
-**File:** `app/Console/Kernel.php`
-
-```php
-protected function schedule(Schedule $schedule)
-{
-    // Daily cleanup at midnight
-    $schedule->command('cleanup:old-records')
-             ->daily()
-             ->withoutOverlapping()
-             ->runInBackground();
-    
-    // Every 6 hours
-    $schedule->command('reports:generate')
-             ->everySixHours()
-             ->emailOutputOnFailure('admin@example.com');
-    
-    // Weekly on Sunday at 1 AM
-    $schedule->command('backup:weekly')
-             ->weeklyOn(0, '1:00');
-}
-```
-
-### Common Schedule Methods
-
-```php
-->everyMinute();
-->everyFiveMinutes();
-->everyTenMinutes();
-->everyFifteenMinutes();
-->everyThirtyMinutes();
-->hourly();
-->daily();
-->dailyAt('13:00');
-->weekly();
-->weeklyOn(1, '8:00'); // Monday at 8 AM
-->monthly();
-->yearly();
-```
-
-### Advanced Options
-
-```php
-->withoutOverlapping()        // Prevent overlapping runs
-->runInBackground()           // Run in background
-->onOneServer()              // Only run on one server (multi-server setup)
-->emailOutputOnFailure($email) // Email on failure
-->sendOutputTo($filePath)    // Log output to file
-->appendOutputTo($filePath)  // Append output to file
-```
-
----
-
-## Node.js Scheduler (node-cron)
-
-### Overview
-
-Node-cron adalah package untuk menjalankan scheduled tasks di Node.js applications.
-
-### Installation
+## 4. Install
 
 ```bash
-npm install node-cron
+sudo cp {APP_DIR}/current/deploy/cron/{app}.cron /etc/cron.d/{app}
+sudo chmod 644 /etc/cron.d/{app}      # cron.d files must not be group/world-writable
 ```
 
-### Setup
-
-**File:** `src/scheduler/index.js`
-
-```javascript
-const cron = require('node-cron');
-
-// Daily cleanup at 2 AM
-cron.schedule('0 2 * * *', async () => {
-    console.log('Running daily cleanup...');
-    try {
-        await cleanupOldRecords();
-        console.log('Cleanup completed');
-    } catch (error) {
-        console.error('Cleanup failed:', error);
-    }
-});
-
-// Every 6 hours
-cron.schedule('0 */6 * * *', async () => {
-    console.log('Running report generation...');
-    try {
-        await generateReports();
-        console.log('Reports generated');
-    } catch (error) {
-        console.error('Report generation failed:', error);
-    }
-});
-
-// Weekly on Sunday at 1 AM
-cron.schedule('0 1 * * 0', async () => {
-    console.log('Running weekly backup...');
-    try {
-        await weeklyBackup();
-        console.log('Weekly backup completed');
-    } catch (error) {
-        console.error('Weekly backup failed:', error);
-    }
-});
-
-console.log('Scheduler started');
-```
-
-**Start scheduler:**
-```bash
-# Development
-node src/scheduler/index.js
-
-# Production (with PM2)
-pm2 start src/scheduler/index.js --name scheduler
-pm2 save
-```
-
-### Cron Expression Reference
-
-```
-* * * * * *
-│ │ │ │ │ │
-│ │ │ │ │ └── Day of week (0-7, Sunday=0 or 7)
-│ │ │ │ └──── Month (1-12)
-│ │ │ └────── Day of month (1-31)
-│ │ └──────── Hour (0-23)
-│ └────────── Minute (0-59)
-└──────────── Second (0-59) (optional)
-```
-
----
-
-## Go Scheduler (gocron)
-
-### Overview
-
-Gocron adalah package untuk menjalankan scheduled tasks di Go applications.
-
-### Installation
+## 5. Verify
 
 ```bash
-go get github.com/go-co-op/gocron
+php artisan schedule:list                   # or the framework equivalent
+grep CRON /var/log/syslog | tail            # trigger fires every minute (Debian/Ubuntu)
+tail -n 50 {APP_DIR}/shared/logs/{app}.log
 ```
 
-### Setup
+Confirm the "next due" times are in `{TIMEZONE}`.
 
-**File:** `internal/scheduler/scheduler.go`
+## 6. Troubleshoot
 
-```go
-package scheduler
-
-import (
-    "log"
-    "time"
-    
-    "github.com/go-co-op/gocron"
-)
-
-func Start() {
-    s := gocron.NewScheduler(time.UTC)
-    
-    // Daily cleanup at 2 AM
-    s.Every(1).Day().At("02:00").Do(func() {
-        log.Println("Running daily cleanup...")
-        if err := cleanupOldRecords(); err != nil {
-            log.Printf("Cleanup failed: %v", err)
-        } else {
-            log.Println("Cleanup completed")
-        }
-    })
-    
-    // Every 6 hours
-    s.Every(6).Hours().Do(func() {
-        log.Println("Running report generation...")
-        if err := generateReports(); err != nil {
-            log.Printf("Report generation failed: %v", err)
-        } else {
-            log.Println("Reports generated")
-        }
-    })
-    
-    // Weekly on Sunday at 1 AM
-    s.Every(1).Sunday().At("01:00").Do(func() {
-        log.Println("Running weekly backup...")
-        if err := weeklyBackup(); err != nil {
-            log.Printf("Weekly backup failed: %v", err)
-        } else {
-            log.Println("Weekly backup completed")
-        }
-    })
-    
-    s.StartAsync()
-    log.Println("Scheduler started")
-}
-```
-
-**Start scheduler in main:**
-```go
-package main
-
-import (
-    "your-project/internal/scheduler"
-)
-
-func main() {
-    // Start scheduler
-    scheduler.Start()
-    
-    // Start server
-    // ...
-}
-```
-
----
-
-## Verification
-
-### Laravel
-
-**List scheduled tasks:**
-```bash
-php artisan schedule:list
-```
-
-**Test scheduler manually:**
-```bash
-php artisan schedule:run
-```
-
-**Check scheduler logs:**
-```bash
-tail -f storage/logs/laravel.log | grep -i schedule
-```
-
-### Node.js
-
-**Check PM2 status:**
-```bash
-pm2 status
-pm2 logs scheduler
-```
-
-### Go
-
-**Check application logs:**
-```bash
-journalctl -u your-app -f | grep -i scheduler
-```
-
----
-
-## Troubleshooting
-
-### Laravel scheduler tidak jalan
-
-**Symptom:** Scheduled tasks tidak dijalankan
-
-**Solutions:**
-1. Check cronjob exists:
-   ```bash
-   crontab -l
-   ```
-
-2. Test manually:
-   ```bash
-   php artisan schedule:run
-   ```
-
-3. Check logs:
-   ```bash
-   tail -f storage/logs/laravel.log
-   ```
-
-4. Check timezone:
-   ```php
-   // config/app.php
-   'timezone' => 'Asia/Jakarta',
-   ```
-
-### Node.js scheduler crash
-
-**Symptom:** PM2 shows scheduler status "errored"
-
-**Solutions:**
-1. Check logs:
-   ```bash
-   pm2 logs scheduler --lines 100
-   ```
-
-2. Restart scheduler:
-   ```bash
-   pm2 restart scheduler
-   ```
-
-3. Check memory limit:
-   ```bash
-   pm2 show scheduler
-   ```
-
-### Go scheduler tidak start
-
-**Symptom:** No scheduler logs in application
-
-**Solutions:**
-1. Check if `scheduler.Start()` is called in main
-2. Check application logs for errors
-3. Verify gocron package is installed:
-   ```bash
-   go list -m github.com/go-co-op/gocron
-   ```
-
----
-
-## Auto-Setup Script
-
-**Script:** `{project_path}/docs/operations/scripts/setup-scheduler.sh`
-
-```bash
-#!/bin/bash
-# Setup application scheduler
-
-PROJECT_PATH="{project_path}"
-FRAMEWORK="{framework}"
-
-cd $PROJECT_PATH
-
-if [ "$FRAMEWORK" = "laravel" ]; then
-    # Check if scheduler is configured
-    php artisan schedule:list
-    
-    # Add cronjob
-    (crontab -l 2>/dev/null; echo "* * * * * cd $PROJECT_PATH && php artisan schedule:run >> /dev/null 2>&1") | crontab -
-    
-    echo "Laravel scheduler setup completed"
-    
-elif [ "$FRAMEWORK" = "nodejs" ]; then
-    # Install dependencies
-    npm install
-    
-    # Start with PM2
-    pm2 start src/scheduler/index.js --name scheduler
-    pm2 save
-    pm2 startup
-    
-    echo "Node.js scheduler setup completed"
-    
-elif [ "$FRAMEWORK" = "go" ]; then
-    # Build application
-    go build -o app
-    
-    echo "Go scheduler is built into application. Start the application to run scheduler."
-    
-else
-    echo "Unsupported framework: $FRAMEWORK"
-    exit 1
-fi
-```
-
-**Run (auto-setup mode):**
-```bash
-bash {project_path}/docs/operations/scripts/setup-scheduler.sh
-```
-
-**Run (manual-setup mode):**
-```bash
-# Copy commands dari script dan jalankan manual
-```
+| Symptom | Check | Fix |
+|---|---|---|
+| Nothing runs | cron entry present? user exists? | reinstall `/etc/cron.d/{app}`; file mode 644, ends with newline |
+| Runs at wrong hour | app vs server timezone | set app timezone to `TIMEZONE`; document conversion |
+| Runs twice | two servers or two scheduler containers | `onOneServer()` / single replica / leader lock |
+| Overlapping runs | long task + short interval | `withoutOverlapping()` or a lock |

@@ -1,165 +1,73 @@
-# DOCS_MIGRATION_REPORT.md — Laporan Migrasi Dokumentasi
+# DOCS_MIGRATION_REPORT — {Project Name}
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca template ini, lalu BUAT file output di dev-docs/ai/DOCS_MIGRATION_REPORT.md — JANGAN ubah template ini.**
->
-> **Output Location:** `dev-docs/ai/` — **DI LUAR git repo. Safe untuk informasi migration internal.**
+> **Type:** TEMPLATE → output: `dev-docs/ai/DOCS_MIGRATION_REPORT.md`
+> Audit, mapping and status of a documentation migration (`migration/README.md`). Lives outside every repo. No secret values; mention credentials found only by location and key name.
 
----
+## 1. Metadata
 
-## 1. Migration Metadata
+| Item | Value |
+|---|---|
+| Started / finished | {YYYY-MM-DD} / {YYYY-MM-DD} |
+| Scope | {all docs / specific folders} |
+| Sources | {paths, wiki exports, …} |
+| Backup | `backup/old-docs/{YYYY-MM-DD}/` — {n} files, {size} |
 
-| Field | Value |
-|-------|-------|
-| Project | `{nama project}` |
-| Migration Date | `{YYYY-MM-DD HH:mm}` |
-| AI Model | `{model_AI}` |
-| Scope | `{semua docs / specific folder}` |
-| Old Docs Location | `{path ke folder/file docs existing}` |
-| Backup Location | `backup/old-docs/` |
+## 2. Inventory
 
----
-
-## 2. Audit Summary
-
-### File Inventarisasi
-
-| # | File Path | Tipe | Size | Konten Utama | Kualitas | Kategori |
-|---|-----------|------|------|-------------|----------|----------|
-| 1 | `docs/README.md` | .md | {n} KB | {deskripsi} | {baik/sedang/kurang} | {planning/dev-docs/prod-docs/reports/orphan} |
-| 2 | `wiki/api-spec.md` | .md | {n} KB | {deskripsi} | {baik/sedang/kurang} | {planning/dev-docs/prod-docs/reports/orphan} |
-| 3 | `{file}` | {type} | {n} KB | {deskripsi} | {baik/sedang/kurang} | {planning/dev-docs/prod-docs/reports/orphan} |
-
-### Statistik
+| # | Source path | Type | Size | Main content | Quality | Mapped to |
+|---|---|---|---|---|---|---|
+| 1 | `{docs/README.md}` | md | {kB} | {…} | {good / partial / outdated} | {targets or "orphan"} |
 
 | Metric | Value |
-|--------|-------|
-| Total files found | {n} |
-| Files migrated | {n} |
-| Files partially migrated | {n} |
-| Files skipped (not relevant) | {n} |
-| Ambiguities flagged | {n} |
+|---|---|
+| Files found | {n} |
+| Fully migrated | {n} |
+| Partially migrated | {n} |
+| Not relevant / skipped (with reason) | {n} |
+| Questions for owner | {n} |
 
----
+## 3. Mapping
 
-## 3. Content Mapping — Old → New
+| Target | Sources | Extracted | Missing |
+|---|---|---|---|
+| `dev-docs/ai/PROJECT_CONTEXT.md` | {…} | {…} | {…} |
+| `planning/prd.md` | {…} | {…} | {…} |
+| `prod-docs/docs/operations/deployment.md` | {…} | {…} | {…} |
 
-### Planning Output
+## 4. Status per target
 
-| Target File | Source File(s) | Content Extracted | Missing Info |
-|-------------|----------------|--------------------|--------------|
-| `planning/PROJECT_BRIEF.md` | {source} | {apa yg diextract} | {apa yg kurang} |
-| `planning/architecture.md` | {source} | {apa yg diextract} | {apa yg kurang} |
-| `planning/database.md` | {source} | {apa yg diextract} | {apa yg kurang} |
-| `planning/modules.md` | {source} | {apa yg diextract} | {apa yg kurang} |
+| Folder | File | Status |
+|---|---|---|
+| `dev-docs/ai/` | START_HERE, PROJECT_CONFIG, STANDING_RULES, PROJECT_CONTEXT | {done / partial / n/a} |
+| `dev-docs/ai/` | PROJECT_MENTAL_MODEL, MODULE_MAP, CODING_RULES, CURRENT_STATE, TASKS, KNOWN_ISSUES, TECHNICAL_DEBT, VERSION, TEST_ACCOUNTS | {…} |
+| `dev-docs/architecture/` | api-flow, backend-structure, frontend-structure, database, auth-and-access | {…} |
+| `dev-docs/modules/` | {module}/ | {…} |
+| `dev-docs/integrations/` | {service}.md | {…} |
+| `dev-docs/decisions/` | {NNN}-{slug}.md | {…} |
+| `planning/` | {files} | {…} |
+| `prod-docs/` | {files} | {…} |
 
-### dev-docs/ Output
+## 5. Findings
 
-| Target File | Source File(s) | Content Extracted | Missing Info |
-|-------------|----------------|--------------------|--------------|
-| `dev-docs/ai/START_HERE.md` | {source} | {apa yg diextract} | {apa yg kurang} |
-| `dev-docs/ai/PROJECT_CONTEXT.md` | {source} | {apa yg diextract} | {apa yg kurang} |
-| `dev-docs/ai/MODULE_MAP.md` | {source} | {apa yg diextract} | {apa yg kurang} |
-| `dev-docs/ai/CURRENT_STATE.md` | {source} | {apa yg diextract} | {apa yg kurang} |
-| `dev-docs/architecture/*` | {source} | {apa yg diextract} | {apa yg kurang} |
-| `dev-docs/modules/*` | {source} | {apa yg diextract} | {apa yg kurang} |
-| `dev-docs/integrations/*` | {source} | {apa yg diextract} | {apa yg kurang} |
-| `dev-docs/decisions/*` | {source} | {apa yg diextract} | {apa yg kurang} |
+| # | Finding | Action |
+|---|---|---|
+| 1 | {credentials in `{path}` (key names: …)} | moved reference to `prod-docs/credentials/`; rotation recommended |
+| 2 | {docs inside code repo `{apps}/docs/`} | migrated; removal from repo awaits owner approval |
+| 3 | {docs contradict code about …} | code taken as truth; noted in `CURRENT_STATE.md` |
 
-### prod-docs/ Output
+## 6. Orphan content
 
-| Target File | Source File(s) | Content Extracted | Missing Info |
-|-------------|----------------|--------------------|--------------|
-| `prod-docs/AGENTS.md` | {source} | {apa yg diextract} | {apa yg kurang} |
-| `prod-docs/docs/architecture/overview.md` | {source} | {apa yg diextract} | {apa yg kurang} |
-| `prod-docs/docs/tech-stack/*` | {source} | {apa yg diextract} | {apa yg kurang} |
-| `prod-docs/docs/operations/*` | {source} | {apa yg diextract} | {apa yg kurang} |
+| # | Source | Summary | Suggestion |
+|---|---|---|---|
+| 1 | `{file}` | {…} | {keep in backup only / new file / ask owner} |
 
----
+## 7. Questions for the owner
 
-## 4. Migration Status
+1. {question} — recommended answer: {…}
+2. {…}
 
-### Checklist per Folder Output
+## 8. Next steps
 
-#### planning/
-- [ ] `PROJECT_BRIEF.md` — {status: done / partial / n/a}
-- [ ] `prd.md` — {status}
-- [ ] `architecture.md` — {status}
-- [ ] `database.md` — {status}
-- [ ] `modules.md` — {status}
-- [ ] `api-contract.md` — {status}
-- [ ] `wireframe.md` — {status}
-- [ ] `timeline.md` — {status}
-
-#### dev-docs/ai/
-- [ ] `START_HERE.md` — {status}
-- [ ] `PROJECT_CONTEXT.md` — {status}
-- [ ] `PROJECT_MENTAL_MODEL.md` — {status}
-- [ ] `MODULE_MAP.md` — {status}
-- [ ] `AGENTS.md` — {status}
-- [ ] `CODING_RULES.md` — {status}
-- [ ] `CURRENT_STATE.md` — {status}
-- [ ] `TASKS.md` — {status}
-- [ ] `FINAL_SYSTEM_HANDOVER.md` — {status}
-- [ ] `TECHNICAL_DEBT.md` — {status}
-- [ ] `KNOWN_ISSUES.md` — {status}
-- [ ] `VERSION.md` — {status}
-
-#### dev-docs/architecture/
-- [ ] `api-flow.md` — {status}
-- [ ] `backend-structure.md` — {status}
-- [ ] `database.md` — {status}
-- [ ] `frontend-structure.md` — {status}
-
-#### dev-docs/modules/
-- [ ] `{modul_a}/` — {status}
-- [ ] `{modul_b}/` — {status}
-
-#### dev-docs/integrations/
-- [ ] `{service_a}.md` — {status}
-
-#### prod-docs/
-- [ ] `AGENTS.md` — {status}
-- [ ] `docs/architecture/overview.md` — {status}
-- [ ] `docs/tech-stack/*` — {status}
-- [ ] `docs/operations/*` — {status}
-
----
-
-## 5. Gaps & Ambiguities
-
-Content yang tidak bisa dipastikan dan butuh klarifikasi dari human developer:
-
-| # | File Target | Section | Issue | Pertanyaan ke User |
-|---|-------------|---------|-------|--------------------|
-| 1 | `{file}` | `{section}` | `{deskripsi ambiguity}` | `{pertanyaan spesifik}` |
-
-### Orphan Content
-
-Content dari old docs yang tidak bisa di-mapping ke folder output manapun:
-
-| # | Source | Content Summary | Saran |
-|---|--------|----------------|-------|
-| 1 | `{file}` | `{ringkasan}` | `{saran: simpan di backup / buat file baru / minta user clarify}` |
-
----
-
-## 6. Backup Info
-
-| Field | Value |
-|-------|-------|
-| Backup Path | `backup/old-docs/` |
-| Original Location | `{path asli old docs}` |
-| Backup Created | `{YYYY-MM-DD HH:mm}` |
-| Status | Complete |
-
-**Old docs masih ada di lokasi asli.** Folder `backup/old-docs/` adalah copy tambahan untuk safety.
-
----
-
-## 7. Next Steps After Migration
-
-1. **Review oleh human:** user review DOCS_MIGRATION_REPORT.md dan file output yang sudah dibuat
-2. **Clarify ambiguities:** user jawab pertanyaan di section 5
-3. **Fill gaps:** AI isi bagian yang masih kosong setelah mendapat jawaban dari user
-4. **Remove old docs (opsional):** setelah verifikasi, user bisa menghapus folder docs existing (atau biarkan di backup)
-5. **Lanjut development:** setelah dokumentasi terstruktur, AI bisa mulai kerja sesuai skenario normal
+1. Owner reviews this report and the new files.
+2. Agent fills gaps after answers.
+3. Owner decides whether old docs are removed (backup stays).

@@ -1,41 +1,62 @@
-# Maintenance Templates
+# maintenance/ — Yearly Maintenance Contracts
 
-> **Status:** TEMPLATE — Copy folder ini ke `{project-root}/reports/maintenance/{tahun}/` saat project memasuki masa maintenance.
-> **Purpose:** Template KAK, laporan scope, dan SOP backup untuk proyek maintenance tahunan.
+> **Type:** RULE (read-only)
+> **Read when:** `MAINTENANCE_ACTIVE: true` in `dev-docs/ai/PROJECT_CONFIG.md`, or the owner asks to prepare a maintenance scope or report.
 
----
+Many projects are maintained under a yearly contract with a defined scope of work (e.g. Terms of Reference / KAK). These templates turn that contract into a plan, execute it scope by scope, and produce reports the client can accept.
 
-## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
+## 1. Activation
 
-Folder ini adalah template untuk maintenance tahunan. **HANYA digunakan saat `MAINTENANCE_ACTIVE: true`** di `deployment/ssh-access.md`.
+- Active only when `MAINTENANCE_ACTIVE: true` in `PROJECT_CONFIG.md`. When `false`, do not run maintenance scopes or access servers for maintenance unless the owner explicitly asks for a specific task.
+- Server access still follows `SERVER_ACCESS` and the registry in `prod-docs/docs/operations/ssh-access.md` ([template](../ssh-access.md)).
+- The owner switches the flag; record the change in the PROJECT_CONFIG change log.
 
-### Alur Kerja Maintenance
+## 2. Files
 
-1. **Cek `MAINTENANCE_ACTIVE`** — jika false, stop
-2. **Baca KAK** dari `KAK/` — jika belum ada, AI wajib buat draft KAK
-3. **Scope A (wajib): Backup production** — lihat [backup-procedure.md](./backup-procedure.md)
-4. **Scope selanjutnya**: sesuai KAK — di-discover dari kondisi existing project
-5. **Setiap scope selesai** → laporan di `Laporan/scope-{a,b,c,...}-{nama-scope}.md`
-6. **Laporan utama** — gabungan semua scope
+| File | Type | Output |
+|---|---|---|
+| [_template-annual-scope.md](./_template-annual-scope.md) | TEMPLATE | `reports/maintenance/{YYYY}/scope-of-work.md` |
+| [_template-scope-report.md](./_template-scope-report.md) | TEMPLATE | `reports/maintenance/{YYYY}/scope-{a,b,c…}-{slug}.md` |
+| [backup-procedure.md](./backup-procedure.md) | RULE | executed as Scope A every year |
 
-### Template Files
+## 3. Output layout
 
-| File | Untuk | Kapan Dipakai |
-|------|-------|-------------|
-| `_template-kak.md` | Kerangka Acuan Kerja | Copy ke `KAK/kak-maintenance-{project}-{tahun}.md` |
-| `_template-scope.md` | Laporan per scope | Copy untuk setiap scope: `scope-{a,b,c}-{nama-scope}.md` |
-| `backup-procedure.md` | SOP backup production | Dibaca AI saat menjalankan Scope A |
+```
+reports/maintenance/{YYYY}/
+├── scope-of-work.md                         <- yearly scope (from the contract / Terms of Reference)
+├── scope-a-production-backup.md             <- one report per scope
+├── scope-b-{slug}.md
+├── YYYY-MM-DD-maintenance-report.md         <- summary report (Section 5); one per reporting period
+└── assets/                                  <- exported diagrams (PNG) and screenshots
+```
 
-### Aturan Penulisan Laporan (Penting!)
+Day-to-day task reports during maintenance still go to `reports/task/YYYY-MM/` and are referenced from the scope reports.
 
-1. **DILARANG menyebut "AI Agent"** — gunakan "Tim Teknis" atau hilangkan
-2. **DILARANG menyebut brand/merk perangkat** (MacBook, Dell, dll) — gunakan "komputer lokal", "workstation"
-3. **DILARANG mencantumkan path lokal lengkap** — gunakan placeholder: `{path-project-lokal}`, `{path-backup-lokal}`
-4. **DILARANG menyebut SSH config name / IP server** — gunakan istilah generik: "Akses ke server aplikasi"
-5. **DILARANG menyertakan kode Mermaid** di laporan — export ke PNG, simpan di `assets/png/`
-6. **Placeholder gambar** gunakan format:
-   ```markdown
-   <!-- Diagram: Judul Diagram -->
-   <!-- ![Judul Diagram](assets/png/01-nama-file.png) -->
-   ```
-7. **Periode Pelaksanaan** harus sesuai kontrak/anggaran, bukan tanggal eksekusi aktual
+## 4. Workflow
+
+1. Check `MAINTENANCE_ACTIVE`. If `false`: stop.
+2. Read `reports/maintenance/{YYYY}/scope-of-work.md`. If the contract document is in `referensi-data/`, extract the scope from it.
+3. If no scope exists, draft one from `_template-annual-scope.md` based on the current state: versions and end-of-life dates, `prod-docs/` findings, hardening status, open `KNOWN_ISSUES.md` / `TECHNICAL_DEBT.md`. **Scope A is always the production backup.** Mark it `Draft` until the owner approves.
+4. Execute scopes in order. Each scope: plan → backup → execute → verify → scope report.
+5. Write the summary report per reporting period (Section 5).
+6. Close the year: all scopes `Done` or explicitly carried over; owner sets `MAINTENANCE_ACTIVE: false` when the contract ends.
+
+## 5. Summary report structure (`YYYY-MM-DD-maintenance-report.md`)
+
+1. Header: project, contract year, reporting period (as written in the contract), status
+2. Executive summary (5 lines, non-technical)
+3. Scope status table: scope · description · status · report link · date completed
+4. Key results and evidence (backup sizes and checksums, versions before → after, uptime)
+5. Issues, risks and recommendations for next period / next year
+6. Attachments list
+
+## 6. Writing rules for client-facing maintenance reports
+
+Defaults; `STANDING_RULES.md` may override.
+
+1. Name the actor as "the technical team" (or the owner's company); do not name AI tools or agents.
+2. Do not name workstation brands or local paths; use `{local-backup-path}` style placeholders or "local workstation".
+3. Do not include SSH aliases, IP addresses, usernames or any credential; say "the application server", "the database server".
+4. Diagrams: export to PNG in `assets/` and reference the image; do not paste Mermaid source into the report.
+5. The reporting period follows the contract (e.g. budget year months), not the exact execution dates; execution dates go in the evidence section.
+6. Language: `LANGUAGE` from `PROJECT_CONFIG.md`.

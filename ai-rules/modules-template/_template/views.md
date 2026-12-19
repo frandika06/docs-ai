@@ -1,43 +1,30 @@
-# Views — {Nama Modul}
+# Views — {Module Name}
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** TEMPLATE → output: `dev-docs/modules/{module}/views.md`
+> Pages and components, and which UI template parts they use. Update when a page or component changes.
 
-> **Status:** DATA FILE — Update saat view file atau komponen frontend berubah.
+## Pages
 
----
+| Page | File | Template / shared components | Roles |
+|---|---|---|---|
+| List | `{…/index}` | data table, filter dropdowns, status badges | {…} |
+| Form | `{…/form}` | form controls, file upload | {…} |
+| Detail | `{…/show}` | detail card, file preview modal, activity log | {…} |
 
-## View File Registry
+## Template mapping
 
-| File | Purpose | Dependencies |
-|------|---------|-------------|
-| `{index.blade.php}` | Daftar data | DataTables, SweetAlert |
-| `{create.blade.php}` | Form create | `{form_components}` |
-| `{edit.blade.php}` | Form edit | `{form_components}` |
-| `{show.blade.php}` | Detail | — |
+| UI need | Template component | Customised? |
+|---|---|---|
+| {status badge} | `{template path}` | {no / yes: what and why} |
 
----
+## States covered
 
-## Blade Components Used
+| Page | Loading | Empty | Error | No permission |
+|---|---|---|---|---|
+| List | ✅ | ✅ | ✅ | ✅ |
 
-| Component | Purpose |
-|-----------|---------|
-| `{x-modal}` | Modal konfirmasi |
-| `{x-input}` | Form input reusable |
-| `{x-select}` | Dropdown reusable |
+## Scripts
 
----
-
-## JavaScript / Alpine
-
-| File / Inline | Purpose |
-|-------------|---------|
-| `{resources/js/modules/...}` | `{tujuan}` |
-| Inline `@push('scripts')` | `{tujuan}` |
-
----
-
-## View Composer / Shared Data
-
-| Composer | Data | Scope |
-|----------|------|-------|
-| `{NamaComposer}` | `{data_yang_dishare}` | `{view tertentu / semua view}` |
+| File | Purpose | CSP notes |
+|---|---|---|
+| `{resources/js/modules/{module}.js}` | {…} | no inline handlers |

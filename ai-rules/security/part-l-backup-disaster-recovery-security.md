@@ -1,41 +1,46 @@
-# Backup & Disaster Recovery Security (Mandatory)
+# Part L — Backup and Disaster Recovery
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** RULE (read-only)
+> **Read when:** setting up backups, before risky changes or releases, testing restores, decommissioning an application or server.
 
-> **Status:** GUIDANCE — Bagian dari security standard. Lihat [README.md](./README.md) untuk index lengkap.
+Operational backup documentation is written from `operations/` templates into `prod-docs/`; this Part sets the security requirements.
 
-###  Backup Security
+## 1. Requirements
 
-**Requirements:**
-1. **Encryption:** Semua backup WAJIB encrypted (AES-256)
-   ```bash
-   # Example: encrypt database dump
-   mysqldump -u root -p"$DB_PASSWORD" dbname | \
-   openssl enc -aes-256-cbc -salt -pbkdf2 -pass pass:"$BACKUP_KEY" \
-   > backup-$(date +%Y%m%d).sql.enc
-   ```
+| Item | Rule |
+|---|---|
+| Layers | **3-2-1** (3 copies, 2 media, 1 offsite) SHOULD be met. Minimum: **two layers** — automated server-side backup + automated offsite copy (different provider/location). A periodic offline copy (e.g. monthly to an encrypted external drive) is recommended. |
+| Scope | Databases, uploaded files/private storage, `.env` and configuration (stored encrypted, separately from data), TLS/proxy configs |
+| Encryption | Every backup leaving the server is encrypted (e.g. `age`, `gpg`, `restic`/`borg` repository encryption, AES-256). Keys in `prod-docs/credentials/`, never next to the backup. |
+| Access | Backup storage is private; the server's backup credential can write but SHOULD NOT delete (append-only / object lock / separate pruning credential) to survive ransomware |
+| Integrity | Checksums (SHA-256) recorded; backup job alerts on failure or missing run (Part Q) |
+| Retention | Default: 7 daily, 4 weekly, 12 monthly — tune per project and law; document in `prod-docs/` |
+| Restore test | At least one test restore before go-live, then at least quarterly, into an isolated environment; record date, duration and result |
+| Objectives | RPO and RTO agreed with the owner and documented |
 
-2. **Access Control:**
-   - Backup storage: restricted access (IAM roles, not public)
-   - Backup keys: stored in secrets manager (AWS Secrets Manager, HashiCorp Vault)
-   - Backup logs: immutable, append-only
+## 2. Before risky operations
 
-3. **Verification:**
-   - Test restore: monthly (minimal)
-   - Integrity check: checksum verification (SHA-256)
-   - Backup completeness: verify all databases/files included
+A fresh backup (with recorded path, size and checksum) is required before: releases with migrations, data fixes, bulk imports, server upgrades, and decommissioning (`AGENTS.md` 2.4, `workflow/03-release-sop.md`). No backup = no operation.
 
-4. **Storage:**
-   - 3-2-1 rule: 3 copies, 2 different media, 1 offsite
-   - Retention: 30 days daily, 12 months monthly, 7 years yearly (adjust per regulation)
-   - Geographic separation: backup di different region/datacenter
+## 3. Restoring
 
-5. **Disaster Recovery:**
-   - RPO (Recovery Point Objective): max data loss acceptable (e.g., 1 jam)
-   - RTO (Recovery Time Objective): max downtime acceptable (e.g., 4 jam)
-   - DR plan: documented, tested quarterly
-   - Failover: automated jika possible
+- Restores to production need owner approval; first restore to an isolated environment and verify.
+- Restored copies outside production follow Part K masking rules.
+
+## 4. Decommissioning
+
+1. Final structured backup (database + files + config), encrypted, verified by a test restore.
+2. Record location, retention end date and key reference in `prod-docs/`.
+3. Only then drop databases/storage — with explicit owner approval.
+
+## 5. Example
+
+```bash
+# Database dump, compressed and encrypted to a public key (no secret on the command line)
+mysqldump --defaults-extra-file=/etc/{app}/backup.cnf --single-transaction {db} \
+  | gzip | age -r "$BACKUP_AGE_RECIPIENT" > /var/backups/{app}/{db}-$(date +%F).sql.gz.age
+sha256sum /var/backups/{app}/{db}-$(date +%F).sql.gz.age >> /var/backups/{app}/SHA256SUMS
+```
 
 ---
-
-Kembali ke [Index](./README.md)
+Back to [Security Baseline](./README.md)

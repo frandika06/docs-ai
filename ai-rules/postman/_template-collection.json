@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "{Project Name} — {API Scope}",
-    "description": "# {Project Name} API Collection\n\n{1-2 kalimat deskripsi API ini}\n\n## Auth\n\nSemua endpoint (kecuali login) memerlukan Bearer token.\n\n## Base URL\n\n`{{base_url}}` — dikonfigurasi di environment.\n\n## Rate Limit\n\n{rate limit info}",
+    "description": "# {Project Name} API\n\n{1-2 sentences describing the API.}\n\nTEMPLATE -> output: dev-docs/postman/{project}-api.postman_collection.json\n\n## Auth\nAll endpoints except login require a Bearer token. Run Auth > Login first; the token is stored in the environment at runtime.\n\n## Base URL\n`{{base_url}}` from the selected environment.\n\n## Conventions\nIDs are UUIDs. Errors use { error: { code, message, details, request_id } }. See DEVELOPER_GUIDE.md.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -17,16 +17,24 @@
   "item": [
     {
       "name": "Auth",
-      "description": "Authentication endpoints — login, profile, logout",
+      "description": "Authentication: login, current user, logout",
       "item": [
         {
           "name": "Login",
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -34,8 +42,15 @@
             },
             "url": {
               "raw": "{{base_url}}/api/v1/auth/login",
-              "host": ["{{base_url}}"],
-              "path": ["api", "v1", "auth", "login"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
             }
           },
           "event": [
@@ -54,16 +69,26 @@
           ]
         },
         {
-          "name": "Profile",
+          "name": "Me",
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "url": {
-              "raw": "{{base_url}}/api/v1/auth/profile",
-              "host": ["{{base_url}}"],
-              "path": ["api", "v1", "auth", "profile"]
+              "raw": "{{base_url}}/api/v1/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
             }
           }
         },
@@ -72,35 +97,60 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "url": {
               "raw": "{{base_url}}/api/v1/auth/logout",
-              "host": ["{{base_url}}"],
-              "path": ["api", "v1", "auth", "logout"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
             }
           }
         }
       ]
     },
     {
-      "name": "{Modul 1}",
-      "description": "{deskripsi modul}",
+      "name": "{Module}",
+      "description": "{module description}",
       "item": [
         {
           "name": "List {Resource}",
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "url": {
               "raw": "{{base_url}}/api/v1/{prefix}?page=1&per_page=20",
-              "host": ["{{base_url}}"],
-              "path": ["api", "v1", "{prefix}"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "{prefix}"
+              ],
               "query": [
-                { "key": "page", "value": "1" },
-                { "key": "per_page", "value": "20" }
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "20"
+                }
               ]
             }
           }
@@ -110,12 +160,22 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "url": {
               "raw": "{{base_url}}/api/v1/{prefix}/{{id}}",
-              "host": ["{{base_url}}"],
-              "path": ["api", "v1", "{prefix}", "{{id}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "{prefix}",
+                "{{id}}"
+              ]
             }
           }
         },
@@ -124,8 +184,14 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -133,18 +199,30 @@
             },
             "url": {
               "raw": "{{base_url}}/api/v1/{prefix}",
-              "host": ["{{base_url}}"],
-              "path": ["api", "v1", "{prefix}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "{prefix}"
+              ]
             }
           }
         },
         {
           "name": "Update {Resource}",
           "request": {
-            "method": "PUT",
+            "method": "PATCH",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -152,8 +230,15 @@
             },
             "url": {
               "raw": "{{base_url}}/api/v1/{prefix}/{{id}}",
-              "host": ["{{base_url}}"],
-              "path": ["api", "v1", "{prefix}", "{{id}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "{prefix}",
+                "{{id}}"
+              ]
             }
           }
         },
@@ -162,23 +247,26 @@
           "request": {
             "method": "DELETE",
             "header": [
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "url": {
               "raw": "{{base_url}}/api/v1/{prefix}/{{id}}",
-              "host": ["{{base_url}}"],
-              "path": ["api", "v1", "{prefix}", "{{id}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "{prefix}",
+                "{{id}}"
+              ]
             }
           }
         }
       ]
-    }
-  ],
-  "variable": [
-    {
-      "key": "base_url",
-      "value": "{{base_url}}",
-      "type": "string"
     }
   ]
 }

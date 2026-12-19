@@ -1,140 +1,91 @@
-# START_HERE
+# START_HERE — {Project Name}
 
-> **Status:** GUIDANCE + DATA FILE — AI mengisi data project, tapi TIDAK mengubah instruksi di bawah "---" divider.
-> **Purpose:** Titik masuk pertama untuk AI agent. Dibaca pertama kali saat onboarding.
+> **Type:** TEMPLATE → output: `dev-docs/ai/START_HERE.md`
+> The onboarding page for any agent new to this project. Keep it short (<= 120 lines): facts, reading order, current priorities, safety notes. Details live in the files it points to.
+> Update when: project setup or adoption, a new code folder, a change of stack or architecture, or when priorities shift.
 
----
+## 1. Reading order
 
-## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
+Every session (same order as `ai-rules/AGENTS.md` 0.1):
 
-**What to CREATE in output folder:** Ini adalah halaman onboarding untuk AI agent baru. Setelah menganalisis repository, AI WAJIB mengBUAT section di bawah ini di FILE OUTPUT (bukan di template ini):
-1. **Best reading order** — urutan baca file dokumentasi agar agent baru paham project secepat mungkin
-2. **Repository quick facts** — fakta penting dalam format tabel
-3. **High-priority current work** — apa yang sedang dikerjakan sekarang
-4. **Safety notes** — hal-hal yang harus dihindari
+1. `AGENTS.md` (project root)
+2. `dev-docs/ai/STANDING_RULES.md`
+3. `dev-docs/ai/PROJECT_CONFIG.md`
+4. this file, then `dev-docs/ai/CURRENT_STATE.md`
+5. `ai-rules/AGENTS.md`
+6. only the `ai-rules/` sections the task needs
 
-###  Onboarding Mode: Project Baru vs Adopsi
+When the task needs more context, read only what is relevant:
 
-**Lihat apakah `planning/`, `revamp/`, dan `planning/PROJECT_BRIEF.md` ada di root project.**
+| Need | File |
+|---|---|
+| What the system is, stack, UI template | `dev-docs/ai/PROJECT_CONTEXT.md` |
+| How to think about the code | `dev-docs/ai/PROJECT_MENTAL_MODEL.md` |
+| Where a module lives in code | `dev-docs/ai/MODULE_MAP.md` → `dev-docs/modules/{module}/README.md` |
+| Project-specific conventions | `dev-docs/ai/CODING_RULES.md` |
+| Active work, HOLD items | `dev-docs/ai/TASKS.md` |
+| Known problems and debt | `dev-docs/ai/KNOWN_ISSUES.md`, `dev-docs/ai/TECHNICAL_DEBT.md` |
+| Request flow, structure, database | `dev-docs/architecture/` |
+| External services | `dev-docs/integrations/README.md` |
+| Why something was decided | `dev-docs/decisions/`, `planning/decisions-log.md` |
+| Who asked for what | `planning/requests-log.md` |
+| Test accounts | `dev-docs/ai/TEST_ACCOUNTS.md` |
+| Version and release history | `dev-docs/ai/VERSION.md`, `dev-docs/CHANGELOG.md` |
+| Servers and operations | `prod-docs/` (if present and permitted by `SERVER_ACCESS`) |
 
-| Kondisi | Mode | Yang Dilakukan AI |
-|---------|------|------------------|
-| `planning/` ada tapi kosong, tidak ada `PROJECT_BRIEF.md` | **New (Interaktif)** | AI WAJIB bertanya ke user (lihat Mode B di bawah) |
-| `planning/PROJECT_BRIEF.md` sudah terisi | **New via Brief** | Baca brief → isi planning + dev-docs/ai → mulai coding |
-| `planning/` terisi + `revamp/` ada | **Revamp** | Baca planning + revamp docs dulu, baru mulai coding |
-| Hanya `dev-docs/` ada | **Adopsi** | AI WAJIB lakukan onboarding analysis 10-step |
-
-### Mode A: New via PROJECT_BRIEF (Brief sudah ada)
-
-Jika `planning/PROJECT_BRIEF.md` sudah terisi (user mengisi manual), AI WAJIB:
-
-1. **Baca `planning/PROJECT_BRIEF.md`**
-2. **Isi semua `planning/*.md`** + **`dev-docs/ai/*.md`** berdasarkan brief
-3. **Konfirmasi ke user** — tampilkan ringkasan, minta approval
-4. **Mulai coding** setelah approve
-
-### Mode B: New Interaktif (Brief belum ada — AI WAJIB bertanya!)
-
-Jika `planning/` ada, file planning masih template kosong, dan **tidak ada `PROJECT_BRIEF.md`**, AI WAJIB:
-
-1. **Deteksi:** Tidak ada brief. Jangan langsung isi planning — tanya dulu.
-2. **Ajukan pertanyaan interaktif** satu per satu berdasarkan template brief (13 section). Mulai dari yang paling penting:
-   - **Vision:** "Apa produk ini? Untuk siapa? Masalah apa yang diselesaikan? Ada pain points spesifik?"
-   - **Tech Stack:** "Monolith atau fullstack? Framework BE? Framework FE? DB? Cache/queue/storage?"
-   - **MVP Features:** "Fitur apa saja yang HARUS ada di rilis pertama? Sebutkan semua."
-   - **Non-Goals:** "Apa yang TIDAK dibangun di Phase 1? (Ini penting untuk cegah scope creep)"
-   - **User Roles & Permissions:** "Siapa user-nya? Role apa saja? Level aksesnya?"
-   - **Business Rules:** "Ada aturan bisnis yang harus di-enforce sistem? (Format JIKA...MAKA...)"
-   - **Key Workflows:** "Ada flow utama? Bisa deskripsikan langkah-langkahnya?"
-   - **Integrations:** "Ada koneksi ke layanan eksternal? API pihak ketiga?"
-   - **Architecture Decisions:** "Ada keputusan arsitektur yang sudah dipikirkan? (contoh: provider-agnostic, modular monolith)"
-   - **Success Criteria:** "Bagaimana kita tahu project ini sukses? Metrik apa yang diukur?"
-   - **Timeline & Constraints:** "Target rilis? Estimasi user? Budget constraints?"
-   - **Final Goal:** "Apa north star / tujuan akhir project ini?"
-3. **Jangan tanya semua sekaligus** — 2-3 pertanyaan per round, tunggu jawaban user, baru lanjut
-4. **Tulis `planning/PROJECT_BRIEF.md`** dari jawaban user — lengkap 13 section
-5. **Lanjutkan** ke Mode A — isi semua planning + dev-docs/ai dari brief yang baru dibuat
-6. **Konfirmasi ke user** — tampilkan ringkasan planning yang sudah diisi, minta approval
-
-AI **TIDAK BOLEH** langsung mengisi planning tanpa brief atau tanpa bertanya.
-AI **BOLEH** mengimprovisasi detail teknis saat mengisi planning dari brief — brief adalah arahan, planning adalah elaborasi.
-
-### Mode Adopsi: Onboarding Analysis (Wajib!)
-
-Jika project ini adalah project existing yang baru di-adopsi ke vibe coding (tidak ada `planning/`, tidak ada `revamp/`), AI WAJIB melakukan onboarding analysis SEBELUM menulis kode apapun:
-
-1. **Baca seluruh codebase** — pahami struktur direktori, entry point, routing, middleware
-2. **Isi `PROJECT_CONTEXT.md`** — deklarasi project type (monolith/fullstack), stack, database topology, source structure
-3. **Isi `PROJECT_MENTAL_MODEL.md`** — pola arsitektur, request execution, UI pattern, risk hotspots
-4. **Isi `MODULE_MAP.md`** — mapping setiap modul ke file kode aktual
-5. **Isi semua file `architecture/`** — api-flow, backend-structure, frontend-structure, database
-6. **Isi `CODING_RULES.md`** — ekstrak konvensi coding dari kode yang SUDAH ada
-7. **Isi `CURRENT_STATE.md`** — snapshot kondisi existing: module maturity, QA state
-8. **Isi `TECHNICAL_DEBT.md`** — code smell yang ditemukan, risky areas
-9. **Buat folder `modules/{modul}/`** — dokumentasikan setiap modul dengan struktur split-per-concern
-10. **Isi `AGENTS.md`** — aturan coding spesifik project, branch policy
-
-Setelah onboarding selesai, AI baru boleh mulai coding task.
-
-**When to update:**
-- Pertama kali setup project (new atau adopsi)
-- Saat ada modul besar baru
-- Saat ada perubahan arsitektur fundamental
-- Saat pivot produk
-
----
-
-## Quick Facts
+## 2. Quick facts
 
 | Item | Value |
-|------|-------|
-| Repository | `{nama_repository}` |
-| Project Type | `{Monolith / Fullstack}` |
-| Git Location | `{apps/ | backend/ + frontend/}` |
-| Stack | `{backend_framework} + {frontend_framework}` |
-| DB | `{database_type}` |
-| Branch dev | `{nama_branch_dev}` |
-| Branch main | `main` |
-| Testing | `{test_framework}` |
+|---|---|
+| `PROJECT_TYPE` | `{monolith / fullstack / server-ops / docs-only}` |
+| Code folders (repos) | `{apps/}` or `{backend/, frontend/}`; extras: `{mobile/, sites/{site}/ or none}` |
+| Stack | {e.g. Laravel 12 + Livewire 3 + MariaDB 11 + Redis} |
+| UI template / framework | {name + version, or framework} |
+| Branches | `dev` (work) · `main` (production) · policy: `BRANCH_POLICY` = {strict / flexible} |
+| Local URL | `LOCAL_URL` from `PROJECT_CONFIG.md` |
+| Staging / production | {URLs or "not yet"} |
+| Tests / lint / build | `TEST_CMD` / `LINT_CMD` / `BUILD_CMD` |
+| Languages | docs/chat: `LANGUAGE`; UI: `UI_LANGUAGES` |
+| Current version | {from `VERSION.md`} |
+| Source documents | `referensi-data/` (read-only) — index: `referensi-data/README.md` |
+
+## 3. Current priorities
+
+1. {priority} — {one line}
+2. {priority} — {one line}
+3. {priority} — {one line}
+
+Full list: `TASKS.md`.
+
+## 4. Safety notes
+
+- {e.g. Module X shares tables with a legacy system — read `dev-docs/integrations/legacy-x.md` before changing schema.}
+- {e.g. Production is used for exams on weekdays — see `RELEASE_FREEZE`.}
+- {e.g. Never run the demo seeder outside local/staging.}
 
 ---
 
-## Recommended Reading Order
+## Appendix — onboarding modes (instructions for the agent creating this file)
 
-Untuk memahami codebase ini, baca dengan urutan:
+Detect the situation in the project root, then follow the matching mode. Remove this appendix from the output once onboarding is done.
 
-1. `PROJECT_CONTEXT.md` — Overview sistem dan stack
-2. `PROJECT_MENTAL_MODEL.md` — Cara berpikir tentang codebase ini
-3. `MODULE_MAP.md` — Mapping modul ke kode
-4. `../architecture/api-flow.md` — Flow request
-5. `../architecture/backend-structure.md` — Struktur backend
-6. `../architecture/database.md` — Arsitektur database
-7. `../architecture/frontend-structure.md` — Struktur frontend
-8. `CURRENT_STATE.md` — Kondisi terkini development
-9. `TASKS.md` — Task aktif dan prioritas
-10. `KNOWN_ISSUES.md` — Issue yang diketahui
-11. `TECHNICAL_DEBT.md` — Utang teknis
-12. `VERSION.md` — Versi saat ini dan rekomendasi versi rilis
-13. `../deployment/git-remote.md` — Repository access dan deploy setup
-14. `../decisions/` — ADR untuk keputusan arsitektur
-15. `../modules/` — Dokumentasi per modul
+| Situation | Mode |
+|---|---|
+| No `planning/PROJECT_BRIEF.md`, no code | **New — interview** |
+| `planning/PROJECT_BRIEF.md` filled, no code | **New — from brief** |
+| `old_apps/` or `revamp/` present, or owner says revamp/merger/fork | **Revamp** (`ai-rules/revamp-templates/`) |
+| Code exists, no `dev-docs/` | **Adoption** |
+| Code exists with unstructured docs (docs/, wiki, scattered .md) | **Docs migration** (`ai-rules/migration/`) |
 
----
+**New — interview.** Ask 2–3 questions per round following `planning-templates/_PROJECT_BRIEF_TEMPLATE.md` (vision → type and stack → UI template → features → out of scope → roles → business rules → workflows → integrations → success criteria → timeline), each with a recommended answer. Write `planning/PROJECT_BRIEF.md`, then continue as "from brief".
 
-## High-Priority Current Work
+**New — from brief.** Produce `planning/*` and `dev-docs/ai/*` from the brief. Show the owner a short summary; start building after approval. You MAY elaborate technical detail; you MUST NOT add scope.
 
-**Deskripsikan di sini — AI saat onboarding akan mengisi:**
-
-- `{prioritas_1}` — `{deskripsi singkat}`
-- `{prioritas_2}` — `{deskripsi singkat}`
-- `{prioritas_3}` — `{deskripsi singkat}`
-
----
-
-## Safety Notes for Agents
-
-**Isi oleh AI setelah analisis risiko codebase:**
-
-- `{catatan_keamanan_1}`
-- `{catatan_keamanan_2}`
-- `{catatan_keamanan_3}`
+**Adoption.** Before any code change:
+1. Map the code: structure, entry points, routes, middleware, modules, tests.
+2. Fill `PROJECT_CONFIG.md` (type, folders, commands, `LOCAL_URL`) and create an empty `STANDING_RULES.md`.
+3. Fill `PROJECT_CONTEXT.md`, `PROJECT_MENTAL_MODEL.md`, `MODULE_MAP.md`, `CODING_RULES.md` (conventions already in the code).
+4. Fill `dev-docs/architecture/*` and `dev-docs/modules/{module}/` (index first, aspects as needed).
+5. Fill `CURRENT_STATE.md`, `TASKS.md`, `KNOWN_ISSUES.md`, `TECHNICAL_DEBT.md`; check the baseline (UUID, soft delete, audit, throttling, secrets) and record gaps as debt, not silent rewrites.
+6. Backfill `commit-logs/` from `git log` for at least the last 30 days.
+Mark anything not verified at runtime as **Assumption (from code reading)**.

@@ -1,48 +1,26 @@
-# KNOWN_ISSUES
+# KNOWN_ISSUES — {Project Name}
 
-> **Status:** DATA FILE — AI WAJIB mengupdate saat ada issue baru atau issue terselesaikan.
-> **Purpose:** Catatan issue yang diketahui. Mencegah agent berikutnya mengulang debug yang sama.
+> **Type:** TEMPLATE → output: `dev-docs/ai/KNOWN_ISSUES.md`
+> Open problems, so the next agent does not debug the same thing twice. Keep open issues plus those resolved in the last 14 days; move older resolved rows to `RESOLVED.md` (template: `ai-rules/dev-docs-ai-templates/RESOLVED-template.md`). An issue that needs more than a paragraph gets its own file `dev-docs/ai/issues/YYYY-MM-DD-{slug}.md`.
+> Update (T2): when an issue is found, changes status, or is resolved.
+> Never paste secrets, tokens or personal data in reproduction steps.
 
----
+## Open
 
-## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
+| ID | Found | Repo | Area | Issue | Impact | Status | Workaround |
+|---|---|---|---|---|---|---|---|
+| ISS-007 | {YYYY-MM-DD} | {apps} | `{module}` | {…} | {LOW / MED / HIGH / CRITICAL} | {INVESTIGATING / WORKAROUND / WAITING_FIX / HOLD} | {…} |
 
-**What to CREATE in output folder:** Tracking board untuk semua issue teknis. Bukan pengganti Jira/GitHub Issues — catatan internal untuk konteks development.
+For `HOLD`, write `waiting_for` and `since` in the Workaround column.
 
-###  CRITICAL: Anti-Monster Rule
+## Resolved (last 14 days)
 
-**DILARANG** menumpuk semua issue di satu file. Hanya issue **OPEN** yang dicatat di sini. Issue yang sudah **Resolved >2 minggu** → pindahkan ke arsip. Detail issue yang kompleks → file terpisah.
+| ID | Resolved | Fix | Commit |
+|---|---|---|---|
+| ISS-005 | {YYYY-MM-DD} | {…} | `{hash}` |
 
-| File | Isi |
-|------|-----|
-| `KNOWN_ISSUES.md` | Hanya issue OPEN (Investigating, Known Workaround, Waiting Fix) |
-| `RESOLVED.md` | Issue yang sudah resolved — referensi historis |
-| `issues/{YYYY-MM-DD}-{slug}.md` | Detail issue kompleks (jika butuh >1 paragraf) |
+After fixing a bug, search for the same pattern in other modules and note the result here.
 
-**When to update:**
-- Saat menemukan issue baru
-- Saat issue terselesaikan → pindahkan ke `RESOLVED.md` setelah 2 minggu stabil
-- Saat ada uncertainty yang perlu ditandai
+## Unverified
 
----
-
-## Open Issues
-
-| # | Area | Issue | Impact | Status |
-|---|------|-------|--------|--------|
-| 1 | `{modul/komponen}` | `{deskripsi}` | `{LOW/MED/HIGH/CRIT}` | `{Investigating / Known Workaround / Waiting Fix}` |
-
----
-
-## Uncertainty Markers
-
-**Hal-hal yang belum jelas dan perlu investigasi lebih lanjut:**
-
-- Assumption based on repository analysis: `{asumsi — contoh: "belum ada CI pipeline terpusat."}`
-- `{ketidakpastian_lain}`
-
----
-
-## Resolved Issues
-
-Lihat [RESOLVED.md](./RESOLVED.md) untuk daftar issue yang sudah di-resolve.
+- Assumption (from code reading): {e.g. "no automated backup verification exists"}

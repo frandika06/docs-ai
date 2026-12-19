@@ -1,44 +1,34 @@
-# Services — {Nama Modul}
+# Services — {Module Name}
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** TEMPLATE → output: `dev-docs/modules/{module}/services.md`
+> Business logic lives here. Update when a service, business rule or transaction boundary changes.
 
-> **Status:** DATA FILE — Update saat service class atau business logic berubah.
+## Registry
 
----
+| Service / action | Path | Responsibility |
+|---|---|---|
+| `{Service}` | `{app/Modules/{Module}/Services/…}` | {…} |
 
-## Service Registry
+## Methods
 
-| Service | Location | Purpose |
-|---------|----------|---------|
-| `{NamaService}` | `{app/Services/...}` | `{tanggung jawab}` |
+| Method | Purpose | Side effects |
+|---|---|---|
+| `{create()}` | {…} | {audit entry, event, queued notification} |
 
----
+## Business rules
 
-## Method Details
-
-### {NamaService}
-
-**Path:** `{app/Services/Modules/NamaModul/NamaService.php}`
-
-| Method | Purpose | Side Effects |
-|--------|---------|-------------|
-| `{method}()` | `{deskripsi}` | `{event dispatch / queue job / log / email}` |
-
----
-
-## Business Rules
-
-**Aturan bisnis yang di-enforce di service layer:**
-
-- `{aturan_1}`
-- `{aturan_2}`
-
----
+| Rule | Enforced in | Source |
+|---|---|---|
+| IF {condition} THEN {result} | `{method}` | {`referensi-data/…`, DEC-xxx} |
 
 ## Transactions
 
-**Method yang menggunakan DB transaction:**
+| Method | Scope | Rolls back on |
+|---|---|---|
+| `{method()}` | {whole method / part} | {exception types} |
 
-| Method | Transaction Scope | Rollback On |
-|--------|-----------------|------------|
-| `{method}()` | `{seluruh method / partial}` | `{exception type}` |
+## Settings used
+
+| Setting / master data | Where configured | Default |
+|---|---|---|
+| `{setting}` | {admin settings page} | {…} |

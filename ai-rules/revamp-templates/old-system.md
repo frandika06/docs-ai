@@ -1,108 +1,74 @@
-# Old System Audit — {Nama Project Lama}
+# Legacy System Audit — {Legacy System Name}
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** TEMPLATE → output: `revamp/old-system.md` (one per source system in a merger: `revamp/old-system-{name}.md`)
+> What the existing system does and how, written before new code. Sources: code in `old_apps/{name}/` (read-only), database dump in `backup/db/` (never in a repo), stakeholder material in `referensi-data/`.
+> Record facts only; anything not verified by running the system is marked **Assumption (from code reading)**. No credentials, hostnames or personal data.
 
-> **Status:** PLANNING — Analisis sistem yang sudah ada. Dokumentasikan SEBELUM menulis kode baru.
-> **Purpose:** Pahami apa yang sudah berjalan — fitur, arsitektur, database, pain points. Ini acuan untuk `gap-analysis.md`.
+## 1. Identity
 
----
+| Item | Value |
+|---|---|
+| Name | {…} |
+| Built / last major change | {YYYY} / {YYYY} |
+| Code location | `old_apps/{name}/` |
+| Database dump | `backup/db/{name}-{YYYY-MM-DD}.sql.gz` ({size}) |
+| Type | {monolith / fullstack / other} |
+| Still in production | {yes / no}; users: {approx.} |
 
-## 1. System Identity
+## 2. Stack
 
-| Item | Detail |
-|------|--------|
-| Nama Sistem | `{nama}` |
-| Tahun Dibangun | `{YYYY}` |
-| URL Production | `{url}` |
-| Repository | `{path atau url}` |
-| Project Type | `{Monolith / Fullstack / lainnya}` |
+| Layer | Technology | Version | Supported upstream |
+|---|---|---|---|
+| Backend | {…} | {…} | ✅ / ❌ |
+| Frontend | {…} | {…} | |
+| Database | {…} | {…} | |
+| Runtime / web server | {…} | {…} | |
 
----
+## 3. Features
 
-## 2. Tech Stack (Old)
+| # | Module / feature | Used | Users | Pain level | Notes |
+|---|---|---|---|---|---|
+| 1 | {…} | {active / rarely / unused} | {roles} | {low / med / high} | {…} |
 
-| Layer | Technology | Version |
-|-------|-----------|---------|
-| Backend | `{Laravel, CodeIgniter, dll}` | `{versi}` |
-| Frontend | `{Blade, jQuery, Vue, dll}` | `{versi}` |
-| Database | `{MySQL, PostgreSQL}` | `{versi}` |
-| Web Server | `{Nginx, Apache}` | |
-| PHP / Runtime | `{versi}` | |
+## 4. Data
 
----
+| Table | Rows (approx.) | Critical | PII | Notes |
+|---|---|---|---|---|
+| `{table}` | {…} | ✅ | ✅ / ❌ | {ID type, encoding issues, orphan rows} |
 
-## 3. Module / Feature Inventory
+Total size: {…}. Character set / collation: {…}. ID style: {integer auto-increment / other}.
 
-| # | Module | Status | User Count | Pain Level | Notes |
-|---|--------|--------|-----------|-----------|-------|
-| 1 | `{nama_modul}` | `{Active / Deprecated}` | `{estimasi}` | `{Low/Med/High}` | `{masalah}` |
+## 5. Architecture
 
-**Pain Level:** Low = berfungsi baik, High = banyak keluhan / sering bug
+{Pattern, directory layout summary, where business logic lives, background jobs, cron.}
 
----
+| Dependency | Version | Purpose | Replace with |
+|---|---|---|---|
+| {…} | {…} | {…} | {…} |
 
-## 4. Database Inventory
+## 6. Security findings
 
-| Table | Rows (approx) | Size | Critical? | Notes |
-|-------|-------------|------|----------|-------|
-| `{users}` | `{jumlah}` | `{ukuran}` | ✅ | |
-| `{tabel_lain}` | `{jumlah}` | `{ukuran}` | | |
+| Finding | Severity | Note for the new system |
+|---|---|---|
+| {e.g. MD5 password hashes} | High | force reset / rehash on first login |
+| {e.g. uploads publicly reachable} | High | private storage + authorised route |
 
-**Total DB size:** `{ukuran}`
+## 7. Integrations
 
----
+| Integration | Type | Critical | Notes |
+|---|---|---|---|
+| {…} | {API / SMTP / SSO / file drop} | ✅ / ❌ | {…} |
 
-## 5. Architecture (Old)
+## 8. Pain points and reasons for the revamp
 
-### Pattern
+| # | Pain point | Impact | Priority |
+|---|---|---|---|
+| 1 | {…} | {…} | {…} |
 
-`{MVC monolith, modular monolith, dll}`
+Why rebuild rather than refactor: {…}
 
-### Directory Structure
+## 9. Users and stakeholders
 
-```
-apps/
-├── app/
-│   ├── Http/Controllers/
-│   ├── Models/
-│   └── ...
-├── resources/views/
-├── routes/
-└── database/
-```
-
-### Key Dependencies
-
-| Package | Version | Purpose | Masih Supported? |
-|---------|---------|---------|----------------|
-| `{package}` | `{versi}` | `{tujuan}` | ✅ / ❌ |
-
----
-
-## 6. Pain Points & Reason for Revamp
-
-| # | Pain Point | Impact | Priority |
-|---|-----------|--------|----------|
-| 1 | `{masalah}` | `{dampak}` | `{High/Med/Low}` |
-
-**Kenapa revamp (bukan refactor):**
-- `{alasan — contoh: "Laravel versi lama tidak didukung, sulit upgrade"}`
-- `{alasan — contoh: "Ingin pisah BE dan FE untuk scalability"}`
-- `{alasan — contoh: "Framework tidak cocok untuk use case baru"}`
-
----
-
-## 7. Integration Points (Existing)
-
-| Integration | Type | Critical? | Notes |
-|-----------|------|----------|-------|
-| `{payment gateway}` | API | ✅ | `{catatan}` |
-| `{email service}` | SMTP | | `{catatan}` |
-
----
-
-## 8. Users & Stakeholders
-
-| Role | Jumlah | Kebutuhan Kritis |
-|------|--------|----------------|
-| `{role}` | `{estimasi}` | `{kebutuhan}` |
+| Role | Count | Critical needs |
+|---|---|---|
+| {…} | {…} | {…} |

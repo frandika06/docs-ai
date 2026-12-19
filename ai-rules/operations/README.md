@@ -1,228 +1,85 @@
-# Operations Documentation — Server Setup & Maintenance
+# operations/ — Operations Documentation and Deploy Material
 
-> **Status:** WAJIB untuk semua project yang memiliki fitur requiring server setup (queue, scheduler, cronjob, backup, dll)
-> **Purpose:** Dokumentasi teknis operasional yang harus di-setup di server production agar aplikasi berjalan dengan benar.
+> **Type:** RULE (read-only)
+> **Read when:** you build or change anything that needs setup on a server: queue workers, scheduler, cron, process manager, backup, monitoring, health check, TLS renewal, log rotation, webhooks, websockets.
 
----
+A feature that needs server setup is not done until its operations material exists. Write it in the same batch as the feature.
 
-## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
+## 1. Where things go
 
-###  CRITICAL: Operations Documentation is Mandatory
+| What | Location | In git? |
+|---|---|---|
+| Operations **documentation** (what, why, how to install, verify, troubleshoot) | `prod-docs/docs/operations/{topic}.md` | No (root output folder) |
+| Config files and scripts that must **ship with the code** (supervisor/systemd units, cron file, nginx vhost, logrotate, backup and deploy scripts) | `{apps}/deploy/{kind}/` | Yes |
+| Short DevOps entry point for that folder | `{apps}/deploy/README.md` | Yes |
+| Secret values | server `.env` / secret store; documented copies only in `prod-docs/credentials/` | No |
 
-Setiap kali AI membuat fitur yang **butuh setup di server**, AI **WAJIB** membuat dokumentasi operations yang lengkap.
+The old location `{apps}/docs/operations/` is removed. If you find it in an existing repo, move configs/scripts to `{apps}/deploy/` and documentation to `prod-docs/docs/operations/`, in one commit, and note it in the report.
 
-**Fitur yang WAJIB punya dokumentasi operations:**
-- Queue worker (Redis, RabbitMQ, SQS)
-- Scheduler / Cronjob (daily cleanup, report generation, dll)
-- Supervisor / Process manager
-- Database backup script
-- SSL certificate renewal
-- Log rotation
-- Third-party service integration (webhook, API callback)
-- Health check endpoint
-- Monitoring setup (Prometheus, Grafana)
-- Cache warming / preloading
-- File storage sync (S3, MinIO)
-- Email queue / notification worker
-- WebSocket server
-- Real-time event processor
+### `{apps}/deploy/` layout
 
-### Kapan Dokumentasi Dibuat?
-
-**AI WAJIB membuat dokumentasi operations saat:**
-1. Membuat fitur baru yang butuh background process
-2. Menambahkan scheduler / cronjob
-3. Setup queue worker
-4. Integrasi dengan third-party service
-5. Membuat script backup / maintenance
-6. Konfigurasi server (supervisor, nginx, systemd)
-
-### Dimana Dokumentasi Disimpan?
-
-> **PERINGATAN LOKASI — BACA SEBELUM MEMBUAT DOKUMENTASI:**
-> - Folder operations `{apps|backend|frontend}/docs/operations/` adalah **PENGECUALIAN KHUSUS** — HANYA untuk config server (supervisor, systemd, cronjob) yang harus ship bersama kode.
-> - **SECURITY BOUNDARY:** File di `{apps}/docs/operations/` berada DI DALAM git repo dan WILL di-push ke GitHub. **DILARANG menulis credential aktual** (password, token, API key, SSH key, database username, connection string, server IP). Gunakan referensi ke `.env` atau `prod-docs/`.
-> - File ini (`ai-rules/operations/README.md`) dan template di `_templates/` berada di **IMMUTABLE `ai-rules/`** — AI HANYA MEMBACA.
-> - `dev-docs/`, `planning/`, `AGENTS.md` **TETAP di PROJECT ROOT sejajar dengan `apps/`** — JANGAN PERNAH dipindahkan ke dalam `apps/`.
-
-**Struktur folder (DI DALAM folder kode — HANYA untuk operations output):**
 ```
-{apps|backend|frontend}/
-├── docs/
-│   └── operations/
-│       ├── README.md              ← Overview (isi AI)
-│       ├── supervisor/            ← Config supervisor
-│       ├── cronjobs/              ← Cronjob setup
-│       ├── scripts/               ← Script operasional
-│       ├── systemd/               ← Systemd service files
-│       └── monitoring/            ← Monitoring setup
+{apps}/deploy/
+├── README.md                    <- what is here, how to install, link "see prod-docs" (no hosts, IPs or secrets)
+├── nginx/{app}.conf
+├── supervisor/{app}-worker.conf     (or systemd/{app}-worker.service)
+├── cron/{app}.cron
+├── logrotate/{app}
+├── backup/backup.sh
+└── scripts/deploy.sh  healthcheck.sh
 ```
 
-### Format Dokumentasi
+Everything in `{apps}/deploy/` is public to anyone with repo access: no passwords, tokens, keys, IP addresses, internal hostnames or connection strings. Scripts read values from the app's `.env` (`set -a; . "$APP_DIR/shared/.env"; set +a`) or from environment variables, and paths from variables (`APP_DIR`, `BACKUP_DIR`) with documented defaults.
 
-Setiap dokumentasi operations **WAJIB** include:
+## 2. Topics and templates
 
-1. **Apa** — nama service/fitur
-2. **Kenapa** — kenapa butuh setup di server
-3. **Prerequisites** — apa yang harus ada sebelum setup
-4. **Step-by-step setup** — cara setup lengkap
-5. **Verifikasi** — cara cek apakah setup berhasil
-6. **Troubleshooting** — masalah umum dan solusinya
-7. **Maintenance** — cara update / restart / stop
+| Topic | Template | Doc output | Deploy material |
+|---|---|---|---|
+| Queue workers / long-running processes (supervisor, systemd, PM2, container) | [queue-workers.md](./_templates/queue-workers.md) | `prod-docs/docs/operations/queue-workers.md` | `deploy/supervisor/` or `deploy/systemd/` |
+| Application scheduler (Laravel scheduler, node-cron, Celery beat, gocron) | [scheduler.md](./_templates/scheduler.md) | `…/scheduler.md` | `deploy/cron/` (single trigger entry) |
+| Plain cron jobs | [cronjob.md](./_templates/cronjob.md) | `…/cronjob.md` | `deploy/cron/` |
+| App backup (DB + files) | [backup.md](./_templates/backup.md) | section in `…/backup.md` ([prod-docs template](../prod-docs-templates/docs/operations/backup.md)) | `deploy/backup/` |
+| Monitoring, metrics, alerts | [monitoring.md](./_templates/monitoring.md) | section in `…/monitoring.md` ([prod-docs template](../prod-docs-templates/docs/operations/monitoring.md)) | exporter/alert config if any |
+| Health checks | [health-check.md](./_templates/health-check.md) | `…/health-check.md` | `deploy/scripts/healthcheck.sh` |
+| TLS certificate renewal | [ssl-renewal.md](./_templates/ssl-renewal.md) | `…/ssl-renewal.md` | — (host-level) |
+| Log rotation | [log-rotation.md](./_templates/log-rotation.md) | `…/log-rotation.md` | `deploy/logrotate/` |
 
-### Auto-Setup vs Manual-Setup
+Other topics (webhooks, websocket server, storage sync, cache warm-up) use the same section structure (Section 3) in `prod-docs/docs/operations/{topic}.md`.
 
-**Ada 2 mode:**
+Fleet-level rules for backup, monitoring and hardening are in [server-ops/](../server-ops/README.md); these templates must comply with them.
 
-| Mode | Deskripsi | Kapan Pakai |
-|------|-----------|-------------|
-| **Auto-setup** | AI langsung jalankan setup di server (jika ada akses SSH) | Development / staging environment |
-| **Manual-setup** | AI buat dokumentasi, user jalankan manual | Production environment (safer) |
+## 3. Required sections in every operations doc
 
-**Default:** Manual-setup (AI buat docs, user yang jalankan)
+1. **What and why** — service name, what breaks without it
+2. **Prerequisites** — packages, users, directories, `.env` keys (names only)
+3. **Install** — exact commands, copying from `{apps}/deploy/`
+4. **Verify** — commands and expected output
+5. **Operate** — start / stop / restart / update / remove
+6. **Troubleshoot** — symptom → check → fix
+7. **Timezone** — which clock it uses (see Section 5)
 
-**Cara specify:**
-- Di `PROJECT_BRIEF.md` section "Deployment & Operations"
-- Atau di `dev-docs/deployment/ssh-access.md` (field `AUTO_SETUP_OPERATIONS: true/false`)
+## 4. Who applies it
 
----
+| `AUTO_SETUP_OPERATIONS` | `SERVER_ACCESS` | Behaviour |
+|---|---|---|
+| `false` (default) | any | Agent writes `deploy/` files and the doc; the owner applies them. Give the exact commands. |
+| `true` | `maintenance` | Agent MAY apply on non-production and, after announcing, on production — following [server-ops/shared-host-rules.md](../server-ops/shared-host-rules.md) (backup, validate, apply to one target, verify). |
+| `true` | `none` / `read-only` | Treated as `false`. |
 
-## Quick Reference
+Both flags live in `dev-docs/ai/PROJECT_CONFIG.md`.
 
-### Supervisor Config
+## 5. Timezone
 
-```ini
-; Contoh: /etc/supervisor/conf.d/{project}-queue.conf
-[program:{project}-queue]
-process_name=%(program_name)s_%(process_num)02d
-command=php /path/to/project/artisan queue:work redis --sleep=3 --tries=3
-autostart=true
-autorestart=true
-user=www-data
-numprocs=2
-redirect_stderr=true
-stdout_logfile=/path/to/project/storage/logs/queue.log
-```
+- Application schedules use `TIMEZONE` from `PROJECT_CONFIG.md` (set it in the app config, e.g. `APP_TIMEZONE`).
+- System cron uses the server clock. Check with `timedatectl`. If the server runs UTC and the app runs local time, either set `CRON_TZ={TIMEZONE}` at the top of the cron file (cronie/Vixie-cron support varies — verify) or convert times and write both in the doc: `02:00 {TIMEZONE} = 19:00 UTC`.
+- Logs and reports state the zone explicitly.
 
-**Setup:**
-```bash
-sudo cp docs/operations/supervisor/queue.conf /etc/supervisor/conf.d/
-sudo supervisorctl reread
-sudo supervisorctl update
-sudo supervisorctl start {project}-queue:*
-```
+## 6. Pre-production checklist
 
-**Verifikasi:**
-```bash
-sudo supervisorctl status {project}-queue:*
-```
-
----
-
-### Cronjob Setup
-
-```bash
-# Edit crontab
-crontab -e
-
-# Tambahkan:
-* * * * * cd /path/to/project && php artisan schedule:run >> /dev/null 2>&1
-0 2 * * * /path/to/project/docs/operations/scripts/backup-database.sh
-```
-
-**Verifikasi:**
-```bash
-crontab -l
-```
-
----
-
-### Systemd Service
-
-```ini
-# /etc/systemd/system/{project}-worker.service
-[Unit]
-Description={Project} Background Worker
-After=network.target
-
-[Service]
-Type=simple
-User=www-data
-WorkingDirectory=/path/to/project
-ExecStart=/usr/bin/php /path/to/project/artisan queue:work --daemon
-Restart=always
-
-[Install]
-WantedBy=multi-user.target
-```
-
-**Setup:**
-```bash
-sudo cp docs/operations/systemd/worker.service /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable {project}-worker
-sudo systemctl start {project}-worker
-```
-
-**Verifikasi:**
-```bash
-sudo systemctl status {project}-worker
-```
-
----
-
-### Database Backup Script
-
-```bash
-#!/bin/bash
-# docs/operations/scripts/backup-database.sh
-
-# Load environment variables — NEVER hardcode credentials in scripts inside git repo
-source /path/to/project/.env
-
-BACKUP_DIR="/path/to/backups"
-DATE=$(date +%Y%m%d_%H%M%S)
-DB_NAME="$DB_DATABASE"
-DB_USER="$DB_USERNAME"
-DB_PASS="$DB_PASSWORD"
-
-mkdir -p $BACKUP_DIR
-
-mysqldump -u$DB_USER -p$DB_PASS $DB_NAME | gzip > $BACKUP_DIR/$DB_NAME-$DATE.sql.gz
-
-# Keep only last 30 days
-find $BACKUP_DIR -name "*.sql.gz" -type f -mtime +30 -delete
-
-echo "Backup completed: $DB_NAME-$DATE.sql.gz"
-```
-
-**Setup cronjob:**
-```bash
-0 2 * * * /path/to/project/docs/operations/scripts/backup-database.sh
-```
-
----
-
-## Checklist Operations
-
-**Sebelum deploy ke production, pastikan:**
-
-- [ ] Semua queue worker sudah didokumentasikan
-- [ ] Semua cronjob sudah didokumentasikan
-- [ ] Backup script sudah dibuat dan ditest
-- [ ] Log rotation sudah dikonfigurasi
-- [ ] SSL certificate auto-renewal sudah setup
-- [ ] Health check endpoint sudah ada
-- [ ] Monitoring sudah dikonfigurasi
-- [ ] Alert sudah setup untuk critical errors
-
----
-
-## Template Files
-
-Lihat folder `_templates/` untuk template dokumentasi:
-- `supervisor.md` — template dokumentasi supervisor
-- `cronjob.md` — template dokumentasi cronjob
-- `scheduler.md` — template dokumentasi scheduler
-- `backup.md` — template dokumentasi backup
-- `monitoring.md` — template dokumentasi monitoring
+- [ ] Every background process, schedule and cron job has a doc and deploy material
+- [ ] Backup job installed, ran once, restore tested
+- [ ] Health endpoint live and monitored externally
+- [ ] TLS auto-renewal verified (`certbot renew --dry-run` or equivalent)
+- [ ] Log rotation in place for app, worker and nginx logs
+- [ ] Alerts reach the owner (test alert sent)
+- [ ] No secret, IP or internal hostname in `{apps}/deploy/`

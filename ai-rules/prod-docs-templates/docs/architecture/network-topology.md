@@ -1,296 +1,80 @@
 # Network Topology — {Server Name}
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** TEMPLATE → output: `prod-docs/docs/architecture/network-topology.md`
+> Ports, firewall, DNS, TLS and routing. Firewall and SSH changes follow the anti-lockout procedure (`{HOST_AGENTS_FILE}` Section 4).
 
-> **Server:** {hostname}
-> **Terakhir diperbarui:** {YYYY-MM-DD}
+## 1. Interfaces and addresses
 
----
+| Interface | Address | Network | Notes |
+|---|---|---|---|
+| `{eth0}` | `{public IP}` | public | |
+| `{eth1}` | `{10.x.x.x}` | private / VPC | DB replication, backups |
+| `{tailscale0 / wg0}` | `{…}` | VPN | admin access |
 
-## Network Overview
+## 2. Listening ports (must match `ss -tlnp`)
 
-{Jelaskan topologi jaringan server secara umum}
+| Port | Service | Bind | Exposure | Allowed from |
+|---|---|---|---|---|
+| 22 / `{ssh-port}` | sshd | 0.0.0.0 | restricted | owner IP / VPN range / jump host |
+| 80 | nginx | 0.0.0.0 | public | any (redirect + ACME) |
+| 443 | nginx | 0.0.0.0 | public | any |
+| `{8080}` | app-a | 127.0.0.1 | local | nginx |
+| `{3306}` | db | docker network | internal | app containers |
 
-Contoh:
-Server ini berada di **private network** (10.35.4.0/24) di belakang **load balancer** yang melakukan SSL termination. Server hanya menerima traffic HTTP dari load balancer, tidak ada direct internet access ke server.
+Any listening port not in this table is a finding.
 
----
+## 3. Firewall
 
-## Network Diagram
+| Layer | Tool | Default policy |
+|---|---|---|
+| Provider / cloud | {security group / none} | {deny inbound} |
+| Host | {UFW / nftables} | deny incoming, allow outgoing |
 
-```
-Internet
-    │
-    ▼
-┌─────────────────────────────────────────┐
-│           Load Balancer                 │
-│   {lb_ip} (Public)                      │
-│   SSL Termination (443 → 80)           │
-│   Health Check: /health                 │
-└─────────────────────────────────────────┘
-    │ HTTP (port 80)
-    ▼
-┌─────────────────────────────────────────┐
-│         Private Network                 │
-│         10.35.4.0/24                    │
-│                                         │
-│  ┌──────────────┐  ┌──────────────┐   │
-│  │ App Server   │  │ DB Server    │   │
-│  │ 10.35.4.60   │  │ 10.35.4.61   │   │
-│  │              │  │              │   │
-│  │ Nginx (80)   │  │ MariaDB(3306)│   │
-│  │ Docker (9000)│  │ Postgres(5432│   │
-│  │ Docker (3000)│  │ Redis (6379) │   │
-│  └──────────────┘  └──────────────┘   │
-│                                         │
-└─────────────────────────────────────────┘
+```bash
+sudo ufw status numbered      # paste output below after every change
 ```
 
----
+```
+{ufw status output}
+```
 
-## IP Addressing
+Docker note: ports published with `-p 0.0.0.0:…` bypass UFW. Bind internal services to `127.0.0.1` or keep them on internal docker networks.
 
-| Server/Service | IP Address | Purpose |
-|----------------|------------|---------|
-| Load Balancer | {public_ip} | Public endpoint, SSL termination |
-| App Server | {app_ip} | Application server (this server) |
-| Database Server | {db_ip} | Database servers |
-| Backup Server | {backup_ip} | Offsite backup storage |
-| Monitoring | {monitoring_ip} | Prometheus + Grafana |
+## 4. Brute-force protection
 
----
+| Jail | Max retry / find time / ban time | `ignoreip` (owner IP/VPN) |
+|---|---|---|
+| `sshd` | {5 / 10m / 1h} | `{owner-ip/cidr}` |
+| `{nginx-login}` | {…} | |
 
-## Ports & Services
+## 5. DNS
 
-### Inbound (dari Load Balancer)
+| Record | Type | Value | Managed by | TTL |
+|---|---|---|---|---|
+| `{app-a.example.com}` | A | `{public IP}` | {registrar / client} | {300} |
 
-| Port | Service | Source | Purpose |
-|------|---------|--------|---------|
-| 80 | Nginx | Load Balancer | HTTP traffic (after SSL termination) |
-| 22 | SSH | {admin_ips} | SSH access (restricted IPs only) |
+## 6. TLS
 
-### Internal (antara services)
+| Hostname | Terminates at | Cert path | Renewal | Expires |
+|---|---|---|---|---|
+| `{app-a.example.com}` | nginx | `/etc/letsencrypt/live/{domain}/` | certbot timer | {YYYY-MM-DD} |
 
-| Port | Service | Bind Address | Purpose |
-|------|---------|--------------|---------|
-| 9000 | {app_1} FPM | 127.0.0.1 | PHP-FPM for {app_1} |
-| 3000 | {app_2} | 0.0.0.0 | Node.js app (host network) |
-| 3001 | {app_3} | 127.0.0.1 | Analytics app |
-| 6379 | Redis | Docker internal | Cache & session |
+Details: `operations/ssl-renewal.md`.
 
-### Outbound (ke external services)
+## 7. Routing (nginx)
+
+| Server name | Location | Upstream | Notes |
+|---|---|---|---|
+| `{app-a.example.com}` | `/` | `127.0.0.1:{8080}` | rate limit `{zone}` |
+| `{staging-a.example.com}` | `/` | `127.0.0.1:{8081}` | `X-Robots-Tag: noindex`, basic auth |
+
+## 8. Outbound dependencies
 
 | Destination | Port | Purpose |
-|-------------|------|---------|
-| {db_ip} | 3306 | MariaDB connection |
-| {db_ip} | 5432 | PostgreSQL connection |
-| api.github.com | 443 | Auto-deploy webhook |
-| smtp.provider.com | 587 | Email sending |
+|---|---|---|
+| `{git host / registry}` | 22/443 | deploy (method A/C) |
+| `{smtp provider}` | 587 | mail |
+| `{offsite backup}` | 443 | backups |
 
 ---
-
-## Firewall Rules
-
-{Jelaskan firewall rules yang diterapkan}
-
-### UFW Status
-
-```bash
-sudo ufw status verbose
-```
-
-### Active Rules
-
-| Rule | Direction | Port | Source | Action | Purpose |
-|------|-----------|------|--------|--------|---------|
-| 1 | IN | 22 | {admin_cidr} | ALLOW | SSH access |
-| 2 | IN | 80 | {lb_ip} | ALLOW | HTTP from LB |
-| 3 | IN | 443 | {lb_ip} | ALLOW | HTTPS from LB |
-| 4 | IN | Any | Any | DENY | Default deny |
-
----
-
-## Docker Networks
-
-| Network | Container | Subnet | Purpose |
-|---------|-----------|--------|---------|
-| {app_1}-net | {app_1}, redis | 172.20.0.0/16 | Internal {app_1} communication |
-| host | {app_2} | Host network | Performance (no NAT overhead) |
-| bridge | {app_3} | 172.17.0.0/16 | Default Docker bridge |
-
----
-
-## DNS Configuration
-
-### Internal DNS
-
-| Hostname | IP | Purpose |
-|----------|-----|---------|
-| {hostname} | {ip} | This server |
-| db.{domain} | {db_ip} | Database server |
-| backup.{domain} | {backup_ip} | Backup server |
-
-### External DNS
-
-```bash
-cat /etc/resolv.conf
-```
-
----
-
-## SSL/TLS Configuration
-
-{Jelaskan konfigurasi SSL/TLS}
-
-### Certificate Location
-
-```
-/etc/ssl/certs/{domain}.crt
-/etc/ssl/private/{domain}.key
-```
-
-### SSL Termination
-
-SSL termination dilakukan di **Load Balancer**, bukan di Nginx. Nginx hanya menerima HTTP traffic.
-
-Header yang di-forward:
-- `X-Forwarded-Proto: https` — Indicate original protocol
-- `X-Forwarded-For: {client_ip}` — Original client IP
-- `X-Real-IP: {client_ip}` — Real client IP
-
-### Certificate Renewal
-
-{Jelaskan proses renewal certificate}
-
-Contoh:
-- Certificate dari Let's Encrypt
-- Auto-renewal via certbot cronjob
-- Renewal 30 hari sebelum expired
-- Notification ke DevOps jika renewal gagal
-
----
-
-## Routing & Load Balancing
-
-### Load Balancer Configuration
-
-{Jelaskan konfigurasi load balancer}
-
-Contoh:
-- **Algorithm**: Round Robin / Least Connections
-- **Health Check**: GET /health setiap 10 detik
-- **Session Persistence**: None (stateless)
-- **SSL Offloading**: Yes (SSL termination di LB)
-
-### Nginx Routing
-
-{Jelaskan routing rules di Nginx}
-
-| Domain/Path | Upstream | Purpose |
-|-------------|----------|---------|
-| {domain} | {app_2}:3000 | Frontend |
-| {domain}/admin | {app_1}:9000 | CMS admin |
-| {domain}/api | {app_1}:9000 | API endpoints |
-| {domain}/statistik | {app_3}:3001 | Analytics |
-
----
-
-## Network Security
-
-### Security Measures
-
-1. **Private Network**: Server tidak bisa diakses langsung dari internet
-2. **Firewall**: UFW dengan default deny, whitelist specific IPs
-3. **SSH Hardening**: Key-only authentication, no root login, fail2ban
-4. **Docker Network Isolation**: Containers di isolated networks
-5. **Port Binding**: Services bind ke 127.0.0.1 jika tidak perlu external access
-6. **Network Monitoring**: Traffic monitoring, anomaly detection
-
-### SSH Access Control
-
-```bash
-# /etc/ssh/sshd_config
-PermitRootLogin no
-PasswordAuthentication no
-PubkeyAuthentication yes
-AllowUsers {allowed_users}
-MaxAuthTries 3
-LoginGraceTime 30
-```
-
-### Fail2ban Configuration
-
-```bash
-sudo fail2ban-client status sshd
-```
-
----
-
-## Network Troubleshooting
-
-### Common Issues
-
-| Issue | Symptoms | Solution |
-|-------|----------|----------|
-| Cannot connect to DB | Connection timeout | Check firewall, security group, DB server status |
-| Nginx 502 Bad Gateway | Upstream not responding | Check container status, logs, resource usage |
-| SSL certificate error | Browser warning | Check certificate validity, renewal status |
-| High latency | Slow response time | Check network traffic, DNS resolution, LB health |
-
-### Diagnostic Commands
-
-```bash
-# Check connectivity
-ping {target_ip}
-telnet {target_ip} {port}
-curl -v https://{domain}
-
-# Check DNS
-nslookup {domain}
-dig {domain}
-
-# Check routing
-traceroute {target_ip}
-ip route show
-
-# Check firewall
-sudo ufw status verbose
-sudo iptables -L -n
-
-# Check Docker networks
-docker network ls
-docker network inspect {network_name}
-```
-
----
-
-## Network Monitoring
-
-### Tools
-
-- **iftop**: Real-time bandwidth usage
-- **nload**: Network traffic monitoring
-- **tcpdump**: Packet capture
-- **netstat**: Network connections
-
-### Commands
-
-```bash
-# Real-time traffic
-sudo iftop -i eth0
-
-# Network statistics
-sudo nload eth0
-
-# Capture packets
-sudo tcpdump -i eth0 port 80
-
-# Active connections
-sudo netstat -tulnp
-sudo ss -tulnp
-```
-
----
-
-**Last Updated:** {YYYY-MM-DD}
-**Maintained by:** DevOps Team
+Last updated: {YYYY-MM-DD}

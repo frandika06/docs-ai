@@ -1,48 +1,33 @@
-# Controllers — {Nama Modul}
+# Controllers — {Module Name}
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** TEMPLATE → output: `dev-docs/modules/{module}/controllers.md`
+> Controllers/handlers stay thin: HTTP in, service call, response out. Update when a controller, action or request class changes.
 
-> **Status:** DATA FILE — Update saat controller baru dibuat atau method berubah.
+## Registry
 
----
+| Controller / handler | Path | Responsibility |
+|---|---|---|
+| `{Controller}` | `{app/Modules/{Module}/Http/Controllers/…}` | {…} |
 
-## Controller Registry
+## Actions
 
-| Controller | Location | Purpose |
-|-----------|----------|---------|
-| `{NamaController}` | `{app/Http/Controllers/...}` | `{tanggung jawab controller ini}` |
+### `{Controller}`
 
----
+| Action | Request class | Service call | Response |
+|---|---|---|---|
+| `index` | — | `{Service}::list()` | view / JSON |
+| `store` | `{StoreRequest}` | `{Service}::create()` | redirect + toast / 201 |
+| `update` | `{UpdateRequest}` | `{Service}::update()` | redirect / 200 |
+| `destroy` | — | `{Service}::delete()` | redirect / 204 |
 
-## Action Details
+## Request classes
 
-### {NamaController}
+| Class | Path | Key rules | Authorisation |
+|---|---|---|---|
+| `{StoreRequest}` | `{…}` | {summary of rules} | {policy / permission} |
 
-**Path:** `{app/Http/Controllers/Modules/NamaModul/NamaController.php}`
-
-| Method | Request Class | Purpose |
-|--------|-------------|---------|
-| `index()` | — | Menampilkan daftar data dengan DataTables |
-| `create()` | — | Menampilkan form create |
-| `store()` | `{StoreRequest}` | Menyimpan data baru |
-| `show($id)` | — | Menampilkan detail |
-| `edit($id)` | — | Menampilkan form edit |
-| `update($id)` | `{UpdateRequest}` | Update data |
-| `destroy($id)` | — | Hapus data |
-
----
-
-## Form Request Classes
-
-| Request | Location | Rules |
-|---------|----------|-------|
-| `{StoreRequest}` | `{app/Http/Requests/...}` | `{ringkasan rules}` |
-| `{UpdateRequest}` | `{app/Http/Requests/...}` | `{ringkasan rules}` |
-
----
-
-## Controller Dependencies
+## Injected dependencies
 
 | Dependency | Via | Purpose |
-|-----------|-----|---------|
-| `{NamaService}` | Constructor injection / method injection | `{tujuan}` |
+|---|---|---|
+| `{Service}` | constructor | {…} |

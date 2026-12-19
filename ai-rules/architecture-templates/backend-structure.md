@@ -1,67 +1,51 @@
-# Backend Structure
+# Backend Structure — {Project Name}
 
-> **Status:** DATA FILE — AI WAJIB mengupdate saat ada perubahan struktur backend.
-> **Purpose:** Dokumentasi struktur direktori backend, organisasi controller, service layer, middleware, dan command.
+> **Type:** TEMPLATE → output: `dev-docs/architecture/backend-structure.md`
+> Map of the backend code (`apps/` or `backend/`): directories, layers, middleware, commands. Target structure is defined by `coding-standards/12-project-structure.md`; record here what this project actually has and any gap.
+> Update (T2): when directories, layers, middleware or commands change.
 
----
-
-## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
-
-**What to CREATE in output folder:** Mapping direktori backend dan penjelasan peran setiap komponen. Ini adalah "peta harta karun" untuk navigasi kode backend.
-
-**When to update:**
-- Saat ada direktori baru
-- Saat ada reorganisasi struktur
-- Saat ada middleware/command baru yang signifikan
-
----
-
-## Top-Level Backend Layout
+## 1. Top-level layout
 
 | Path | Role |
-|------|------|
-| `{app/Http/Controllers}` | `{isi fungsi direktori}` |
-| `{app/Http/Middleware}` | `{isi fungsi direktori}` |
-| `{app/Models}` | `{isi fungsi direktori}` |
-| `{app/Services}` | `{isi fungsi direktori}` |
-| `{routes}` | `{isi fungsi direktori}` |
-| `{config}` | `{isi fungsi direktori}` |
-| `{database/migrations}` | `{isi fungsi direktori}` |
+|---|---|
+| `{app/Modules/{Module}/}` | domain module: controllers, requests, models, services, policies |
+| `{app/Http/Middleware/}` | shared middleware |
+| `{routes/}` | route files per module |
+| `{config/}` | configuration (reads `.env`) |
+| `{database/migrations/}` | migrations (UUID keys, soft delete, audit columns) |
+| `{deploy/}` | server configs and deploy scripts |
+| `{tests/}` | feature and unit tests |
 
----
+## 2. Layers
 
-## Controller Organization
+| Layer | Responsibility | Convention |
+|---|---|---|
+| Route | URL, middleware, name | grouped per module |
+| Controller / handler | HTTP in/out only | thin; no business logic |
+| Request / DTO | validation, authorisation hook | one per write action |
+| Service / action | business rules, transactions | {…} |
+| Model / repository | persistence, scopes, relations | {…} |
+| Resource / view model | response shaping, field whitelisting | {…} |
 
-**Dokumentasikan bagaimana controller diorganisir:**
-- Apakah per modul? Per domain?
-- Apakah ada base controller?
-- Apakah ada invocable controller?
-- Apakah ada resource controller?
+Gaps against the standard: {e.g. "legacy module `x` keeps logic in controllers — see TD-004"}.
 
----
+## 3. Middleware
 
-## Service Layer Usage
+| Alias | Purpose | Applied to |
+|---|---|---|
+| `auth` | authenticated user | all module groups |
+| `{permission}` | permission check | per route |
+| `{throttle:login}` | login throttling (`LOGIN_MAX_ATTEMPTS`) | login, password reset |
+| `{security-headers}` | CSP (`CSP_MODE`) and headers | global |
 
-**Dokumentasikan service layer:**
-- Apakah ada service layer atau logic di controller?
-- Pola yang digunakan: Service class, Action class, Repository?
-- Bagaimana dependency injection?
+## 4. Commands and scheduled jobs
 
----
+| Command | Purpose | Schedule | Documented in |
+|---|---|---|---|
+| `{command}` | {…} | {cron expression} | `prod-docs/docs/operations/{file}.md` |
 
-## Middleware and Security
+## 5. Packages that shape the architecture
 
-| Middleware Alias | Purpose | Applied To |
-|-----------------|---------|-----------|
-| `{auth}` | `{tujuan}` | `{route/group}` |
-| `{role:admin}` | `{tujuan}` | `{route/group}` |
-
----
-
-## Command Architecture
-
-**Dokumentasikan custom Artisan commands (atau CLI lain):**
-
-| Command | Purpose | Schedule |
-|---------|---------|----------|
-| `{nama_command}` | `{tujuan}` | `{frekuensi}` |
+| Package | Purpose | Notes |
+|---|---|---|
+| {…} | {…} | {…} |

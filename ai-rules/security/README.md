@@ -1,47 +1,72 @@
-# Security Standard — Wajib untuk Semua Project
+# Security Baseline
 
-> **Status:** GUIDANCE + DATA FILE — AI WAJIB mematuhi standar ini di SEMUA project. Tidak bisa dinegosiasikan.
-> **Purpose:** Security baseline yang HARUS diterapkan AI sejak awal development. Bukan optional.
+> **Type:** RULE (read-only)
+> **Read when:** starting any project or feature; before touching auth, data, uploads, APIs, servers or releases. Then open only the Part you need.
 
----
+## 1. Always on
 
-## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
+This baseline applies to every project **without being asked**. You MUST build it in from the first commit, and when you find a gap in an existing project you MUST report it in the closing report's "Next steps" (or fix it if it is inside the current task's scope).
 
-###  CRITICAL: Security is NOT Optional
+An owner instruction that would remove a baseline control MUST be confirmed once, with the risk stated in one sentence (`AGENTS.md` Section 0.2). Accepted exceptions are recorded in `dev-docs/ai/STANDING_RULES.md` with the reason.
 
-Standar di bawah ini adalah **minimum security baseline**. AI WAJIB menerapkannya tanpa diminta. Jika ada yang belum diterapkan di project existing, AI WAJIB mengusulkan ke user.
+## 2. Standards
 
-**When to update:**
-- Saat ada role/permission baru
-- Saat auth flow berubah
-- Saat ada security vulnerability yang ditemukan dan difix
-- Saat ada perubahan struktur gate/policy
+| Standard | Level | Use |
+|---|---|---|
+| [OWASP Top 10](https://owasp.org/projects/top-ten) (2025 edition; map by category name if a newer edition exists) | MUST | Awareness and risk checklist: every web app is checked against all ten categories. OWASP calls it *a standard awareness document*, so testable requirements come from ASVS |
+| OWASP API Security Top 10 — 2023 | MUST | Every HTTP/GraphQL/WebSocket API |
+| OWASP ASVS 5.0 — Level 2 | MUST | Verification requirements; the target level for all business applications |
+| ISO/IEC 27001:2022 Annex A | MUST | Organizational and technological controls the code and operations support |
+| ISO/IEC 27701 (privacy extension) | SHOULD | PII handling, when the project processes personal data at scale |
+| Local data protection law (as named in `STANDING_RULES.md`) | MUST | Breach notification and data-subject rights |
 
----
+Coverage of each standard by Part: [part-r-standards-mapping.md](./part-r-standards-mapping.md).
 
-## Security Standard Index — Part A-Q
+## 3. Minimum controls every project ships with
 
-| Part | Focus | File | Key Rules |
-|------|-------|------|-----------|
-| **A** | Credential & Secret Management | [part-a-credential-management.md](./part-a-credential-management.md) | Semua secret di `.env`, DILARANG hardcode, DILARANG credential di .md di folder kode |
-| **B** | HTTP Security Headers | [part-b-http-security-headers.md](./part-b-http-security-headers.md) | CSP, HSTS, X-Frame-Options — auto-setup by AI |
-| **C** | Authentication & Authorization | [part-c-authentication-authorization.md](./part-c-authentication-authorization.md) | Password hashing, MFA, RBAC |
-| **D** | Input Validation & Output Sanitization | [part-d-input-validation-output-sanitization.md](./part-d-input-validation-output-sanitization.md) | Semua endpoint POST/PUT/DELETE WAJIB validasi |
-| **E** | Code Security Standards | [part-e-code-security-standards.md](./part-e-code-security-standards.md) | No eval, CORS, rate limiting, SAST/DAST |
-| **F** | Authentication Flow | [part-f-authentication-flow.md](./part-f-authentication-flow.md) | Auth flow project-specific |
-| **G** | Guards, Roles & Permissions | [part-g-guards-roles-permissions.md](./part-g-guards-roles-permissions.md) | RBAC implementation |
-| **H** | Sensitive Operations | [part-h-sensitive-operations.md](./part-h-sensitive-operations.md) | CSRF, 2FA, audit trail |
-| **I** | Security Pre-Merge Checklist | [part-i-security-pre-merge-checklist.md](./part-i-security-pre-merge-checklist.md) | Checklist sebelum merge ke main |
-| **J** | Incident Response | [part-j-incident-response.md](./part-j-incident-response.md) | Prosedur tanggap insiden |
-| **K** | Data Protection & Privacy | [part-k-data-protection-privacy.md](./part-k-data-protection-privacy.md) | GDPR, data masking, retention |
-| **L** | Backup & Disaster Recovery Security | [part-l-backup-disaster-recovery-security.md](./part-l-backup-disaster-recovery-security.md) | Backup terenkripsi, restore testing |
-| **M** | Container & Deployment Security | [part-m-container-deployment-security.md](./part-m-container-deployment-security.md) | Docker security, image scanning |
-| **N** | WebSocket Security | [part-n-websocket-security.md](./part-n-websocket-security.md) | Auth, rate limit, input validation |
-| **O** | GraphQL Security | [part-o-graphql-security.md](./part-o-graphql-security.md) | Query depth, complexity limit |
-| **P** | Network Security | [part-p-network-security.md](./part-p-network-security.md) | Firewall, VPN, segmentation |
-| **Q** | Security Monitoring & Alerting | [part-q-security-monitoring-alerting.md](./part-q-security-monitoring-alerting.md) | Logging, alerting, SIEM |
+- [ ] Secrets only in `.env` (code) and `prod-docs/credentials/` (docs); secret + PII scan before every commit/push — [A](./part-a-credential-management.md)
+- [ ] Security headers incl. CSP (`CSP_MODE`), HSTS, `noindex` on non-production; assets self-hosted (`CDN_ALLOWED=false`) — [B](./part-b-http-security-headers.md)
+- [ ] Login lockout (`LOGIN_MAX_ATTEMPTS` / `LOGIN_LOCKOUT_SECONDS`) and throttling on login, register, reset, OTP, search, API — [C](./part-c-authentication-authorization.md)
+- [ ] Neutral login page: no role hints, no "account does not exist" — [C](./part-c-authentication-authorization.md)
+- [ ] Server-side validation, output encoding, private uploads served through authorised routes — [D](./part-d-input-validation-output-sanitization.md)
+- [ ] No `eval`/dynamic execution; dependency audit, lock files, SBOM per release; new dependency only with approval — [E](./part-e-code-security-standards.md)
+- [ ] Exceptional conditions handled: fail closed, global error handler, transactions, timeouts, no swallowed errors — [E §6](./part-e-code-security-standards.md)
+- [ ] RBAC deny-by-default with permission checks (not role-name checks); Super Admin separate from staff identity — [G](./part-g-guards-roles-permissions.md)
+- [ ] UUID primary keys, soft delete, append-only audit trail — [H](./part-h-sensitive-operations.md), `coding-standards/13-database-standards.md`
+- [ ] PII masked in UI/exports (`PII_FIELDS`); production data masked outside production — [K](./part-k-data-protection-privacy.md)
+- [ ] Encrypted backups with a tested restore — [L](./part-l-backup-disaster-recovery-security.md)
+- [ ] Production: HTTPS only, debug off, generic error pages, zero browser console errors — [B](./part-b-http-security-headers.md), [I](./part-i-security-pre-merge-checklist.md)
 
-**WHEN TO READ WHAT:**
-- **Read README.md** → understand the overview, pick which Part to read
-- **Read specific Part** → when implementing that security aspect
-- **Read Part I** → before every merge to main (pre-merge checklist)
+## 4. Security parameters
+
+Tunable values live in `dev-docs/ai/PROJECT_CONFIG.md` Section 4 (template: `ai-rules/dev-docs-ai-templates/PROJECT_CONFIG-template.md`):
+`ID_STRATEGY`, `SOFT_DELETE`, `AUDIT_TRAIL`, `AUDIT_RETENTION_DAYS`, `LOGIN_MAX_ATTEMPTS`, `LOGIN_LOCKOUT_SECONDS`, `RATE_LIMIT_API`, `RATE_LIMIT_PUBLIC`, `PASSWORD_MIN_LENGTH`, `MFA`, `SESSION_IDLE_MINUTES`, `SESSION_ABSOLUTE_HOURS`, `CSP_MODE`, `CDN_ALLOWED`, `UPLOAD_MAX_MB`, `UPLOAD_STORAGE`, `PII_FIELDS`, `CORS_ORIGINS`, `SEARCH_INDEXING`.
+
+- A parameter MAY be tuned; the control MUST NOT be removed (e.g. lockout may become 10 attempts / 300 s, but cannot be switched off).
+- If a key is missing from the project's config, use the default from the template.
+- Record every non-default value with its reason in the config file's change log.
+
+## 5. Parts
+
+| Part | Topic | Read when |
+|---|---|---|
+| [A](./part-a-credential-management.md) | Credentials and secrets | Adding config/keys, handling a pasted secret, before commit/push, creating repos or tokens |
+| [B](./part-b-http-security-headers.md) | HTTP headers, CSP, cookies, CDN/SRI | New project, adding scripts/styles/fonts, console CSP errors, new environment |
+| [C](./part-c-authentication-authorization.md) | Authentication, sessions, lockout, throttling | Login, registration, password reset, MFA, sessions, API tokens |
+| [D](./part-d-input-validation-output-sanitization.md) | Input validation, output encoding, uploads, public forms | Any form, endpoint, upload, search or public page |
+| [E](./part-e-code-security-standards.md) | Secure coding, dependencies, rate limits, security testing, pentest | Writing code, adding a dependency, scheduling scans or a self-assessment |
+| [F](./part-f-authentication-flow.md) | Auth flow and SSO/OIDC integration | Integrating an identity provider, documenting the auth flow |
+| [G](./part-g-guards-roles-permissions.md) | RBAC, Super Admin, role switcher, impersonation | Adding roles/permissions, admin features, multi-role users |
+| [H](./part-h-sensitive-operations.md) | Sensitive operations, audit trail, soft delete | Delete/export/bulk/permission changes, any business entity |
+| [I](./part-i-security-pre-merge-checklist.md) | Pre-merge / pre-release checklist | Before every push of `dev` and every release |
+| [J](./part-j-incident-response.md) | Incident response, CVE/advisory response | Suspected breach, leaked secret, published vulnerability |
+| [K](./part-k-data-protection-privacy.md) | Privacy, PII, masking, test data | Personal data fields, exports, copying data between environments |
+| [L](./part-l-backup-disaster-recovery-security.md) | Backup and disaster recovery | Setting up backups, restore tests, decommissioning |
+| [M](./part-m-container-deployment-security.md) | Containers and deployment | Dockerfiles, compose, images, CI/CD |
+| [N](./part-n-websocket-security.md) | WebSocket | Realtime features |
+| [O](./part-o-graphql-security.md) | GraphQL | GraphQL APIs |
+| [P](./part-p-network-security.md) | Network, SSH, firewall, VPN, TLS | Server setup, firewall/SSH changes, admin access |
+| [Q](./part-q-security-monitoring-alerting.md) | Security logging, monitoring, alerting | Logging, alerts, dashboards |
+| [R](./part-r-standards-mapping.md) | Standards mapping (OWASP, ASVS, ISO 27001) | Audits, compliance questions, security readiness reports |
+
+Related: `coding-standards/13-database-standards.md` (UUID, soft delete, audit tables), `testing/README.md` (self-UAT, console errors), `server-ops/README.md` (server hardening, CVE playbook), `reports-templates/README.md` (audit and security readiness reports).

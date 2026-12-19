@@ -1,83 +1,31 @@
-# Modules Documentation Index
+# Modules Index — {Project Name}
 
-> **Status:** GUIDANCE + DATA FILE — AI WAJIB mengikuti aturan split-per-concern. JANGAN buat satu file README monster.
-> **Purpose:** Indeks semua modul aplikasi. Setiap modul punya folder sendiri dengan file dokumentasi terpisah per aspek.
+> **Type:** TEMPLATE → output: `dev-docs/modules/README.md` (index) and `dev-docs/modules/{module}/*.md` (from [`_template/`](./_template/))
+> One folder per module, split by aspect so an agent reads only what the task needs. The module `README.md` is a short index, never the whole story.
+> Update (T2): when a module is added, changes state, or one of its aspects changes in code.
 
----
+## Split-per-aspect rule
 
-## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
+| File | Content | Create when |
+|---|---|---|
+| `README.md` | state, purpose (1 paragraph), links, sources | always |
+| `routes.md` | route groups, endpoints, middleware | module has routes |
+| `controllers.md` | controllers/handlers, actions, request classes | module has controllers |
+| `models.md` | models, relations, scopes, casts | module has models |
+| `services.md` | services/actions, business rules, transactions | module has a service layer |
+| `views.md` | pages, components, template mapping | module has UI |
+| `database.md` | tables, migrations, seeders | module owns tables |
+| `permissions.md` | permissions, role access, sensitive actions | module has its own permissions |
+| `dependencies.md` | other modules, integrations, shared infrastructure | module depends on anything |
 
-###  CRITICAL: Split-Per-Concern Rule
+- Create only the files that apply; a small module may need just `README.md` + `routes.md`.
+- One aspect per file. If an aspect grows large, split it (`services-approval.md`, `services-reporting.md`).
+- Tables over prose. Paths relative to the repo; name the repo for `fullstack`.
 
-**DILARANG** membuat satu file `README.md` raksasa per modul. AI akan kehabisan context window saat membaca file panjang untuk mencari info spesifik.
+## Index
 
-**WAJIB** — setiap modul di-split menjadi file-file kecil berdasarkan aspek:
+| Module | Repo | State | Route prefix | Docs |
+|---|---|---|---|---|
+| `{module}` | {apps / backend + frontend} | {Planned / In progress / Beta / Production / Deprecated} | `/{prefix}` | [`{module}/README.md`](./{module}/README.md) |
 
-| File | Isi | Kapan Dibuat |
-|------|-----|-------------|
-| `README.md` | **Indeks pendek** — overview modul + daftar file dengan link (jangan tumpuk semua isi di sini) | Selalu |
-| `routes.md` | Route prefix, middleware, daftar endpoint | Jika modul punya route |
-| `controllers.md` | Daftar controller, method, tanggung jawab masing-masing | Jika modul punya controller |
-| `models.md` | Model, relationships, scopes, casts | Jika modul punya model |
-| `services.md` | Service class, business logic, action classes | Jika ada service layer |
-| `views.md` | View files, blade components, JS components | Jika ada frontend |
-| `database.md` | Migrations, seeders, factories | Jika ada skema data |
-| `dependencies.md` | Modul lain yang di-depend, external API yang dipakai | Jika ada dependency |
-
-**Aturan:**
-- File `README.md` per modul cukup **indeks + overview 1 paragraf** — jangan tumpuk semua isi modul di satu README, itu memberatkan context window AI
-- Setiap file aspek **fokus pada 1 hal** — jangan campur routes + controllers + models
-- Jika satu aspek masih terlalu besar, split lagi (contoh: `controllers-auth.md`, `controllers-report.md`)
-- File yang tidak relevan **JANGAN dibuat** — modul kecil mungkin hanya butuh README + routes + controllers
-- Gunakan format tabel untuk data terstruktur agar mudah di-scan
-- **AI hanya membaca file yang relevan dengan task-nya** — tidak perlu membaca semua
-
-### Module README Template
-
-```markdown
-# Module: {Nama Modul}
-
-| Item | Value |
-|------|-------|
-| State | {Planned / In Progress / Beta / Production} |
-| Route Prefix | `/{prefix}` |
-| Middleware | `{auth}, {role:xxx}` |
-| Dependencies | `{modul_lain}` |
-
-## Purpose
-
-{1-2 kalimat — apa fungsi modul ini}
-
-## Quick Links
-
-- Routes → [routes.md](./routes.md)
-- Controllers → [controllers.md](./controllers.md)
-- Models → [models.md](./models.md)
-- Services → [services.md](./services.md)
-- Views → [views.md](./views.md)
-- Database → [database.md](./database.md)
-- Dependencies → [dependencies.md](./dependencies.md)
-```
-
-### When to Update
-
-- **`README.md`**: Saat state modul berubah atau ada aspek baru
-- **File aspek lainnya**: Saat kode di aspek tersebut berubah
-
-Lihat `_template/` untuk contoh lengkap struktur split.
-
----
-
-## Module Index
-
-| Module | State | Route | Quick Link |
-|--------|-------|-------|------------|
-| `{nama_modul}` | `{state}` | `/{prefix}` | `{nama_modul}/README.md` |
-
----
-
-## Quick Navigation
-
-- Gunakan `../ai/START_HERE.md` untuk urutan baca yang direkomendasikan
-- Gunakan `../ai/MODULE_MAP.md` untuk mapping modul ke file kode aktual
-- Lihat `_template/` untuk contoh struktur dokumentasi modul
+Code locations: `dev-docs/ai/MODULE_MAP.md`.

@@ -1,106 +1,73 @@
-# FINAL_SYSTEM_HANDOVER
+# FINAL_SYSTEM_HANDOVER — {Project Name}
 
-> **Status:** DATA FILE — AI WAJIB mengupdate setelah push ke dev. Ini ringkasan kondisi akhir untuk engineer/AI berikutnya.
-> **Note:** File ini **BOLEH di-include di `main`** sebagai referensi handover untuk deployment/production.
-> **SECURITY:** File ini bisa masuk ke git repo (main branch). **DILARANG** mengandung credential, IP server, password, token, SSH key, connection string, atau secret apapun. Gunakan referensi ke `.env` atau `prod-docs/`.
+> **Type:** TEMPLATE → output: `dev-docs/ai/FINAL_SYSTEM_HANDOVER.md`
+> The state of the system for the next engineer or agent. It stays in `dev-docs/` — it MUST NOT be copied into a code repository.
+> It MUST NOT contain secrets, IP addresses, connection strings, tokens or personal data. Refer to `.env` key names and `prod-docs/` files instead.
+> Update (T3): on every release, before a handover, and at the end of a contract or maintenance period.
 
----
+**Last updated:** {YYYY-MM-DD}
 
-## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
+## 1. System identity
 
-**What to CREATE in output folder:** Ini adalah dokumen "handover" — ringkasan kondisi akhir aplikasi untuk engineer atau AI agent yang akan melanjutkan pekerjaan.
+| Repo | Version | Tag | `main` commit | `dev` commit |
+|---|---|---|---|---|
+| `{apps / backend / frontend}` | `{x.y.z}` | `v{x.y.z}` | `{hash}` | `{hash}` |
 
-###  Dual-Repo: Handover Per Repo
+| Item | Value |
+|---|---|
+| `PROJECT_TYPE` | {…} |
+| Production URL | {…} |
+| Staging URL | {… or none} |
+| Server documentation | `prod-docs/docs/architecture/overview.md` |
 
-- **Monolith** → isi 1 System Identity + 1 set module status
-- **Fullstack** → 2 baris di System Identity (backend + frontend), module status per repo
+## 2. Architecture summary
 
-**When to update:** Setiap selesai push ke `dev`, khususnya saat:
-- Selesai satu milestone/fitur besar
-- Akan handover ke engineer lain
-- Akan deploy ke production
+{1–3 paragraphs: pattern, main components (web, worker, scheduler), critical dependencies (database, cache, queue, external services), how frontend and backend talk (fullstack).}
 
----
-
-## System Identity
-
-| Repo | Branch | Version | Last Commit |
-|------|--------|---------|------------|
-| `{apps — monolith} / {backend — fullstack} / {frontend — fullstack}` | `dev` | `{versi_terbaru}` | `{hash}` |
-
-> **Version diambil dari:** `VERSION.md` — lihat section "Current Version".
-
-| Project Type | `{Monolith / Fullstack}` |
-| Last Updated | `{YYYY-MM-DD HH:mm}` |
-| Handover Agent | `{model_AI_yang_terakhir_bekerja}` |
-
----
-
-## Current Architecture Summary
-
-**Jelaskan arsitektur sistem saat ini dalam 1-3 paragraf:**
-- Pola arsitektur
-- Komponen utama (backend, frontend, worker, dll)
-- Dependency kritis (database, cache, queue, external API)
-- **Fullstack:** jelaskan bagaimana BE dan FE berkomunikasi (API REST, GraphQL, WebSocket)
-
----
-
-## Active Modules Status
+## 3. Modules
 
 | Module | Repo | State | Notes |
-|--------|------|-------|-------|
-| `{nama_modul}` | `{backend/frontend/apps}` | `{state}` | `{catatan — apa yang baru selesai, apa yang kurang}` |
+|---|---|---|---|
+| `{module}` | {…} | {Production / Beta / …} | {what is complete, what is missing} |
 
----
+## 4. Changes since last handover
 
-## Recent Changes (Since Last Handover)
+| Date | Repo | Version | Summary |
+|---|---|---|---|
+| {YYYY-MM-DD} | {…} | {…} | {…} |
 
-| Date | Repo | Type | Description | Impact |
-|------|------|------|-------------|--------|
-| `{YYYY-MM-DD}` | `{backend/frontend}` | `{feat/fix/refactor}` | `{deskripsi}` | `{dampak}` |
+## 5. Open issues and debt
 
----
+| Item | Repo | Severity | Mitigation / plan |
+|---|---|---|---|
+| ISS-xxx / TD-xxx | {…} | {…} | {…} |
 
-## Known Issues at Handover
+## 6. Next work
 
-| Area | Repo | Issue | Mitigation |
-|------|------|-------|-----------|
-| `{modul/komponen}` | `{backend/frontend}` | `{deskripsi}` | `{workaround / rencana}` |
+| Priority | Repo | Task | Blocker |
+|---|---|---|---|
+| P1 | {…} | {…} | {…} |
 
----
+## 7. Operations
 
-## What Needs to Happen Next
+| Item | Where |
+|---|---|
+| Deploy method and steps | `{apps}/deploy/README.md`, `prod-docs/docs/operations/deployment.md` |
+| Queue workers, scheduler | `prod-docs/docs/operations/` |
+| Backups and restore test | `prod-docs/docs/operations/backup.md` |
+| Monitoring and alerts | `prod-docs/docs/operations/monitoring.md` |
+| Secrets inventory (names only) | `.env.example`; values in `prod-docs/credentials/` |
+| Test accounts | `dev-docs/ai/TEST_ACCOUNTS.md` |
 
-**Prioritas pekerjaan berikutnya:**
+Last release needed: migrations {yes/no} · new config keys {names} · service restarts {which}.
 
-| Priority | Repo | Task | Blockers |
-|----------|------|------|----------|
-| `{P0}` | `{backend/frontend}` | `{deskripsi}` | `{blocker}` |
-
----
-
-## Deployment Notes
-
-**Fullstack:** deployment bisa berbeda untuk backend dan frontend.
-
-| Repo | DB Migration | Config Baru | Restart Service | Notes |
-|------|-------------|------------|----------------|-------|
-| `{backend}` | `{ada/tidak}` | `{ada/tidak}` | `{diperlukan/tidak}` | `{catatan}` |
-| `{frontend}` | N/A | `{ada/tidak}` | `{diperlukan/tidak}` | `{catatan}` |
-
----
-
-## Verification Commands
-
-> **DILARANG** menggunakan IP server atau credential di command. Gunakan `localhost` untuk local commands, atau referensi ke `prod-docs/` untuk server commands.
+## 8. Verification
 
 ```bash
-# Backend (local)
-{ cd backend && curl http://localhost:8000/health }
-{ cd backend && php artisan about | npm run test | ... }
-
-# Frontend (local)
-{ cd frontend && curl http://localhost:3000 }
-{ cd frontend && npm run build | ... }
+cd {apps}                 # or backend / frontend
+{TEST_CMD}                # full suite
+{LINT_CMD}
+curl -fsS {LOCAL_URL}/health    # or the project's health route
 ```
+
+Production smoke checks: see `workflow/03-release-sop.md` step 6 and `prod-docs/`.

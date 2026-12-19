@@ -1,179 +1,141 @@
-# Framework-Specific Guidelines
+# 05 — Framework-Specific Guidelines
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** GUIDE (read-only)
+> **Read when:** starting work in a stack for the first time in a project, or unsure of the idiomatic way to apply [04](./04-separation-of-concerns.md).
 
-> **Status:** WAJIB — Bagian dari coding standards. Lihat [CODING_STANDARDS.md](../CODING_STANDARDS.md) untuk index lengkap.
+General rule: **follow the framework's conventions first**, then these standards. When they conflict, the framework convention wins for naming and file placement; these standards win for layering, security and data model. Record any project-level deviation in `STANDING_RULES.md`.
 
-### Laravel
+## 1. Laravel (PHP)
 
-#### Resource Controllers (WAJIB)
-
-Gunakan Resource Controller untuk CRUD operations:
-
-```php
-// routes/web.php
-Route::resource('employees', EmployeeController::class);
-
-// app/Http/Controllers/EmployeeController.php
-class EmployeeController extends Controller {
-    public function index() {}      // GET /employees
-    public function create() {}     // GET /employees/create
-    public function store() {}      // POST /employees
-    public function show() {}       // GET /employees/{id}
-    public function edit() {}       // GET /employees/{id}/edit
-    public function update() {}     // PUT /employees/{id}
-    public function destroy() {}    // DELETE /employees/{id}
-}
-```
-
-#### Form Requests (WAJIB untuk Validation)
+| Concern | Use |
+|---|---|
+| CRUD controllers | `Route::resource()` + resource controllers; single-action invokable controllers for workflow actions |
+| Validation | Form Requests (`StoreEmployeeRequest`, `UpdateEmployeeRequest`), never `$request->validate()` with long rule arrays in controllers |
+| Authorization | Policies + `authorize()` in Form Requests / `can` middleware; a permission package (e.g. spatie/laravel-permission) for dynamic permissions |
+| Business logic | Services or single-purpose Actions (`app/Actions/Hr/CreateEmployee.php`) |
+| DTOs | Readonly classes or `spatie/laravel-data` |
+| Output | API Resources (`EmployeeResource`) for every JSON response |
+| IDs | `HasUuids` (UUIDv7 ordered by default in Laravel 12+; `HasVersion7Uuids` on Laravel 11) or `HasUlids` — see [13](./13-database-standards.md) |
+| Soft delete | `SoftDeletes` + `deleted_by` via observer |
+| Side effects | Events + queued listeners; Jobs implement `ShouldQueue`, are idempotent, use `ShouldBeUnique` where needed |
+| Queries | Eager loading (`with`), `Model::preventLazyLoading()` in non-production, scopes / query objects for reuse |
+| Config | `config()` only; `env()` only inside `config/*.php` |
+| Mass assignment | `$fillable` explicit; never `$guarded = []` |
+| Tests | Pest or PHPUnit; feature tests per route, factories with realistic data |
 
 ```php
-// JANGAN validasi di controller
-public function store(Request $request) {
-    $request->validate([
-        'name' => 'required|string|max:255',
-        'email' => 'required|email|unique:employees',
-        // 50 baris validation rules...
-    ]);
-}
+final class EmployeeController extends Controller
+{
+    public function __construct(private readonly EmployeeService $service) {}
 
-// GUNAKAN Form Request
-php artisan make:request StoreEmployeeRequest
-
-// app/Http/Requests/StoreEmployeeRequest.php
-class StoreEmployeeRequest extends FormRequest {
-    public function rules(): array {
-        return [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'unique:employees'],
-        ];
+    public function index(EmployeeIndexRequest $request): View
+    {
+        return view('hr.employees.index', [
+            'employees' => $this->service->paginate(EmployeeFilter::fromRequest($request)),
+        ]);
     }
-}
 
-// Controller jadi clean
-public function store(StoreEmployeeRequest $request) {
-    $this->employeeService->create($request->validated());
-}
-```
-
-#### Service Layer Pattern
-
-```php
-// app/Services/EmployeeService.php
-class EmployeeService {
-    public function __construct(
-        private EmployeeRepository $repository,
-        private DocumentService $documentService,
-        private NotificationService $notification
-    ) {}
-    
-    public function createEmployee(array $data): Employee {
-        return DB::transaction(function () use ($data) {
-            $employee = $this->repository->create($data);
-            $this->documentService->uploadDocuments($employee, $data['documents']);
-            $this->notification->sendWelcomeEmail($employee);
-            return $employee;
-        });
+    public function destroy(Employee $employee): RedirectResponse
+    {
+        $this->authorize('delete', $employee);
+        $this->service->delete($employee);      // soft delete + audit
+        return back()->with('success', __('common.deleted'));
     }
 }
 ```
 
-#### Repository Pattern
+Livewire / Inertia: component classes and Inertia controllers are still "controllers" — they delegate to services.
 
-```php
-// app/Repositories/EmployeeRepository.php
-class EmployeeRepository {
-    public function create(array $data): Employee {
-        return Employee::create($data);
-    }
-    
-    public function findByEmail(string $email): ?Employee {
-        return Employee::where('email', $email)->first();
-    }
-    
-    public function getActiveEmployees(): Collection {
-        return Employee::where('status', 'active')
-            ->orderBy('name')
-            ->get();
-    }
-}
+## 2. Node.js — Express / Fastify
+
+| Concern | Use |
+|---|---|
+| Structure | Feature modules: `src/modules/{module}/{module}.routes.ts, .controller.ts, .service.ts, .repository.ts, .schema.ts` |
+| Language | TypeScript, `strict: true` |
+| Validation | Zod / Joi / TypeBox schemas in a `validate()` middleware |
+| Errors | `asyncHandler` or Express 5 native async errors; one error middleware mapping domain errors to HTTP |
+| DB | Prisma / Drizzle / TypeORM / Knex in repositories only |
+| Config | One typed config module validated at boot (fail fast on missing keys) |
+| Security | `helmet`, rate limiter, CORS allow-list from config |
+
+```ts
+export const employeeController = {
+  store: async (req: Request, res: Response) => {
+    const employee = await employeeService.create(req.body as CreateEmployeeInput, req.user);
+    res.status(201).json(toEmployeeResource(employee));
+  },
+};
 ```
 
-### Express.js / Node.js
+## 3. NestJS
 
-#### Controller-Service Pattern
+- One Nest module per domain module; controller → service → repository (custom provider or TypeORM/Prisma service).
+- `ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true })` globally; DTO classes with `class-validator`.
+- Guards for auth/permissions, interceptors for response mapping / audit, exception filters for error mapping.
+- URI versioning enabled (`/api/v1`).
 
-```javascript
-// routes/employees.js
-router.post('/', employeeController.create);
+## 4. Front-end — Nuxt / Next / Vue / React
 
-// controllers/employeeController.js
-class EmployeeController {
-    constructor(employeeService) {
-        this.employeeService = employeeService;
-    }
-    
-    async create(req, res, next) {
-        try {
-            const employee = await this.employeeService.create(req.body);
-            res.status(201).json(employee);
-        } catch (error) {
-            next(error);
-        }
-    }
-}
+| Concern | Use |
+|---|---|
+| Structure | `features/{module}/` for module code, `components/ui/` for shared UI, thin pages (see [03](./03-view-ui-organization.md)) |
+| API access | One typed client per module (`features/hr/api.ts`); no `fetch` scattered in components |
+| Server data | Nuxt `useFetch`/`useAsyncData`, Next server components / route handlers, TanStack Query on SPA |
+| Forms | VeeValidate / React Hook Form + Zod schema |
+| State | Pinia / Zustand only for cross-page UI state |
+| Auth | HttpOnly cookie sessions preferred over tokens in `localStorage` |
+| Env | Only public, non-secret values in client bundles (`NUXT_PUBLIC_*`, `NEXT_PUBLIC_*`) |
+| Next.js | Server Actions / route handlers validate input and check auth exactly like controllers |
+| Rendering | SSR/SSG for public pages (SEO), SPA/CSR acceptable for admin consoles |
 
-// services/employeeService.js
-class EmployeeService {
-    constructor(employeeRepository) {
-        this.employeeRepository = employeeRepository;
-    }
-    
-    async create(data) {
-        this.validate(data);
-        return await this.employeeRepository.create(data);
-    }
-}
-```
+## 5. Go
 
-### Go (Fiber/Gin/Echo)
-
-#### Handler-Service Pattern
+| Concern | Use |
+|---|---|
+| Layout | `cmd/{app}/main.go`, `internal/{module}/` (handler, service, repository, model), `internal/platform/` for db, http, config, logging |
+| Routing | chi / Gin / Echo / Fiber; `RegisterRoutes` per module ([02](./02-route-organization.md)) |
+| Dependencies | Constructor functions (`NewService(repo Repository) *Service`); interfaces defined by the consumer |
+| Context | `context.Context` first parameter in every service and repository method; respect cancellation/timeouts |
+| Errors | Wrap with `%w`; sentinel / typed domain errors mapped to HTTP in one place; never `panic` for control flow |
+| Validation | `go-playground/validator` on request structs, or explicit `Validate()` methods |
+| DB | `sqlc` / `pgx` / `sqlx` / GORM in repositories; migrations via goose / golang-migrate / atlas |
+| Logging | `log/slog` structured JSON |
 
 ```go
-// handlers/employee_handler.go
-type EmployeeHandler struct {
-    service *services.EmployeeService
-}
-
-func (h *EmployeeHandler) Create(c *fiber.Ctx) error {
+func (h *Handler) CreateEmployee(w http.ResponseWriter, r *http.Request) {
     var req CreateEmployeeRequest
-    if err := c.BodyParser(&req); err != nil {
-        return c.Status(400).JSON(fiber.Map{"error": "Invalid request"})
+    if err := decodeAndValidate(r, &req); err != nil {
+        httpx.Error(w, r, err)
+        return
     }
-    
-    employee, err := h.service.CreateEmployee(req)
+    emp, err := h.svc.Create(r.Context(), req.ToInput(), auth.Actor(r.Context()))
     if err != nil {
-        return c.Status(500).JSON(fiber.Map{"error": err.Error()})
+        httpx.Error(w, r, err)   // maps domain errors, hides internals
+        return
     }
-    
-    return c.Status(201).JSON(employee)
-}
-
-// services/employee_service.go
-type EmployeeService struct {
-    repo *repositories.EmployeeRepository
-}
-
-func (s *EmployeeService) CreateEmployee(req CreateEmployeeRequest) (*models.Employee, error) {
-    if err := s.validate(req); err != nil {
-        return nil, err
-    }
-    return s.repo.Create(req.ToModel())
+    httpx.JSON(w, http.StatusCreated, toEmployeeResponse(emp))
 }
 ```
+
+## 6. Python — Django / FastAPI
+
+| Concern | Django | FastAPI |
+|---|---|---|
+| Module | One Django app per domain module | One package per module: `router.py`, `schemas.py`, `service.py`, `repository.py`, `models.py` |
+| Validation | Forms / DRF serializers | Pydantic v2 models |
+| Business logic | `services.py` (functions or classes), not in views or `save()` | `service.py`, injected via `Depends` |
+| Queries | Custom managers / querysets (`selectors.py`) | Repository with SQLAlchemy 2.0 sessions |
+| Auth | Django auth + permissions / DRF permissions | Dependencies (`Depends(require_permission("hr.employees.view"))`) |
+| Migrations | Django migrations | Alembic |
+| IDs | `UUIDField(primary_key=True, default=uuid7)` (Python 3.14+ `uuid.uuid7`, or the `uuid6`/`uuid-utils` package) | SQLAlchemy `Uuid` column with the same default |
+| Settings | `django-environ` / split settings; secrets from `.env` | `pydantic-settings` |
+
+## 7. Mobile (React Native / Expo, Flutter)
+
+- Same layering on the client: screens (thin) → hooks/view models → API client.
+- Never ship secrets in the app bundle; all privileged actions go through the backend API.
+- Store tokens in the platform secure store (Keychain / Keystore), not plain storage.
 
 ---
 
-Kembali ke [Index](../CODING_STANDARDS.md)
+Back to [index](./CODING_STANDARDS.md)

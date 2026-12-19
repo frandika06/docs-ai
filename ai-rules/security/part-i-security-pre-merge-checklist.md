@@ -1,64 +1,66 @@
-# Security Pre-Merge Checklist (Mandatory)
+# Part I — Security Pre-Merge and Pre-Release Checklist
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** RULE (read-only)
+> **Read when:** before every push of `dev`, before every merge to `main` / release (`workflow/03-release-sop.md`), and at go-live.
 
-> **Status:** GUIDANCE — Bagian dari security standard. Lihat [README.md](./README.md) untuk index lengkap.
+Mark each item ✅, ❌ or N/A in the task/release report. Any ❌ blocks the release unless the owner accepts the risk in writing (recorded in `KNOWN_ISSUES.md`).
 
-###  WAJIB sebelum merge ke main:
+## 1. Every push (diff-level)
 
-**Credential & Environment:**
-- [ ] Secret scanning: `trufflehog filesystem --since-commit HEAD~10` atau `gitleaks detect --source .`
-- [ ] Tidak ada hardcoded credentials di code
-- [ ] Tidak ada credential aktual (password, token, API key, SSH key, IP, database username, connection string) di file .md di dalam folder kode: `grep -rnE '(password|secret|token|key|credential|IP|host).*[:=].*[^\{]' apps/docs/` (exclude template placeholders `{...}`)
-- [ ] `.env` files di `.gitignore`
-- [ ] `.env.example` up-to-date dengan semua required variables
-- [ ] Environment variables tidak mengandung production secrets
+- [ ] Secret scan clean on the outgoing range (`gitleaks` or grep fallback, Part A)
+- [ ] No personal data in the diff (fixtures, seeders, tests, screenshots, logs)
+- [ ] No `.env`, keys, dumps or build output staged; `.env.example` updated for new keys
+- [ ] No `eval`/dynamic execution, no debug statements (`dd`, `console.log` of data, `var_dump`)
+- [ ] New dependency / CDN / external script approved by the owner (Part E)
+- [ ] Error paths fail closed; no empty `catch`; external calls have timeouts; multi-step writes are transactional (Part E §6)
+- [ ] New tables: UUID primary key, soft delete (business entities), audit trail wired (Part H, `coding-standards/13-database-standards.md`)
+- [ ] New routes: authentication + permission check (deny by default), throttling present (Parts C, G)
+- [ ] New inputs: server-side validation; uploads follow Part D
+- [ ] Tests for the touched security behaviour pass (authorisation denied cases included)
 
-**HTTP Security:**
-- [ ] Security headers aktif (CSP, HSTS, X-Frame-Options, dll)
-- [ ] CORS configuration whitelist-based (bukan wildcard `*`)
-- [ ] Rate limiting enabled untuk semua API endpoints
-- [ ] HTTPS enforced (HTTP → HTTPS redirect)
+## 2. Every release (application-level)
 
-**Input Validation:**
-- [ ] Semua user input divalidasi dan disanitasi
-- [ ] SQL injection prevention (prepared statements/parameterized queries)
-- [ ] File upload validation (type, size, content)
-- [ ] Path traversal prevention
-- [ ] XSS prevention (output encoding)
+**Configuration**
+- [ ] Production: debug off, generic error pages, `APP_ENV=production` (or equivalent)
+- [ ] Security headers present; CSP per `CSP_MODE`, no `'unsafe-eval'` (Part B)
+- [ ] Assets self-hosted, or SRI on every external tag if `CDN_ALLOWED=true`
+- [ ] Non-production hosts send `X-Robots-Tag: noindex, nofollow`
+- [ ] CORS limited to `CORS_ORIGINS`; cookies `Secure`/`HttpOnly`/`SameSite`
+- [ ] HTTPS enforced; HSTS on production
 
-**Authentication & Authorization:**
-- [ ] Password hashing (bcrypt/argon2, cost ≥ 10)
-- [ ] Session management secure (HttpOnly, Secure, SameSite)
-- [ ] CSRF protection untuk state-changing operations
-- [ ] Authorization checks di semua protected routes
+**Authentication and access**
+- [ ] Login lockout and throttling active with the configured values (verified by a failing-login test)
+- [ ] Login page neutral (no roles, no account-existence hints)
+- [ ] MFA enforced for admin roles in production (Part C / F)
+- [ ] Role matrix in `dev-docs/architecture/` matches the code (Part G)
 
-**Code Quality:**
-- [ ] SAST tools dijalankan (PHPStan level 6+, ESLint security plugin, gosec)
-- [ ] Tidak ada `eval()`, `exec()`, atau dangerous functions dengan user input
-- [ ] Error messages tidak expose sensitive information
-- [ ] Debug mode disabled di production (`APP_DEBUG=false`)
+**Data**
+- [ ] Audit trail records create/update/delete/login/permission/export for changed modules
+- [ ] `PII_FIELDS` masked in UI and exports; national ID numbers not displayed, searchable or exported without permission (Part K)
+- [ ] Migrations reviewed, reversible or backed up; backup taken before deploy (Part L)
 
-**Dependencies:**
-- [ ] `composer audit` / `npm audit` bersih dari critical vulnerabilities
-- [ ] Lock files updated (`composer.lock`, `package-lock.json`)
-- [ ] Tidak ada package dengan known CVEs
+**Verification**
+- [ ] Browser check of changed screens: **zero console errors** including CSP violations (`testing/README.md`)
+- [ ] Dependency audit: no unaccepted critical/high findings (Part E)
+- [ ] Lock files committed and used for the build; SBOM generated and stored with the release report; release artifact checksum recorded (Part E §2)
+- [ ] SAST/lint with security rules pass
 
-**Backup & Recovery:**
-- [ ] Backup verification: test restore dari backup terbaru
-- [ ] Backup encrypted (AES-256)
-- [ ] Backup stored offsite/secure location
+## 3. Go-live (first production release) — in addition
 
-**Testing:**
-- [ ] Security tests pass (unit tests untuk validation, auth, authorization)
-- [ ] Penetration test untuk critical features (jika applicable)
-- [ ] DAST scan (OWASP ZAP) untuk web applications
+- [ ] Gray-box self-assessment done against staging and findings fixed or accepted (Part E Section 5)
+- [ ] Test accounts and test-accounts panel disabled; seed passwords rotated
+- [ ] Backups scheduled, encrypted, offsite copy configured, one restore tested (Part L)
+- [ ] Security monitoring and alerts active (Part Q)
+- [ ] Token expiry dates recorded (Part A)
+- [ ] Standards mapping reviewed for the security readiness report (Part R)
 
-**Database:**
-- [ ] Migrations reviewed dan reversible
-- [ ] Sensitive data columns encrypted
-- [ ] Database user privileges minimal (principle of least privilege)
+## 4. Quick commands
+
+```bash
+gitleaks detect --redact --log-opts="origin/main..dev"
+curl -sI https://{host}/ | grep -iE 'content-security|strict-transport|x-frame|x-content|referrer|permissions|x-robots'
+composer audit; npm audit --omit=dev; govulncheck ./...; pip-audit
+```
 
 ---
-
-Kembali ke [Index](./README.md)
+Back to [Security Baseline](./README.md)

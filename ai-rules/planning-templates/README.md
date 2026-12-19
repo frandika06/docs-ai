@@ -1,48 +1,44 @@
-# Planning Docs — Cetak Biru Project
+# planning-templates/ — Product and Technical Planning
 
-> **Status:** GUIDANCE — Folder ini berisi dokumen perencanaan. Dibuat sebelum development dimulai, jarang diubah.
-> **Bedanya dengan `dev-docs/`:** `planning/` adalah **cetak biru** (apa yang akan dibangun), `dev-docs/` adalah **dokumentasi berjalan** (apa yang sedang/terjadi dibangun).
+> **Type:** GUIDE (read-only)
+> **Read when:** starting a new project, a large feature, a revamp, or when scope changes.
 
----
+`planning/` is the blueprint: **what** will be built and why. `dev-docs/` is the living record of **what exists**. Planning files change rarely; when they do, the change is approved by the owner and recorded.
 
-## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
+## 1. Template → output
 
-**Purpose:** Dokumen di folder ini adalah "source of truth" untuk **apa yang akan dibangun**. AI agent WAJIB membaca folder ini sebelum mulai coding. Setiap keputusan desain harus merujuk ke dokumen planning, bukan improvisasi.
+| Template | Output | Required |
+|---|---|---|
+| [_PROJECT_BRIEF_TEMPLATE.md](./_PROJECT_BRIEF_TEMPLATE.md) | `planning/PROJECT_BRIEF.md` | Yes (written by owner, or by agent from an interview) |
+| [prd.md](./prd.md) | `planning/prd.md` | Yes |
+| [architecture.md](./architecture.md) | `planning/architecture.md` | Yes |
+| [database.md](./database.md) | `planning/database.md` | If the system stores data |
+| [modules.md](./modules.md) | `planning/modules.md` | Yes |
+| [api-contract.md](./api-contract.md) | `planning/api-contract.md` | Fullstack, mobile, or any public/partner API |
+| [wireframe.md](./wireframe.md) | `planning/wireframe.md` | If there is a UI |
+| [timeline.md](./timeline.md) | `planning/timeline.md` | Yes |
+| [PRE_DEVELOPMENT_CHECKLIST_TEMPLATE.md](./PRE_DEVELOPMENT_CHECKLIST_TEMPLATE.md) | `planning/PRE_DEVELOPMENT_CHECKLIST.md` | Before the first feature batch |
+| [requests-log.md](./requests-log.md) | `planning/requests-log.md` | As soon as a stakeholder asks for anything |
+| [decisions-log.md](./decisions-log.md) | `planning/decisions-log.md` | As soon as a client/stakeholder decides anything |
+| [meeting-notes.md](./meeting-notes.md) | `planning/meetings/YYYY-MM-DD-{topic}.md` | Per meeting the owner shares |
 
-**Bedanya dengan dev-docs:**
+Skip files that do not apply (e.g. no `api-contract.md` for a server-rendered monolith without an API). Do not create empty placeholders.
 
-| Aspek | `planning/` | `dev-docs/` |
-|-------|-----------|-----------|
-| Fase | Sebelum development | Selama/setelah development |
-| Yang membuat | Human (dengan asistensi AI) | AI (setiap selesai task) |
-| Frekuensi update | Jarang — hanya saat scope berubah | Sering — setiap task |
-| Isi | Apa yang akan dibangun | Apa yang sudah/terjadi dibangun |
-| Status | Cetak biru | Living documentation |
+## 2. Rules
 
-**Kapan folder ini dibuat:**
-- Project baru dari nol
-- Fitur besar yang perlu spesifikasi sebelum coding
-- Re-architect / rewrite
+1. Agents MUST read the relevant planning files before building a module. Design decisions refer to planning, not improvisation.
+2. Agents MAY draft and elaborate planning files. Scope changes (features added/removed, roles, data model direction) MUST be confirmed by the owner; mark them `Approved by owner on YYYY-MM-DD`.
+3. When code and planning disagree, the code is the truth about what exists; planning is the truth about what was agreed. Record the gap in `dev-docs/ai/CURRENT_STATE.md` and ask.
+4. Every stakeholder request goes to `requests-log.md`; every stakeholder decision goes to `decisions-log.md` — in the same batch it was received.
+5. Source material lives in `referensi-data/` (read-only). Extract what you need into planning files and cite the source file name (see [../referensi-data-template/README.md](../referensi-data-template/README.md)).
+6. Planning files contain no secrets and no personal data beyond names/roles needed for accountability.
 
-**Kapan folder ini TIDAK perlu:**
-- Bug fix kecil / hotfix
-- Project yang sudah mature dan jelas arahnya
+## 3. Flow for a new project
 
----
+```
+PROJECT_BRIEF.md ──▶ prd.md ──▶ architecture.md + database.md + modules.md (+ api-contract.md, wireframe.md)
+        │                                       │
+        └──── owner approves summary ◀──────────┘──▶ timeline.md ──▶ PRE_DEVELOPMENT_CHECKLIST.md ──▶ first batch
+```
 
-## File Index
-
-| # | File | Purpose | Wajib? |
-|---|------|---------|--------|
-| 1 | `prd.md` | Product Requirements Document — visi produk, user stories, fitur | ✅ Wajib |
-| 2 | `architecture.md` | Tech stack, system design, komponen utama | ✅ Wajib |
-| 3 | `database.md` | ERD, schema plan, relasi | ✅ Wajib (jika ada DB) |
-| 4 | `modules.md` | Breakdown modul/fitur, dependency antar modul | ✅ Wajib |
-| 5 | `api-contract.md` | Kontrak API antara frontend dan backend | Fullstack only |
-| 6 | `wireframe.md` | Rencana UI/UX, layout halaman, flow pengguna | Jika ada UI |
-| 7 | `timeline.md` | Milestone, estimasi, prioritas rilis | ✅ Wajib |
-
-**Aturan:**
-- File yang tidak relevan TIDAK perlu dibuat (contoh: `api-contract.md` untuk monolith Laravel + Blade)
-- AI BOLEH membaca semua file planning sebelum coding
-- AI TIDAK BOLEH mengubah file planning tanpa izin user — ini cetak biru, bukan living doc
+No brief yet: interview the owner (2–3 questions per round, recommended answer for each), write `PROJECT_BRIEF.md`, then continue. See `dev-docs-ai-templates/START_HERE-template.md` for onboarding modes.

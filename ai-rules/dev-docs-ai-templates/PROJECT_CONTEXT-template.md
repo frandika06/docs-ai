@@ -1,132 +1,73 @@
-# PROJECT_CONTEXT
+# PROJECT_CONTEXT — {Project Name}
 
-> **Status:** GUIDANCE + DATA FILE — AI mengisi data project, tapi TIDAK mengubah instruksi di bawah "---" divider.
-> **Purpose:** Overview sistem, stack teknologi, dan struktur project.
+> **Type:** TEMPLATE → output: `dev-docs/ai/PROJECT_CONTEXT.md`
+> What the system is, what it runs on, and how the source is organised. Facts, in tables.
+> Update when: first analysis, a technology is added or replaced, a large restructure, or a database topology change.
+> Anything not verified at runtime is written as **Assumption (from code reading)**.
 
----
+## 1. System overview
 
-## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
+{1–3 paragraphs: what the application does, who uses it, the business goal, the organisational context.}
 
-**What to CREATE in output folder:** Setelah menganalisis codebase, BUAT semua section di bawah ini di FILE OUTPUT (bukan di template ini):. Gunakan format tabel untuk data terstruktur.
-
-**When to update:**
-- Pertama kali analisis project
-- Saat ada penambahan/penggantian teknologi
-- Saat ada restrukturisasi folder besar
-- Saat ada perubahan database topology
-
-**Uncertainty rule:** Area yang belum tervalidasi lewat test/integration runtime harus ditulis sebagai: **Assumption based on repository analysis**.
-
----
-
-## System Overview
-
-**Isi dengan 1-3 paragraf yang menjelaskan:**
-- Apa aplikasi ini
-- Siapa penggunanya
-- Tujuan bisnis/teknis utama
-- Konteks organisasi (jika relevan)
-
----
-
-##  Project Type Declaration
+## 2. Project type
 
 | Item | Value |
-|------|-------|
-| Project Type | `{Monolith / Fullstack}` |
-| Git Location | `{apps/ — single repo} / {backend/ dan frontend/ — dual repo}` |
+|---|---|
+| `PROJECT_TYPE` | `{monolith / fullstack / server-ops / docs-only}` |
+| Code folders (repos) | `{apps/}` or `{backend/, frontend/}` |
+| Extra code folders | `{mobile/, sites/{site}/ or none}` |
+| Remote(s) | {host/org/repo — no tokens} |
 
-**AI WAJIB mengisi ini saat pertama analisis.** Semua perintah git bergantung pada deklarasi ini.
+## 3. Runtime stack
 
----
+| Layer | Technology | Version |
+|---|---|---|
+| Backend | {…} | {…} |
+| Frontend | {…} | {…} |
+| Database | {…} | {…} |
+| Cache / queue | {…} | {…} |
+| Search | {…} | {…} |
+| File storage | {…} | |
+| Web server / runtime | {…} | {…} |
+| Local environment | {Valet / Herd / Docker} at `LOCAL_URL` | |
 
-## Runtime Stack
-
-| Layer | Technology |
-|-------|-----------|
-| Backend | `{framework_bahasa}` |
-| Frontend | `{framework_ui}` |
-| Database Primary | `{db_utama}` |
-| Database Secondary | `{db_sekunder — hapus baris jika tidak ada}` |
-| Cache | `{redis_memcached_dll}` |
-| Queue | `{redis_beanstalk_sqs_dll}` |
-| Search | `{elasticsearch_meilisearch_dll}` |
-| Storage | `{s3_local_dll}` |
-| Web Server | `{nginx_apache_octane_dll}` |
-
----
-
-## UI/UX Template & Framework
-
-**Isi berdasarkan deklarasi di `planning/PROJECT_BRIEF.md` section "UI/UX Template & Design System".**
-
-### Template Status
+## 4. UI template and framework
 
 | Item | Value |
-|------|-------|
-| Template HTML Provided? | `{YA / TIDAK}` |
-| Template Name | `{nama template atau "N/A"}` |
-| Template Version | `{versi atau "N/A"}` |
-| Template Location | `{path ke folder template atau "N/A"}` |
-| UI Framework | `{Bootstrap 5 / Tailwind / Material UI / dll}` |
-| Framework Version | `{versi}` |
+|---|---|
+| Template provided | {yes / no} |
+| Template name / version / license | {…} |
+| Template source | `referensi-data/ui-template/{name}/` |
+| UI framework | {…} |
+| Icon set, fonts | {…} (self-hosted) |
+| Design tokens | {where defined in code} |
 
-### AI Rules (Based on Template Status)
+Rules: with a template, use its layouts, components and class names; build new components only where it has none, in its style. Without a template, use the chosen framework; no hand-made CSS framework. Details: `coding-standards/15-ui-ux-standards.md`.
 
-**Jika Template HTML = YA:**
-- ✅ **WAJIB** menggunakan struktur HTML, CSS, dan komponen dari template
-- ✅ **WAJIB** mengikuti naming convention dan class names dari template
-- ❌ **DILARANG** membuat UI components sendiri yang sudah ada di template
-- ❌ **DILARANG** override styling template kecuali sangat diperlukan
-- ✅ **BOLEH** extend/customize komponen template jika fitur tidak tersedia
+| UI need | Template component | Path in template |
+|---|---|---|
+| {Login page} | {…} | {…} |
+| {Data table} | {…} | {…} |
 
-**Jika Template HTML = TIDAK:**
-- ✅ **WAJIB** menggunakan framework UI yang dipilih (lihat tabel di atas)
-- ✅ **WAJIB** mengikuti best practices framework
-- ❌ **DILARANG** membuat CSS framework custom dari nol
-- ✅ **BOLEH** membuat custom CSS hanya untuk komponen yang tidak ada di framework
-- ✅ **BOLEH** menggunakan pre-built components dari framework
+## 5. Database topology
 
-### Template Components Mapping (Jika Template HTML = YA)
+| Connection | Engine | Domain | Notes |
+|---|---|---|---|
+| `default` | {…} | {all business data} | |
+| {other} | {…} | {…} | {read-only legacy / reporting} |
 
-**Isi setelah analisis template:**
+## 6. Source structure
 
-| Component Needed | Template Component | Location in Template |
-|------------------|-------------------|---------------------|
-| `{contoh: Login Page}` | `{contoh: authentication/login.html}` | `{path}` |
-| `{contoh: Dashboard}` | `{contoh: dashboards/default.html}` | `{path}` |
-| `{contoh: Data Table}` | `{contoh: tables/datatables.html}` | `{path}` |
+| Path | Purpose |
+|---|---|
+| `{apps}/app/Modules/` | {domain modules} |
+| `{apps}/routes/` | {route files per module} |
+| `{apps}/deploy/` | {server configs and deploy scripts} |
 
----
+## 7. Architecture direction
 
-## Database Topology
+{Current style, any transition in progress, how components communicate.}
 
-| Connection | Domain / Schema | Notes |
-|-----------|----------------|-------|
-| `{nama_koneksi}` | `{domain_data}` | `{catatan}` |
+## 8. Assumptions
 
----
-
-## Source Structure (Important)
-
-| Path | Function |
-|------|----------|
-| `{path/ke/direktori}` | `{fungsi direktori tersebut}` |
-
----
-
-## Current Architecture Direction
-
-**Isi dengan arah arsitektur saat ini:**
-- Apakah monolith, modular monolith, microservices?
-- Apakah sedang dalam transisi?
-- Pola komunikasi antar komponen?
-
----
-
-## Uncertainty Markers
-
-**Isi dengan asumsi yang belum terverifikasi:**
-
-- Assumption based on repository analysis: `{asumsi_1}`
-- Assumption based on repository analysis: `{asumsi_2}`
+- Assumption (from code reading): {…}

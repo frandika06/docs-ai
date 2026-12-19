@@ -1,116 +1,93 @@
-# HTTP Security Headers (Mandatory — Setup by AI)
+# Part B — HTTP Security Headers, CSP and Cookies
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** RULE (read-only)
+> **Read when:** starting a project, adding any script/style/font/iframe, fixing CSP console errors, setting up a new environment.
 
-> **Status:** GUIDANCE — Bagian dari security standard. Lihat [README.md](./README.md) untuk index lengkap.
+Set headers in the application middleware **or** the reverse proxy — one place, documented in the repo README. You MUST enable them without being asked.
 
-###  AI WAJIB Setup di Setiap Project
+## 1. Required headers
 
-Security headers HARUS dikonfigurasi di web server atau middleware framework. AI WAJIB mengaktifkannya tanpa diminta user.
+| Header | Value | Environments |
+|---|---|---|
+| `Content-Security-Policy` | Per `CSP_MODE` (Section 2) | All |
+| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` (add `preload` only with owner approval) | Production (and staging on HTTPS) |
+| `X-Content-Type-Options` | `nosniff` | All |
+| `X-Frame-Options` | `DENY` (or `SAMEORIGIN` if the app frames itself) — plus CSP `frame-ancestors` | All |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` | All |
+| `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` — enable only what the app uses | All |
+| `Cross-Origin-Opener-Policy` | `same-origin` (`same-origin-allow-popups` if OAuth/payment popups are used) | All |
+| `Cross-Origin-Resource-Policy` | `same-origin` | All |
+| `X-Robots-Tag` | `noindex, nofollow` | Every non-production host (`SEARCH_INDEXING`); plus `robots.txt` disallow-all |
+| `Cache-Control` | `no-store` | Authenticated pages and API responses containing personal data |
+| `Clear-Site-Data` | `"cache", "cookies", "storage"` | Logout response |
 
-| Header | Value | Purpose |
-|--------|-------|---------|
-| `X-Content-Type-Options` | `nosniff` | Mencegah MIME sniffing |
-| `X-Frame-Options` | `DENY` atau `SAMEORIGIN` | Mencegah clickjacking |
-| `Referrer-Policy` | `strict-origin-when-cross-origin` | Kontrol referrer info |
-| `Permissions-Policy` | `geolocation=(), microphone=(), camera=()` | Batasi API browser |
-| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` | HSTS (production only) |
-| `Cross-Origin-Opener-Policy` | `same-origin` | Mencegah cross-origin window attacks |
-| `Cross-Origin-Embedder-Policy` | `require-corp` | Mencegah cross-origin resource loading |
-| `Cross-Origin-Resource-Policy` | `same-origin` | Mencegah cross-origin resource theft |
+Also:
+- Remove version disclosure: `Server` tokens off, no `X-Powered-By`, no framework banners. Public products SHOULD NOT reveal the backend stack or vendor/model names in UI, errors or headers.
+- `Cross-Origin-Embedder-Policy: require-corp` MAY be added only when it does not break the UI.
+- Do not use `X-XSS-Protection` (deprecated); set it to `0` if a scanner insists.
+- Redirect HTTP → HTTPS at the edge. When a proxy/CDN sits in front, use end-to-end TLS (origin certificate, "full/strict" verification), never plain HTTP to the origin.
 
-**Additional headers:**
-| Header | Value | Purpose |
-|--------|-------|---------|
-| `X-Permitted-Cross-Domain-Policies` | `none` | Mencegah Flash/PDF cross-domain access |
-| `Clear-Site-Data` | `"cache", "cookies", "storage"` (on logout endpoint) | Clear all browser data saat user logout |
+## 2. Content Security Policy (`CSP_MODE`)
 
-### Cookie Security Attributes
+| Mode | Meaning |
+|---|---|
+| `strict` | Scripts only via nonce or hash (`'strict-dynamic'` allowed). No `'unsafe-inline'` for scripts. |
+| `strict-compatible` (default) | As strict as the UI allows **with zero console errors**. Nonces/hashes preferred; `'unsafe-inline'` for `style-src` MAY be accepted when a UI library requires it, recorded in `STANDING_RULES.md`. |
 
-Semua cookie WAJIB memiliki atribut security:
-| Attribute | Purpose |
-|-----------|---------|
-| `Secure` | Cookie hanya dikirim via HTTPS |
-| `HttpOnly` | JavaScript TIDAK bisa access cookie (XSS protection) |
-| `SameSite=Strict` atau `Lax` | Mencegah CSRF via cross-site request |
+Rules for both modes:
+1. `'unsafe-eval'` MUST NOT appear in production. If a library needs it, replace the library or use its CSP-safe build (ask first).
+2. `default-src 'self'`; `object-src 'none'`; `base-uri 'self'`; `form-action 'self'`; `frame-ancestors 'none'` (or `'self'`).
+3. Every external origin is listed explicitly — never `https:` or `*` in `script-src`/`connect-src`.
+4. A CSP that breaks the UI is a bug. Verify every changed screen in a real browser: **zero CSP violations and zero console errors** (`testing/README.md`).
+5. Roll out new policies with `Content-Security-Policy-Report-Only` first on staging, then enforce.
+6. Inline event handlers (`onclick="..."`) and `javascript:` URLs are not allowed in new code; move them into script files.
 
-```php
-// Laravel — cookie security (config/session.php)
-'secure' => env('SESSION_SECURE', true), // HTTPS only
-'http_only' => true,                     // No JS access
-'same_site' => 'lax',                    // CSRF protection
+Baseline (adjust origins per project):
 ```
-
-**Note:** `X-XSS-Protection` sudah deprecated di browser modern (Chrome menghapusnya 2019). Jangan gunakan.
-
-### Content Security Policy (CSP)
-
-**Production (Strict):**
-```nginx
-# Nginx example — Production
-add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https:; frame-ancestors 'none'; base-uri 'self'; form-action 'self';" always;
+default-src 'self'; script-src 'self' 'nonce-{RANDOM}'; style-src 'self'; img-src 'self' data: blob:;
+font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';
+frame-ancestors 'none'; upgrade-insecure-requests
 ```
+The nonce MUST be random per response (≥128 bits) and injected by the framework, never hardcoded.
 
-**Development/Testing (Report-Only):**
-```nginx
-# Testing CSP sebelum enforce
-add_header Content-Security-Policy-Report-Only "default-src 'self'; report-uri /csp-violation-report;" always;
-```
+## 3. Third-party assets (`CDN_ALLOWED`)
 
-**Jika butuh inline scripts (misal: analytics):**
-```nginx
-# Gunakan nonce atau hash, JANGAN unsafe-inline
-add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'nonce-{random}';" always;
-```
+- `CDN_ALLOWED=false` (default): all JS, CSS, fonts and icons are **self-hosted** (installed via the package manager and bundled, or vendored with a pinned version). No runtime loads from public CDNs.
+- `CDN_ALLOWED=true`: every external `<script>`/`<link>` MUST carry `integrity` (SRI, sha384+) and `crossorigin="anonymous"`, pinned to an exact version, and the origin listed in CSP.
+- Adding any new external script, tracker, widget or font provider requires owner approval (`AGENTS.md` 2.2), regardless of this flag. Exceptions that cannot use SRI (e.g. CAPTCHA, maps, payment widgets) are listed in `STANDING_RULES.md`.
 
-### Subresource Integrity (SRI)
-
-**WAJIB** untuk external scripts/styles yang di-load dari CDN:
-
-```html
-<!-- Contoh benar: SRI pada external resource -->
-<script src="https://cdn.example.com/library.js"
-        integrity="sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC"
-        crossorigin="anonymous"></script>
-
-<!-- Contoh SALAH: tanpa SRI — jika CDN compromised, attacker inject malicious code -->
-<script src="https://cdn.example.com/library.js"></script>
-```
-
-**Generate SRI hash:**
 ```bash
-curl https://cdn.example.com/library.js | openssl dgst -sha384 -binary | openssl base64 -A
+# SRI hash for a pinned file
+curl -s https://cdn.example.com/lib@1.2.3/lib.min.js | openssl dgst -sha384 -binary | openssl base64 -A
 ```
 
-```php
-// Laravel middleware example
-public function handle($request, $next)
-{
-    $response = $next($request);
-    $response->headers->set('X-Content-Type-Options', 'nosniff');
-    $response->headers->set('X-Frame-Options', 'DENY');
-    $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-    $response->headers->set('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
-    
-    if (app()->environment('production')) {
-        $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
-    }
-    
-    return $response;
-}
-```
+## 4. Cookies
 
-```go
-// Go Fiber middleware
-app.Use(func(c *fiber.Ctx) error {
-    c.Set("X-Content-Type-Options", "nosniff")
-    c.Set("X-Frame-Options", "DENY")
-    c.Set("Referrer-Policy", "strict-origin-when-cross-origin")
-    c.Set("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
-    return c.Next()
-})
-```
+| Attribute | Value |
+|---|---|
+| `Secure` | Always in production/staging |
+| `HttpOnly` | Session and auth cookies |
+| `SameSite` | `Lax` default; `Strict` for admin-only apps; `None` only with `Secure` and a documented cross-site need |
+| Prefix | `__Host-` for session cookies when the app owns the whole host |
+| Scope | No `Domain` attribute unless subdomain sharing is required (SSO setups) |
+
+## 5. CORS
+
+- Allowed origins come from `CORS_ORIGINS` — an explicit list. Never `*` together with credentials; never reflect the request `Origin` blindly.
+- Allow only the methods and headers the API uses.
+
+## 6. Framework examples
+
+| Stack | Where |
+|---|---|
+| Laravel | Middleware appending headers + `Vite::useCspNonce()` (or `spatie/laravel-csp`); `config/session.php` cookie flags; `config/cors.php` |
+| Node / Express | `helmet()` with an explicit CSP directive set and per-request nonce |
+| Nuxt / Next | `nuxt-security` module / Next `middleware.ts` generating a nonce and CSP header |
+| Go | Middleware setting headers before `next.ServeHTTP` |
+| Django / FastAPI | `SecurityMiddleware` + `django-csp` / Starlette middleware |
+| Nginx | `add_header ... always;` in the server block (remember `add_header` inheritance rules) |
+
+Check: `curl -sI https://{host}/ | grep -iE 'content-security|strict-transport|x-frame|x-content|referrer|permissions|x-robots'`.
 
 ---
-
-Kembali ke [Index](./README.md)
+Back to [Security Baseline](./README.md)

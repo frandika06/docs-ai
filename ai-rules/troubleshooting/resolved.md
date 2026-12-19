@@ -1,34 +1,34 @@
-# Resolved Issues Archive
+# Resolved Issues Archive Template
 
-> **Status:** DATA FILE — Arsip issue yang sudah di-resolve dan stabil.
-> **Purpose:** Referensi historis. Jangan hapus — bermanfaat jika masalah serupa muncul lagi.
+> **Type:** TEMPLATE → output: `dev-docs/troubleshooting/resolved.md`
+> **Read when:** moving an issue out of `dev-docs/troubleshooting/README.md` (fixed and stable for more than one month, or no longer relevant); searching for how a past problem was solved.
 
----
+## Rules
 
-## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
-
-**What to CREATE in output folder:** Pindahkan issue dari `README.md` ke sini setelah fix stabil >1 bulan. Format ringkas — hanya yang penting untuk referensi masa depan.
-
----
-
-## Dependency Conflicts (Resolved)
-
-| Date | Packages | Conflict | Resolution |
-|------|----------|----------|-----------|
-| `{YYYY-MM-DD}` | `{pkg-a vs pkg-b}` | `{konflik}` | `{solusi}` |
+- Append only; never delete entries. They help when a similar problem returns.
+- Keep each entry to one row; link to `issues/YYYY-MM-DD-{slug}.md` for detail.
+- When the archive passes ~300 lines, split by year: `resolved-{YYYY}.md`, and keep this file as an index.
 
 ---
 
-## Performance Issues (Resolved)
+~~~~markdown
+# Resolved Issues — {Project Name}
 
-| Date | Area | Issue | Solution |
-|------|------|-------|----------|
-| `{YYYY-MM-DD}` | `{modul/query}` | `{n+1 problem / slow query}` | `{solusi}` |
+## Dependency conflicts
 
----
+| Date resolved | Packages | Conflict | Resolution | Details |
+|---|---|---|---|---|
+| {YYYY-MM-DD} | {pkg-a vs pkg-b} | {…} | {…} | {link or —} |
 
-## General Issues (Resolved)
+## Performance
 
-| Date | Symptom | Root Cause | Solution |
-|------|---------|-----------|----------|
-| `{YYYY-MM-DD}` | `{gejala}` | `{penyebab}` | `{solusi}` |
+| Date resolved | Area | Problem | Solution | Details |
+|---|---|---|---|---|
+| {YYYY-MM-DD} | {module / query} | {N+1 query, slow report} | {eager loading, index, cache} | |
+
+## General
+
+| Date resolved | Symptom | Root cause | Solution | Details |
+|---|---|---|---|---|
+| {YYYY-MM-DD} | {…} | {…} | {…} | |
+~~~~

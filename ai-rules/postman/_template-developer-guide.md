@@ -1,160 +1,89 @@
 # {Project Name} — API Developer Guide
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
-
-> **Status:** DATA FILE — Dibuat jika ada developer eksternal yang consume API ini.
-> **Purpose:** Panduan lengkap untuk developer mobile/frontend/third-party.
-
----
+> **Type:** TEMPLATE → output: `dev-docs/postman/DEVELOPER_GUIDE.md`
+> For external developers consuming the API. Contract source: `planning/api-contract.md`. No credentials in this file — explain how to obtain them.
 
 ## 1. Overview
 
-**{1 paragraf — apa API ini, untuk siapa, scope apa}**
+{One paragraph: what the API offers, for which clients, scope of this version.}
 
----
+## 2. Environments
 
-## 2. Base URL & Environment
-
-| Environment | Base URL |
-|------------|----------|
-| Local | `http://localhost:{port}` |
-| Staging | `https://staging-api.{domain}` |
-| Production | `https://api.{domain}` |
-
----
+| Environment | Base URL | Notes |
+|---|---|---|
+| Local | `{LOCAL_URL}` | your own machine |
+| Staging | `https://{staging-api-host}` | test data only; may be reset |
+| Production | `https://{api-host}` | access on request |
 
 ## 3. Authentication
 
-| Item | Detail |
-|------|--------|
-| Method | `{Bearer Token / JWT / Sanctum / Session}` |
-| Token Header | `Authorization: Bearer {your_token}` |
-| Token Source | `POST /api/v1/auth/login` |
-| Token Expiry | `{durasi}` |
-| Rate Limit | `{limit}` |
-
-### Login Flow
-
-```
-1. POST /api/v1/auth/login { username, password, device_name }
-2. Simpan token dari response.data.token
-3. Semua request berikutnya: header Authorization: Bearer {token}
-4. Token expired → login ulang
-```
-
-### Example
+| Item | Value |
+|---|---|
+| Method | {Bearer token / OAuth2 client credentials} |
+| Obtain token | `POST /api/v1/auth/login` (or `{token endpoint}`) |
+| Header | `Authorization: Bearer {token}` |
+| Token lifetime | {…}; on `401`, obtain a new token |
+| Credentials | requested from {role/channel}; test accounts per role for staging |
+| Lockout | after `{LOGIN_MAX_ATTEMPTS}` failed attempts for `{LOGIN_LOCKOUT_SECONDS}` s (`423`) |
 
 ```bash
-curl -X POST {{base_url}}/api/v1/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"username":"your_username","password":"your_password","device_name":"MyApp"}'
+curl -X POST "{base_url}/api/v1/auth/login" \
+  -H "Content-Type: application/json" -H "Accept: application/json" \
+  -d '{"username":"{your-username}","password":"{your-password}","device_name":"{client-name}"}'
 ```
 
-Response:
 ```json
-{
-  "data": {
-    "token": "1|abc123...",
-    "user": { "id": 1, "name": "...", "role": "admin" }
-  }
-}
+{ "data": { "token": "{token}", "user": { "id": "0190c3e2-7b1a-7c4e-9a51-3f2d8e6b1a00", "name": "{name}", "roles": ["{role}"] } } }
 ```
 
----
+## 4. Conventions
 
-## 4. Standard Response Format
+- IDs are UUID strings. Dates are ISO 8601 UTC.
+- Pagination: `?page=&per_page=` (max 100); response `meta` has `current_page`, `per_page`, `total`, `last_page`.
+- Errors: `{ "error": { "code", "message", "details", "request_id" } }`. Quote `request_id` when reporting a problem.
 
-### Success
-```json
-{
-  "data": { ... },
-  "message": "Success"
-}
-```
+| HTTP | Meaning |
+|---|---|
+| 200 / 201 / 204 | OK / created / no content |
+| 401 | not authenticated or token expired |
+| 403 | not allowed |
+| 404 | not found |
+| 422 | validation failed (`details` per field) |
+| 423 | account locked |
+| 429 | rate limited — wait for `Retry-After` |
+| 500 | server error (generic message) |
 
-### Paginated
-```json
-{
-  "data": [ ... ],
-  "meta": {
-    "current_page": 1,
-    "last_page": 10,
-    "per_page": 20,
-    "total": 200
-  }
-}
-```
-
-### Error
-```json
-{
-  "message": "Error description",
-  "errors": {
-    "field": ["Validation message"]
-  }
-}
-```
-
-### HTTP Status Codes
-| Code | Meaning |
-|------|---------|
-| 200 | OK |
-| 201 | Created |
-| 401 | Unauthorized (token invalid/expired) |
-| 403 | Forbidden (tidak punya akses) |
-| 404 | Not found |
-| 422 | Validation error |
-| 429 | Rate limit exceeded |
-| 500 | Server error |
-
----
-
-## 5. Endpoint Groups
+## 5. Endpoints
 
 ### Auth
 
 | Method | Endpoint | Purpose |
-|--------|----------|---------|
-| POST | `/api/v1/auth/login` | Login, dapat token |
-| GET | `/api/v1/auth/profile` | Lihat profile user |
-| PUT | `/api/v1/auth/profile` | Update profile |
-| POST | `/api/v1/auth/logout` | Logout, revoke token |
+|---|---|---|
+| POST | `/api/v1/auth/login` | obtain token |
+| GET | `/api/v1/auth/me` | current user and roles |
+| POST | `/api/v1/auth/logout` | revoke token |
 
-### {Modul 1}
-
-{jelaskan setiap modul — endpoint list, special notes, business logic yang perlu diketahui developer}
+### {Module}
 
 | Method | Endpoint | Purpose | Notes |
-|--------|----------|---------|-------|
-| GET | `/api/v1/{prefix}` | List | Pagination: `?page=&per_page=` |
-| GET | `/api/v1/{prefix}/{id}` | Detail | |
-| POST | `/api/v1/{prefix}` | Create | |
-| PUT | `/api/v1/{prefix}/{id}` | Update | |
-| DELETE | `/api/v1/{prefix}/{id}` | Delete | |
+|---|---|---|---|
+| GET | `/api/v1/{prefix}` | list | filters: `{…}` |
+| GET | `/api/v1/{prefix}/{id}` | detail | |
+| POST | `/api/v1/{prefix}` | create | |
+| PATCH | `/api/v1/{prefix}/{id}` | update | |
+| DELETE | `/api/v1/{prefix}/{id}` | delete (soft) | |
 
----
+{Business rules a client must know: allowed status transitions, enum values, upload limits (`UPLOAD_MAX_MB`, types).}
 
-## 6. Special Notes / Gotchas
+## 6. Postman setup
 
-**Hal-hal penting yang harus diketahui developer:**
-- `{catatan_1 — contoh: "Field status menggunakan enum: active, inactive, suspended"}`
-- `{catatan_2 — contoh: "Upload file max 5MB, format: jpg, png, pdf"}`
-- `{catatan_3 — contoh: "Rate limit: 60 req/min per token"}`
+1. Import `{project}-api.postman_collection.json`.
+2. Import the environment file for your target (`local` / `staging`).
+3. Fill `username` and `password` locally (never commit or share the filled environment).
+4. Run **Auth → Login**; the token is stored for the session.
 
----
+## 7. Changelog
 
-## 7. Postman Setup
-
-1. Import `{project}-API.postman_collection.json` ke Postman
-2. Import `{project}-API.local.postman_environment.json` ke Postman
-3. Pilih environment yang sesuai
-4. Jalankan `Auth > Login` — token otomatis tersimpan
-5. Semua request berikutnya pakai token yang sama
-
----
-
-## 8. Changelog
-
-| Date | Endpoint | Change |
-|------|----------|--------|
-| `{YYYY-MM-DD}` | `{endpoint}` | `{perubahan}` |
+| Date | Endpoint | Change | Breaking |
+|---|---|---|---|
+| {YYYY-MM-DD} | {…} | {…} | {yes / no} |

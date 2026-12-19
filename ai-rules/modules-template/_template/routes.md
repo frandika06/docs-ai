@@ -1,43 +1,35 @@
-# Routes — {Nama Modul}
+# Routes — {Module Name}
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** TEMPLATE → output: `dev-docs/modules/{module}/routes.md`
+> Update when a route, its middleware or its permission changes.
 
-> **Status:** DATA FILE — Update saat ada perubahan route atau middleware.
+**Route file:** `{routes/modules/{module}.php}` ({repo})
 
----
+## Groups
 
-## Route Groups
+| Group | Prefix | Middleware | Name prefix |
+|---|---|---|---|
+| web | `/{prefix}` | `auth`, `{permission}` | `{module}.` |
+| api | `/api/v1/{prefix}` | `auth:{guard}`, `throttle:api` | `api.{module}.` |
 
-| Group | Prefix | Middleware | Namespace |
-|-------|--------|-----------|-----------|
-| `{nama_group}` | `/{prefix}` | `{auth, role:admin}` | `{Modules\NamaModul}` |
+## Endpoints
 
----
+| Method | URI | Name | Handler | Permission | Notes |
+|---|---|---|---|---|---|
+| GET | `/{prefix}` | `{module}.index` | `{Controller}@index` | `{module}.view` | list, server-side paging |
+| GET | `/{prefix}/create` | `{module}.create` | `{Controller}@create` | `{module}.create` | |
+| POST | `/{prefix}` | `{module}.store` | `{Controller}@store` | `{module}.create` | |
+| GET | `/{prefix}/{uuid}` | `{module}.show` | `{Controller}@show` | `{module}.view` | object-level check |
+| GET | `/{prefix}/{uuid}/edit` | `{module}.edit` | `{Controller}@edit` | `{module}.update` | |
+| PUT | `/{prefix}/{uuid}` | `{module}.update` | `{Controller}@update` | `{module}.update` | |
+| DELETE | `/{prefix}/{uuid}` | `{module}.destroy` | `{Controller}@destroy` | `{module}.delete` | soft delete, confirmation |
 
-## Endpoint Registry
+## Special routes
 
-| Method | URI | Name | Controller@Action | Auth | Notes |
-|--------|-----|------|-------------------|------|-------|
-| `GET` | `/{prefix}` | `{modul}.index` | `{NamaController}@index` | `{role}` | `{catatan}` |
-| `GET` | `/{prefix}/create` | `{modul}.create` | `{NamaController}@create` | `{role}` | |
-| `POST` | `/{prefix}` | `{modul}.store` | `{NamaController}@store` | `{role}` | |
-| `GET` | `/{prefix}/{id}` | `{modul}.show` | `{NamaController}@show` | `{role}` | |
-| `GET` | `/{prefix}/{id}/edit` | `{modul}.edit` | `{NamaController}@edit` | `{role}` | |
-| `PUT` | `/{prefix}/{id}` | `{modul}.update` | `{NamaController}@update` | `{role}` | |
-| `DELETE` | `/{prefix}/{id}` | `{modul}.destroy` | `{NamaController}@destroy` | `{role}` | `{konfirmasi SweetAlert}` |
-
----
-
-## Special Routes (AJAX / DataTables / Import / Export)
-
-| Method | URI | Name | Controller@Action | Purpose |
-|--------|-----|------|-------------------|---------|
-| `GET` | `/{prefix}/data` | `{modul}.data` | `{NamaController}@data` | DataTables server-side |
-| `POST` | `/{prefix}/import` | `{modul}.import` | `{NamaController}@import` | Import data |
-| `GET` | `/{prefix}/export` | `{modul}.export` | `{NamaController}@export` | Export data |
-
----
-
-## Route File Location
-
-`{routes/web.php}` atau `{routes/NamaModul.php}`
+| Method | URI | Name | Handler | Purpose |
+|---|---|---|---|---|
+| GET | `/{prefix}/data` | `{module}.data` | `{Controller}@data` | data table source |
+| POST | `/{prefix}/import` | `{module}.import` | `{Controller}@import` | import (throttled) |
+| GET | `/{prefix}/import/template` | `{module}.import.template` | `{Controller}@template` | import template + example |
+| GET | `/{prefix}/export` | `{module}.export` | `{Controller}@export` | export (audited) |
+| GET | `/{prefix}/{uuid}/files/{file}` | `{module}.file` | `{Controller}@file` | authorised file preview |

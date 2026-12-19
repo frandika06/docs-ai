@@ -1,101 +1,53 @@
-# WebSocket Security (Mandatory if using WebSocket)
+# Part N — WebSocket and Realtime Security
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** RULE (read-only)
+> **Read when:** building realtime features (WebSocket, Server-Sent Events, Laravel Reverb/Echo, Socket.IO, Pusher-compatible servers).
 
-> **Status:** GUIDANCE — Bagian dari security standard. Lihat [README.md](./README.md) untuk index lengkap.
+## 1. Rules
 
-###  WebSocket Security
+| Area | Rule |
+|---|---|
+| Transport | `wss://` only outside local development |
+| Origin | Validate the `Origin` header against an allow-list on the handshake (prevents cross-site WebSocket hijacking) |
+| Authentication | Authenticate on the handshake (session cookie or short-lived ticket). Avoid long-lived tokens in query strings (they end up in logs); if a query token is unavoidable, make it single-use and expiring within seconds. |
+| Channel authorisation | Private/presence channels authorised server-side per channel and per user (same permission model as Part G) |
+| Message authorisation | Every client → server action is checked against permissions, not just the connection |
+| Validation | Every message parsed and validated against a schema; unknown types rejected |
+| Limits | Max message size, messages per second per connection, connections per user/IP; idle timeout and ping/pong |
+| Output | Broadcast payloads contain only data each subscriber may see; no PII beyond need (Part K); clients render with escaping (Part D) |
+| Revocation | On logout, role change or account disable, close or re-authorise the user's connections |
+| Logging | Connection rejects, authorisation failures and rate-limit hits go to security logs (Part Q) |
 
-**Requirements:**
-1. **Authentication:**
-   - Authenticate WebSocket connections (token in query param atau first message)
-   - Validate origin header (prevent CSRF)
-   - Use `wss://` (TLS) di production
+## 2. Example (Node `ws`)
 
-2. **Authorization:**
-   - Check permissions per message (not just connection)
-   - Implement rate limiting per connection
-   - Validate message format (JSON schema)
-
-3. **Message Security:**
-   - Sanitize all incoming messages (prevent XSS)
-   - Limit message size (prevent DoS)
-   - Implement ping/pong untuk connection health
-
-**Implementation:**
 ```javascript
-// Server-side WebSocket security
-const wss = new WebSocketServer({ 
-  port: 8080,
-  verifyClient: (info, callback) => {
-    // 1. Check origin
-    const allowedOrigins = ['https://app.example.com'];
-    if (!allowedOrigins.includes(info.origin)) {
-      return callback(false, 403, 'Forbidden');
-    }
-    
-    // 2. Authenticate via token
-    const url = new URL(info.req.url, 'http://localhost');
-    const token = url.searchParams.get('token');
-    const user = verifyToken(token);
-    
-    if (!user) {
-      return callback(false, 401, 'Unauthorized');
-    }
-    
-    // 3. Attach user to request
-    info.req.user = user;
-    callback(true);
-  }
+const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 });
+
+server.on('upgrade', async (req, socket, head) => {
+  if (!ALLOWED_ORIGINS.includes(req.headers.origin)) return socket.destroy();
+  const user = await authenticateFromCookie(req);          // session, not query token
+  if (!user) return socket.destroy();
+  wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, user));
 });
 
-wss.on('connection', (ws, req) => {
-  const user = req.user;
-  
-  // 4. Rate limiting per connection
-  let messageCount = 0;
-  const rateLimit = setInterval(() => { messageCount = 0; }, 1000);
-  
-  ws.on('message', (data) => {
-    // 5. Check rate limit
-    if (++messageCount > 100) {
-      ws.close(1008, 'Rate limit exceeded');
-      return;
-    }
-    
-    // 6. Validate message size
-    if (data.length > 1024 * 1024) { // 1MB max
-      ws.close(1009, 'Message too large');
-      return;
-    }
-    
-    // 7. Parse and validate message
-    let message;
-    try {
-      message = JSON.parse(data);
-      // Validate against schema
-    } catch (e) {
-      ws.send(JSON.stringify({ error: 'Invalid message format' }));
-      return;
-    }
-    
-    // 8. Check authorization per message
-    if (!canPerformAction(user, message.action)) {
-      ws.send(JSON.stringify({ error: 'Unauthorized' }));
-      return;
-    }
-    
-    // 9. Process message (sanitize output)
-    const response = processMessage(message);
-    ws.send(JSON.stringify(response));
-  });
-  
-  ws.on('close', () => {
-    clearInterval(rateLimit);
+wss.on('connection', (ws, user) => {
+  const limiter = perConnectionLimiter(20);                // 20 msg/s
+  ws.on('message', (raw) => {
+    if (!limiter.allow()) return ws.close(1008, 'rate limit');
+    const msg = schema.safeParse(JSON.parse(raw));          // e.g. zod
+    if (!msg.success) return ws.send(JSON.stringify({ error: 'invalid' }));
+    if (!can(user, msg.data.action, msg.data.resourceId)) return ws.send(JSON.stringify({ error: 'forbidden' }));
+    handle(user, msg.data);
   });
 });
 ```
 
----
+| Stack | Channel authorisation |
+|---|---|
+| Laravel Reverb / Echo | `routes/channels.php` callbacks using policies |
+| Socket.IO | Middleware on namespace + per-event permission check |
+| Go (`gorilla`/`nhooyr`) | Check origin in `Upgrader.CheckOrigin`; auth before upgrade |
+| Django Channels | `AuthMiddlewareStack` + consumer-level permission checks |
 
-Kembali ke [Index](./README.md)
+---
+Back to [Security Baseline](./README.md)

@@ -1,62 +1,35 @@
-# ADR 001 — Architecture Decision Record Template
+# ADR {NNN} — {Decision Title}
 
-> **Status:** GUIDANCE + DATA FILE — AI mengisi data keputusan, tapi TIDAK mengubah instruksi di bawah "---" divider.
-> **Purpose:** Template ADR (Architecture Decision Record). Semua keputusan arsitektur penting HARUS dicatat dengan format ini.
+> **Type:** TEMPLATE → output: `dev-docs/decisions/{NNN}-{slug}.md` (e.g. `001-modular-monolith.md`; numbers are sequential and never reused)
+> Architecture Decision Record for a technical choice that is hard to reverse: framework or core library, architecture pattern, database strategy, auth approach, rendering model, deployment method, baseline exceptions.
+> Client/stakeholder business decisions go to `planning/decisions-log.md`; owner working rules go to `dev-docs/ai/STANDING_RULES.md`.
+> Never edit an accepted ADR's decision; write a new ADR that supersedes it and update the old one's status.
 
----
-
-## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
-
-**What to CREATE in output folder:** Setiap kali ada keputusan arsitektur penting, catat sebagai ADR (Architecture Decision Record). Format ini standar untuk mencatat konteks, keputusan, dan konsekuensinya.
-
-**When to create new ADR:**
-- Memilih framework/library utama
-- Memutuskan pola arsitektur (monolith vs microservices)
-- Memutuskan strategi database (single vs multiple)
-- Memutuskan pola routing/middleware
-- Memutuskan strategi frontend rendering
-- Setiap keputusan yang akan sulit diubah nantinya
-
-**Naming convention:** `{NNN}-{slug-deskripsi}.md` — nomor urut, mulai dari 001.
-
----
-
-## Status
-
-`{Proposed / Accepted / Deprecated / Superseded by ADR-XXX}`
-
----
+| Item | Value |
+|---|---|
+| Status | {Proposed / Accepted / Deprecated / Superseded by ADR-{NNN}} |
+| Date | {YYYY-MM-DD} |
+| Decided by | {owner / owner + team} |
+| Related | {REQ-xxx, DEC-xxx, TASK-xxx, ADR-xxx} |
 
 ## Context
 
-**Jelaskan situasi dan masalah yang mendorong keputusan ini:**
-- Apa yang sedang dihadapi?
-- Kenapa keputusan ini perlu dibuat sekarang?
-- Apa batasan/constraint yang ada? (teknis, bisnis, waktu, tim)
+{The situation and the problem. Why decide now. Constraints: technical, business, time, team, security baseline.}
 
----
+## Options considered
+
+| Option | Pros | Cons |
+|---|---|---|
+| A — {…} | {…} | {…} |
+| B — {…} | {…} | {…} |
 
 ## Decision
 
-**Jelaskan keputusan yang diambil:**
-- Apa yang diputuskan?
-- Bagaimana implementasinya?
-- Apa alternatif yang dipertimbangkan dan kenapa ditolak?
-
----
+{What was chosen and how it will be implemented. One paragraph.}
 
 ## Consequences
 
-### Positive
-
-- `{konsekuensi_positif_1}`
-- `{konsekuensi_positif_2}`
-
-### Trade-offs
-
-- `{tradeoff_1}`
-- `{tradeoff_2}`
-
-### Risks
-
-- `{risiko_1 — dan mitigasinya jika ada}`
+- Positive: {…}
+- Trade-offs: {…}
+- Risks and mitigations: {…}
+- Follow-up tasks: {TASK-xxx}

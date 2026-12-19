@@ -1,399 +1,73 @@
-# Database Backup Setup — {Database Name}
+# App Backup Job — {App Name}
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** TEMPLATE → output: `{apps}/deploy/backup/backup.sh` (+ cron entry in `deploy/cron/`), documented in `prod-docs/docs/operations/backup.md` (from [prod-docs-templates/docs/operations/backup.md](../../prod-docs-templates/docs/operations/backup.md))
+> The app-side backup script. Fleet rules (two layers, retention, encryption, restore tests, decommissioning) are in [server-ops/backup-strategy.md](../../server-ops/backup-strategy.md) and override anything here.
 
-> **Output Location:** `{apps|backend|frontend}/docs/operations/scripts/` — **INSIDE git repo. DILARANG menulis credential aktual (password, token, API key, server IP). Gunakan referensi .env atau prod-docs/.**
-> **Purpose:** Dokumentasi setup automatic database backup
+## 1. Requirements for the script
 
----
+- Reads credentials from the app's `.env` or a root-only option file — never hard-coded, never on the command line where `ps` can see them (use `MYSQL_PWD` / `PGPASSWORD` env vars or option files).
+- Writes to `{BACKUP_DIR}` (default `/srv/backup/{app}/`), mode 700.
+- Produces `{app}_db_{YYYYMMDD-HHMM}.sql.gz` (or `.dump`), `{app}_files_{…}.tar.gz` and a `.sha256` for each.
+- Fails loudly: `set -euo pipefail`, non-zero exit on any error, an empty dump counts as failure.
+- Applies layer-1 retention; uploads to layer 2 if configured (`BACKUP_REMOTE` in `.env`).
+- Writes a one-line status (`OK`/`FAIL`, time, sizes) to a log that monitoring reads for "last successful backup".
 
-## Overview
-
-**Database:** {Nama database}  
-**Type:** {MySQL / PostgreSQL / MongoDB / SQLite}  
-**Backup Schedule:** {cron expression, contoh: 0 2 * * *} (daily at 2 AM)  
-**Retention:** {jumlah hari, contoh: 30 days}  
-**Storage:** {Local / S3 / MinIO / FTP}
-
----
-
-## Prerequisites
-
-- Database credentials sudah dikonfigurasi di `.env`
-- User backup punya read access ke database
-- Storage destination sudah disiapkan (local path atau cloud credentials)
-- `gzip` atau compression tool sudah terinstall
-
-**Check prerequisites:**
-```bash
-# Check database connection (credentials from .env)
-source {project_path}/.env && mysql -u$DB_USERNAME -p$DB_PASSWORD -e "SHOW DATABASES;"
-
-# Check compression tool
-which gzip
-which bzip2
-```
-
----
-
-## Backup Script
-
-**File:** `{project_path}/docs/operations/scripts/backup-database.sh`
+## 2. Script skeleton (`{apps}/deploy/backup/backup.sh`)
 
 ```bash
-#!/bin/bash
-# Database backup script for {database_name}
+#!/usr/bin/env bash
+set -euo pipefail
+APP_DIR="${APP_DIR:-/opt/{app}}"
+BACKUP_DIR="${BACKUP_DIR:-/srv/backup/{app}}"
+RETENTION_DAYS="${RETENTION_DAYS:-7}"
+set -a; . "$APP_DIR/shared/.env"; set +a          # DB_HOST, DB_DATABASE, DB_USERNAME, DB_PASSWORD, BACKUP_REMOTE (optional)
 
-# Load environment
-source {project_path}/.env
+TS="$(date +%Y%m%d-%H%M)"
+umask 077; mkdir -p "$BACKUP_DIR"
 
-# Configuration
-BACKUP_DIR="{backup_directory}"
-DATE=$(date +%Y%m%d_%H%M%S)
-DB_NAME="$DB_DATABASE"
-DB_USER="$DB_USERNAME"
-DB_PASS="$DB_PASSWORD"
-DB_HOST="${DB_HOST:-localhost}"
-RETENTION_DAYS={retention_days}
+# --- database (pick one) ---
+MYSQL_PWD="$DB_PASSWORD" mysqldump -h "$DB_HOST" -u "$DB_USERNAME" --single-transaction --routines --triggers "$DB_DATABASE" \
+  | gzip > "$BACKUP_DIR/{app}_db_$TS.sql.gz"
+# PGPASSWORD="$DB_PASSWORD" pg_dump -h "$DB_HOST" -U "$DB_USERNAME" -Fc "$DB_DATABASE" > "$BACKUP_DIR/{app}_db_$TS.dump"
 
-# Create backup directory if not exists
-mkdir -p $BACKUP_DIR
+# --- files ---
+tar -czf "$BACKUP_DIR/{app}_files_$TS.tar.gz" -C "$APP_DIR/shared" storage
 
-# Backup filename
-BACKUP_FILE="$BACKUP_DIR/$DB_NAME-$DATE.sql.gz"
+# --- verify + checksum ---
+for f in "$BACKUP_DIR"/{app}_*_"$TS".*; do
+  [ -s "$f" ] || { echo "$(date -Is) FAIL empty $f" >> "$BACKUP_DIR/backup-status.log"; exit 1; }
+  sha256sum "$f" > "$f.sha256"
+done
+gzip -t "$BACKUP_DIR/{app}_db_$TS.sql.gz"
 
-# Perform backup
-echo "Starting backup: $DB_NAME at $(date)"
-
-# MySQL/MariaDB
-mysqldump -h$DB_HOST -u$DB_USER -p$DB_PASS --single-transaction --routines --triggers $DB_NAME | gzip > $BACKUP_FILE
-
-# PostgreSQL (uncomment if using PostgreSQL)
-# PGPASSWORD=$DB_PASS pg_dump -h$DB_HOST -U$DB_USER -Fc $DB_NAME | gzip > $BACKUP_FILE
-
-# Check if backup successful
-if [ $? -eq 0 ]; then
-    echo "Backup successful: $BACKUP_FILE"
-    
-    # Get file size
-    SIZE=$(du -h $BACKUP_FILE | cut -f1)
-    echo "Backup size: $SIZE"
-    
-    # Remove old backups (older than RETENTION_DAYS)
-    echo "Cleaning up backups older than $RETENTION_DAYS days..."
-    find $BACKUP_DIR -name "*.sql.gz" -type f -mtime +$RETENTION_DAYS -delete
-    
-    # List remaining backups
-    echo "Remaining backups:"
-    ls -lh $BACKUP_DIR/*.sql.gz | tail -10
-else
-    echo "ERROR: Backup failed!"
-    exit 1
+# --- layer 2 (optional, encrypted remote) ---
+if [ -n "${BACKUP_REMOTE:-}" ]; then
+  rclone copy "$BACKUP_DIR" "$BACKUP_REMOTE" --include "{app}_*_$TS.*"
 fi
 
-echo "Backup completed at $(date)"
+# --- retention (layer 1) ---
+find "$BACKUP_DIR" -name "{app}_*" -type f -mtime +"$RETENTION_DAYS" -delete
+
+echo "$(date -Is) OK $(du -ch "$BACKUP_DIR"/{app}_*_"$TS".* | tail -1)" >> "$BACKUP_DIR/backup-status.log"
 ```
 
-**Make executable:**
-```bash
-chmod +x {project_path}/docs/operations/scripts/backup-database.sh
-```
+Container databases: replace the dump line with `docker exec {db_container} sh -c '…'` so credentials stay inside the container (see `deployment/maintenance/backup-procedure.md` Step 1).
 
----
+## 3. Schedule
 
-## Setup Steps
+Add to `{apps}/deploy/cron/{app}.cron` (see [cronjob.md](./cronjob.md)), with `flock` and the time in both server clock and `{TIMEZONE}`.
 
-### 1. Create backup directory
-
-```bash
-mkdir -p {backup_directory}
-chmod 700 {backup_directory}
-```
-
-### 2. Test backup script manually
+## 4. Verify and restore test
 
 ```bash
-bash {project_path}/docs/operations/scripts/backup-database.sh
+sudo {APP_DIR}/current/deploy/backup/backup.sh && tail -1 {BACKUP_DIR}/backup-status.log
+sha256sum -c {BACKUP_DIR}/{app}_db_*.sql.gz.sha256 | tail -1
+# restore test into a scratch database (never production):
+gunzip -c {BACKUP_DIR}/{app}_db_{TS}.sql.gz | mysql {scratch_db}
 ```
 
-**Expected output:**
-```
-Starting backup: {database_name} at {date}
-Backup successful: {backup_directory}/{database_name}-{date}.sql.gz
-Backup size: {size}
-Cleaning up backups older than {retention_days} days...
-Remaining backups:
-{list of backup files}
-Backup completed at {date}
-```
+Record each restore test (date, file, result) in `prod-docs/docs/operations/backup.md`.
 
-### 3. Setup cronjob
+## 5. What to write in `prod-docs/docs/operations/backup.md`
 
-```bash
-crontab -e
-```
-
-**Add entry:**
-```bash
-0 2 * * * {project_path}/docs/operations/scripts/backup-database.sh >> {project_path}/storage/logs/backup.log 2>&1
-```
-
-### 4. Verify cronjob
-
-```bash
-crontab -l
-```
-
----
-
-## Verification
-
-**Check backup files:**
-```bash
-ls -lh {backup_directory}/*.sql.gz
-```
-
-**Test restore (IMPORTANT - test on separate database):**
-```bash
-# Create test database (credentials from .env)
-source {project_path}/.env && mysql -u$DB_USERNAME -p$DB_PASSWORD -e "CREATE DATABASE ${DB_DATABASE}_test;"
-
-# Restore backup
-gunzip < {backup_file}.sql.gz | mysql -u$DB_USERNAME -p$DB_PASSWORD ${DB_DATABASE}_test
-
-# Verify data
-mysql -u$DB_USERNAME -p$DB_PASSWORD ${DB_DATABASE}_test -e "SHOW TABLES;"
-
-# Cleanup test database
-mysql -u$DB_USERNAME -p$DB_PASSWORD -e "DROP DATABASE ${DB_DATABASE}_test;"
-```
-
-**Check backup logs:**
-```bash
-tail -f {project_path}/storage/logs/backup.log
-```
-
----
-
-## Cloud Storage (Optional)
-
-### AWS S3
-
-**Install AWS CLI:**
-```bash
-curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
-unzip awscliv2.zip
-sudo ./aws/install
-```
-
-**Configure AWS credentials:**
-```bash
-aws configure
-# AWS Access Key ID: See .env: AWS_ACCESS_KEY_ID
-# AWS Secret Access Key: See .env: AWS_SECRET_ACCESS_KEY
-# Default region name: {your_region}
-# Default output format: json
-```
-
-**Add to backup script:**
-```bash
-# After local backup, upload to S3
-aws s3 cp $BACKUP_FILE s3://{bucket_name}/backups/
-
-# Remove old backups from S3 (older than RETENTION_DAYS)
-aws s3 ls s3://{bucket_name}/backups/ | awk '{print $4}' | grep ".sql.gz" | while read file; do
-    FILE_DATE=$(echo $file | grep -oP '\d{8}')
-    TODAY=$(date +%Y%m%d)
-    DAYS_OLD=$(( ($(date -d $Today +%s) - $(date -d $FILE_DATE +%s)) / 86400 ))
-    
-    if [ $DAYS_OLD -gt $RETENTION_DAYS ]; then
-        aws s3 rm s3://{bucket_name}/backups/$file
-    fi
-done
-```
-
-### MinIO
-
-**Install MinIO Client:**
-```bash
-wget https://dl.min.io/client/mc/release/linux-amd64/mc
-chmod +x mc
-sudo mv mc /usr/local/bin/
-```
-
-**Configure MinIO:**
-```bash
-# Credentials from .env: MINIO_ACCESS_KEY, MINIO_SECRET_KEY
-mc alias set myminio ${MINIO_ENDPOINT} ${MINIO_ACCESS_KEY} ${MINIO_SECRET_KEY}
-```
-
-**Add to backup script:**
-```bash
-# Upload to MinIO
-mc cp $BACKUP_FILE myminio/{bucket_name}/backups/
-
-# Remove old backups
-mc ls myminio/{bucket_name}/backups/ | awk '{print $5}' | grep ".sql.gz" | while read file; do
-    # Similar logic as S3
-done
-```
-
----
-
-## Troubleshooting
-
-### Backup file kosong (0 bytes)
-
-**Symptom:** Backup file created but size is 0
-
-**Solutions:**
-1. Check database credentials (from .env):
-   ```bash
-   source {project_path}/.env && mysql -u$DB_USERNAME -p$DB_PASSWORD -h$DB_HOST -e "SHOW DATABASES;"
-   ```
-
-2. Check disk space:
-   ```bash
-   df -h
-   ```
-
-3. Check mysqldump errors (credentials from .env):
-   ```bash
-   source {project_path}/.env && mysqldump -u$DB_USERNAME -p$DB_PASSWORD $DB_DATABASE > test.sql 2> error.log
-   cat error.log
-   ```
-
-### Permission denied
-
-**Symptom:** Script fails with "Permission denied"
-
-**Solution:**
-```bash
-# Check script permissions
-ls -la {project_path}/docs/operations/scripts/backup-database.sh
-
-# Fix permissions
-chmod +x {project_path}/docs/operations/scripts/backup-database.sh
-
-# Check backup directory permissions
-ls -la {backup_directory}
-
-# Fix directory permissions
-chmod 700 {backup_directory}
-```
-
-### Cronjob tidak jalan
-
-**Symptom:** Backup not created at scheduled time
-
-**Solutions:**
-1. Check cron is running:
-   ```bash
-   sudo systemctl status cron
-   ```
-
-2. Check crontab:
-   ```bash
-   crontab -l
-   ```
-
-3. Check cron logs:
-   ```bash
-   grep CRON /var/log/syslog | grep backup
-   ```
-
-4. Test manually:
-   ```bash
-   bash {project_path}/docs/operations/scripts/backup-database.sh
-   ```
-
-### Old backups tidak terhapus
-
-**Symptom:** Backup directory growing too large
-
-**Solution:**
-```bash
-# Check retention logic in script
-nano {project_path}/docs/operations/scripts/backup-database.sh
-
-# Manual cleanup
-find {backup_directory} -name "*.sql.gz" -type f -mtime +{retention_days} -delete
-```
-
----
-
-## Maintenance
-
-### Test restore regularly
-
-**IMPORTANT:** Test backup restore at least once a month
-
-```bash
-# Monthly restore test
-bash {project_path}/docs/operations/scripts/test-backup-restore.sh
-```
-
-### Monitor backup size
-
-```bash
-# Check total backup size
-du -sh {backup_directory}
-
-# Check individual backup sizes
-ls -lh {backup_directory}/*.sql.gz
-```
-
-### Update retention policy
-
-```bash
-nano {project_path}/docs/operations/scripts/backup-database.sh
-# Update RETENTION_DAYS variable
-```
-
----
-
-## Auto-Setup Script
-
-**Script:** `{project_path}/docs/operations/scripts/setup-backup.sh`
-
-```bash
-#!/bin/bash
-# Setup automatic database backup
-
-PROJECT_PATH="{project_path}"
-BACKUP_DIR="{backup_directory}"
-CRON_EXPRESSION="{cron_expression}"
-
-# Create backup directory
-mkdir -p $BACKUP_DIR
-chmod 700 $BACKUP_DIR
-
-# Make backup script executable
-chmod +x $PROJECT_PATH/docs/operations/scripts/backup-database.sh
-
-# Backup current crontab
-crontab -l > /tmp/crontab-backup-$(date +%Y%m%d_%H%M%S).txt
-
-# Add backup cronjob
-(crontab -l 2>/dev/null; echo "$CRON_EXPRESSION $PROJECT_PATH/docs/operations/scripts/backup-database.sh >> $PROJECT_PATH/storage/logs/backup.log 2>&1") | crontab -
-
-# Test backup
-echo "Testing backup..."
-bash $PROJECT_PATH/docs/operations/scripts/backup-database.sh
-
-# Show crontab
-echo "Updated crontab:"
-crontab -l
-
-echo "Backup setup completed"
-```
-
-**Run (auto-setup mode):**
-```bash
-bash {project_path}/docs/operations/scripts/setup-backup.sh
-```
-
-**Run (manual-setup mode):**
-```bash
-# Copy commands dari script dan jalankan manual
-```
+Script path, schedule ({TIMEZONE}), `{BACKUP_DIR}`, retention, remote target name (not its secret), `.env` keys used, last restore test, restore procedure.

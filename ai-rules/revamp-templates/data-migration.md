@@ -1,128 +1,76 @@
-# Data Migration Plan — Old → New Database
+# Data Migration Plan — {Source} → {Target}
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** TEMPLATE → output: `revamp/data-migration.md`
+> Schema mapping, transformation rules, scripts and verification for moving legacy data. Sources are dumps in `backup/db/` (never in a repo) restored into a local or staging database; scripts live in the new repo (e.g. `{apps}/database/legacy/` or a one-off command) and read connection details from `.env` only.
+> Personal data copied to local or staging MUST be masked unless the owner approves raw data for a stated purpose and period. Production runs happen only during the approved cutover.
 
-> **Status:** PLANNING — Setelah database gap analysis selesai.
-> **Purpose:** Rencana detil migrasi data: mapping schema, script, verifikasi.
+## 1. Connections
 
----
+| Label | Engine | `.env` keys | Role |
+|---|---|---|---|
+| Legacy | {…} | `LEGACY_DB_*` | source, read-only user |
+| Target | {…} | `DB_*` | destination |
 
-## 1. Database Connection Map
+## 2. Order
 
-| Label | DB Engine | Host | Database | Role |
-|-------|----------|------|----------|------|
-| Old DB | `{MySQL}` | `{host}` | `{nama_db_lama}` | Source (read-only) |
-| New DB | `{PostgreSQL}` | `{host}` | `{nama_db_baru}` | Target |
+Reference/master tables first, then transactional tables, then files.
 
----
+| # | Legacy table | Target table | Rows | Strategy |
+|---|---|---|---|---|
+| 1 | `{roles}` | `roles` | {…} | map to seeded roles |
+| 2 | `{users}` | `users` | {…} | transform + id mapping |
+| 3 | `{transactions}` | `{…}` | {…} | transform |
 
-## 2. Table Migration Order
+## 3. ID mapping (integer → UUID)
 
-**Urutan penting** — tabel master dulu, baru tabel transaksi:
+Legacy integer keys are not reused as primary keys. For each migrated table:
 
-| # | Old Table | New Table | Rows (approx) | Strategy |
-|---|----------|----------|-------------|----------|
-| 1 | `{users}` | `{users}` | `{1000}` | Direct map |
-| 2 | `{roles}` | `{roles}` | `{10}` | Direct map |
-| 3 | `{categories}` | `{categories}` | `{50}` | Direct map |
-| 4 | `{transactions}` | `{transactions}` | `{10000}` | Transform needed |
+| Item | Rule |
+|---|---|
+| New PK | generated per `ID_STRATEGY` (uuidv7 / ulid) at migration time |
+| Mapping table | `legacy_id_map (source_system, legacy_table, legacy_id, new_id, migrated_at)` — kept until decommission + {retention} |
+| Foreign keys | resolved through the mapping table, never by arithmetic |
+| Legacy reference | optional `legacy_id` column for support lookups; not exposed in URLs |
+| Re-runs | idempotent: existing mapping rows are reused, not duplicated |
 
----
+## 4. Field mapping
 
-## 3. Field Mapping
+### `{legacy_table}` → `{target_table}`
 
-### `{old_table}` → `{new_table}`
+| Legacy column | Legacy type | Target column | Target type | Rule |
+|---|---|---|---|---|
+| `id` | int | `id` | uuid | new UUID; record in `legacy_id_map` |
+| `status` | tinyint 0/1/2 | `status` | enum | `0→inactive, 1→active, 2→suspended` |
+| `created_at` | datetime (local time) | `created_at` | timestamp UTC | convert from {legacy timezone} |
+| `password` | MD5 | — | — | **not migrated**: force reset or SSO |
+| `{deleted flag}` | tinyint | `deleted_at` | timestamp | `1 → migration timestamp` |
 
-| Old Column | Old Type | New Column | New Type | Transform Rule |
-|-----------|---------|-----------|---------|---------------|
-| `id` | `int(11)` | `id` | `bigint` | Direct |
-| `name` | `varchar(255)` | `name` | `text` | Direct |
-| `status` | `tinyint` (0/1) | `status` | `varchar(20)` | Map: `0→inactive, 1→active` |
-| `created_at` | `datetime` | `created_at` | `timestamptz` | Convert timezone |
-| `password` | `md5 hash` | — | — | **SKIP** — re-hash with bcrypt via seeder |
+## 5. Masking (non-production copies)
 
----
+| Field | Method |
+|---|---|
+| names | synthetic names (deterministic per row) |
+| national ID, phone, address | replace with format-valid fake values |
+| email | `user{n}@example.test` |
+| free-text notes | truncate or replace |
+| files | placeholder documents |
 
-## 4. Data Transform Rules
+## 6. Verification
 
-### Rule: Status Mapping
-```text
-Old: tinyint (0=inactive, 1=active, 2=suspended)
-New: varchar (inactive, active, suspended)
+| # | Check | Expected |
+|---|---|---|
+| 1 | row counts per table (legacy vs target, minus documented exclusions) | equal |
+| 2 | no NULL in required fields | 0 |
+| 3 | enum values within allowed set | only allowed values |
+| 4 | no orphan foreign keys | 0 |
+| 5 | sums of money/quantity columns | equal |
+| 6 | sample of {n} records compared field by field | match |
+| 7 | every legacy id present in `legacy_id_map` | 100 % |
 
-Mapping:
-0 → 'inactive'
-1 → 'active'
-2 → 'suspended'
-```
+Record results in `reports/task/YYYY-MM/YYYY-MM-DD-data-migration-{run}.md`.
 
-### Rule: Password Migration
-```text
-Old: MD5 hash (tidak aman)
-New: bcrypt
+## 7. Rollback
 
-Strategi: Reset password untuk semua user.
-- Generate random password → bcrypt → simpan di new DB
-- Kirim email "reset password" ke semua user setelah cutover
-```
-
-### Rule: JSON Field Migration
-```text
-Old: TEXT field berisi JSON string (unstructured)
-New: JSONB column
-
-Transform: parse JSON string → validasi → simpan sebagai JSONB
-```
-
----
-
-## 5. Migration Scripts
-
-### Script 1: `migrate_users.sh`
-```bash
-#!/bin/bash
-# Migrasi table users dari old DB ke new DB
-
-# Export dari old DB
-mysql -h {old_host} -u {user} -p {old_db} \
-  -e "SELECT id, name, email, status, created_at FROM users" \
-  | sed 's/\t/,/g' > /tmp/users_export.csv
-
-# Transform & import ke new DB (contoh pakai psql \copy)
-psql -h {new_host} -U {user} -d {new_db} \
-  -c "\COPY users(id, name, email, status, created_at) FROM '/tmp/users_export.csv' CSV HEADER"
-```
-
-### Script 2: `migrate_transactions.sh`
-```bash
-# Export, transform status field, import
-...
-```
-
----
-
-## 6. Verification Checklist
-
-Setelah tiap migrasi tabel, verifikasi:
-
-| # | Check | Query | Expected |
-|---|-------|-------|----------|
-| 1 | Row count match | `SELECT count(*) FROM {table}` | Sama dengan old |
-| 2 | No null in required fields | `SELECT count(*) FROM {table} WHERE {field} IS NULL` | 0 |
-| 3 | Status values valid | `SELECT DISTINCT status FROM {table}` | Hanya: 'active','inactive','suspended' |
-| 4 | Foreign keys intact | `{query join check}` | Tidak ada orphan |
-
----
-
-## 7. Rollback Plan
-
-Jika data migration gagal di tengah jalan:
-
-```bash
-# Truncate tabel yang sudah ter-migrasi di new DB
-psql -h {new_host} -U {user} -d {new_db} -c "TRUNCATE {table1}, {table2} RESTART IDENTITY CASCADE"
-
-# Jalankan ulang script migrasi dari awal
-bash migrate_users.sh
-bash migrate_transactions.sh
-```
+- Before each run against a shared database: backup the target (`backup/db/…`).
+- Scripts are re-runnable: clear only rows created by the run (by `migrated_at` / batch id), never by truncating tables that hold new data.
+- Production rollback follows `migration-strategy.md` Section 4 and needs owner approval.

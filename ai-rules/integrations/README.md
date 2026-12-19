@@ -1,49 +1,24 @@
-# Third-Party Integrations Guide for AI Agents
+# Integrations Index — {Project Name}
 
-> **Status:** DATA FILE — AI mengisi data integrasi spesifik project.
-> **Purpose:** Daftar semua integrasi eksternal agar AI agent tahu dependency sistem dan tidak merusaknya.
+> **Type:** TEMPLATE → output: `dev-docs/integrations/README.md` (index) and `dev-docs/integrations/{service}.md` (one per service, from [`_template.md`](./_template.md))
+> Every external system the project talks to: APIs, SSO, webhooks, SMTP/messaging, payment, external databases, scraped sources. The index has one line per service; details live in the service file.
+> Update (T2): when an integration is added, removed, or its endpoints, auth or fallback change. Add a new notebook version (template Section 2) whenever the provider's behaviour changes.
 
----
+## Index
 
-## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
+| Service | Type | Used by modules | Criticality | Status | Detail |
+|---|---|---|---|---|---|
+| {SSO provider} | OIDC | core | HIGH | live | [`{sso}.md`](./{sso}.md) |
+| {payroll API} | REST | `{payroll}` | MED | sandbox | [`{payroll-api}.md`](./{payroll-api}.md) |
 
-**What to CREATE in output folder:** Semua integrasi dengan layanan eksternal — API, webhook, SDK, database eksternal.
+Status: `planned`, `sandbox`, `live`, `degraded`, `retired`.
 
-###  CRITICAL: Anti-Monster Rule
+## Rules for agents
 
-**DILARANG** menumpuk semua detail integrasi dalam satu file ini. `README.md` hanya berisi **indeks + ringkasan 1 baris per integrasi**. Detail lengkap di file terpisah.
-
-| File | Isi | Maks |
-|------|-----|------|
-| `README.md` | Indeks + ringkasan semua integrasi | Jangan tumpuk semua detail — cukup 1 baris per integrasi |
-| `{service-slug}.md` | Detail satu integrasi: credential pattern, endpoints, fallback | Satu file per service |
-
-**Aturan:**
-- README.md = indeks, bukan ensiklopedia
-- Setiap integrasi dapat file sendiri (`midtrans.md`, `sendgrid.md`, `aws-s3.md`)
-- AI hanya membaca file integrasi yang relevan, bukan semua
-
-**When to update:**
-- Saat integrasi baru ditambahkan → tambah baris di indeks + buat file detail
-- Saat integrasi dihapus → hapus baris + arsip/delete file detail
-- Saat endpoint/credential pattern berubah → update file detail
-
----
-
-## Integration Index
-
-| # | Service | Type | Criticality | Detail |
-|---|---------|------|------------|--------|
-| 1 | `{nama_service}` | `{API / Webhook / SDK / DB Ext}` | `{HIGH / MED / LOW}` | `{service-slug}.md` |
-
----
-
-## Integration Coding Rules
-
-**Saat menambah atau memodifikasi integrasi, AI WAJIB:**
-- [ ] Simpan credential di `.env` — jangan hardcode
-- [ ] Tambahkan `.env` key ke `.env.example` (tanpa nilai real)
-- [ ] Gunakan HTTP client yang sudah ada
-- [ ] Handle failure dengan graceful degradation
-- [ ] Log error ke file log yang sesuai
-- [ ] Tulis test dengan mock/fake — jangan test ke live API
+- [ ] Secrets only in `.env`; every key added to `.env.example` with a placeholder in the same batch. Docs name the key, never the value.
+- [ ] Integration settings that admins must change at runtime MAY be stored encrypted in the database via an admin UI, if `STANDING_RULES.md` allows it; record which keys are stored that way.
+- [ ] Use the project's existing HTTP client; set timeouts and retries; never call external services inside a DB transaction.
+- [ ] Every integration has a documented fallback (template Section 6) and logs failures without secrets or full personal data.
+- [ ] Tests use fakes/mocks or the provider sandbox — never live production endpoints.
+- [ ] Do not change another team's or vendor's system; agree changes through the owner.
+- [ ] Before adding a new integration, dependency or external script: owner approval.

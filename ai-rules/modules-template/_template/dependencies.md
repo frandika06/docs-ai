@@ -1,39 +1,28 @@
-# Dependencies — {Nama Modul}
+# Dependencies — {Module Name}
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** TEMPLATE → output: `dev-docs/modules/{module}/dependencies.md`
+> Update when this module starts or stops depending on another module, integration or shared component.
 
-> **Status:** DATA FILE — Update saat dependency ke modul lain atau service eksternal berubah.
+## Uses
 
----
+| Depends on | What is used | Notes |
+|---|---|---|
+| `{module}` | {service / model / event} | {through service, not direct table access} |
 
-## Internal Module Dependencies
+## Used by
 
-| Depends On | What's Used | Notes |
-|-----------|------------|-------|
-| `{ModulLain}` | `{model/service/helper yang dipakai}` | `{catatan}` |
+| Module | What it uses |
+|---|---|
+| `{module}` | {…} |
 
----
+## External services
 
-## Modules That Depend On This
+| Service | Integration doc | Fallback when unavailable |
+|---|---|---|
+| {…} | `dev-docs/integrations/{service}.md` | {…} |
 
-| Module | What They Use |
-|--------|-------------|
-| `{ModulLain}` | `{model/service/helper yang mereka pakai}` |
+## Shared infrastructure
 
----
-
-## External Service Dependencies
-
-| Service | Package/API | Purpose | Fallback |
-|---------|-----------|---------|----------|
-| `{NamaService}` | `{composer/npm package}` | `{tujuan}` | `{graceful fallback behavior}` |
-
----
-
-## Shared Infrastructure
-
-| Component | Location | Used By |
-|-----------|----------|---------|
-| `{Middleware}` | `{path}` | `{daftar modul}` |
-| `{Helper}` | `{path}` | `{daftar modul}` |
-| `{BaseClass}` | `{path}` | `{daftar modul}` |
+| Component | Path |
+|---|---|
+| {notifications, audit, settings} | {…} |

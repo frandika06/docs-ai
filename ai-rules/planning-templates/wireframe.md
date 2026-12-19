@@ -1,115 +1,80 @@
-# Wireframe / UI Plan — {Nama Produk}
+# Wireframe and UI Plan — {Product Name}
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** TEMPLATE → output: `planning/wireframe.md`
+> Layouts, navigation and page behaviour before UI work. Follows `coding-standards/15-ui-ux-standards.md` and the UI template/framework declared in `planning/PROJECT_BRIEF.md` Section 4.
 
-> **Status:** PLANNING — Dibuat sebelum development. Jangan diubah tanpa diskusi.
-> **Purpose:** Rencana UI/UX: layout halaman, struktur navigasi, flow pengguna.
+## 1. Visual identity
 
----
+| Item | Value | Source |
+|---|---|---|
+| UI template / framework | {…} | `referensi-data/ui-template/{name}/` |
+| Fonts | {…} | self-hosted unless `CDN_ALLOWED: true` |
+| Primary / secondary colours | {hex} | `referensi-data/branding/` |
+| Logo, favicon, email header | {…} | |
+| UI languages | `UI_LANGUAGES`: {…} | |
 
-## 1. Visual Identity
-
-| Item | Detail |
-|------|--------|
-| Font | `{font family}` |
-| Primary Color | `{hex code}` |
-| Secondary Color | `{hex code}` |
-| Logo | `{path atau deskripsi}` |
-| Favicon | `{path atau deskripsi}` |
-
----
-
-## 2. Navigation Structure
+## 2. Navigation
 
 ```text
-{deskripsi struktur navigasi}
-
-├── Dashboard
-├── {Modul A}
-│   ├── List {Modul A}
-│   ├── Create {Modul A}
-│   └── Detail {Modul A}
-├── {Modul B}
-│   ├── List {Modul B}
-│   └── Reports
+Dashboard
+├── {Module A}
+│   ├── List
+│   └── Detail / Form
+├── {Module B}
 └── Settings
-    ├── Profile
-    └── Users
+    ├── Users and roles
+    └── System settings
 ```
 
----
+Menu items the user has no permission for are hidden. Users with several roles get an active-role switcher.
 
-## 3. Page Layouts
+## 3. Layouts
 
-### Admin Layout
-```
-┌─────────────────────────────────────┐
-│  [Logo]           [User Menu]       │ ← Top Navbar
-├─────────┬───────────────────────────┤
-│         │                           │
-│  Side   │     Content Area          │
-│  Menu   │                           │
-│         │                           │
-│         │                           │
-└─────────┴───────────────────────────┘
-```
-
-### Public Layout
-```
-┌─────────────────────────────────────┐
-│  [Logo]    [Menu Items]    [CTA]    │ ← Navbar
-├─────────────────────────────────────┤
-│                                     │
-│          Content Area               │
-│                                     │
-├─────────────────────────────────────┤
-│  [Links]  [Social]  [Copyright]     │ ← Footer
-└─────────────────────────────────────┘
+```text
+Admin console                          Public site
+┌─────────────────────────────┐        ┌─────────────────────────────┐
+│ Logo        Role ▾  User ▾  │        │ Logo     Menu        Login  │
+├──────┬──────────────────────┤        ├─────────────────────────────┤
+│ Side │ Breadcrumb           │        │ Content                     │
+│ menu │ Page title + actions │        │                             │
+│      │ Content              │        ├─────────────────────────────┤
+└──────┴──────────────────────┘        │ Footer                      │
+                                       └─────────────────────────────┘
 ```
 
----
+Non-production environments show an environment badge (e.g. "STAGING").
 
-## 4. Key Page Designs
+## 4. Pages
 
-### Page: {Nama Halaman}
+### {Page name}
 
-**URL:** `/{prefix}` atau `/{prefix}/{id}`
+| Item | Value |
+|---|---|
+| URL | `/{module}` · `/{module}/{uuid}` |
+| Roles | {…} |
+| Components | {data table with filters and status badges, form, modal preview} |
+| Primary actions | {create, export, import} |
 
-**Komponen:**
-- `{komponen_1}` — `{fungsi}`
-- `{komponen_2}` — `{fungsi}`
+Interactions: {e.g. row click → detail; delete → confirmation dialog → soft delete → toast}.
 
-**Interaksi:**
-- `{interaksi_1}` — contoh: "Klik tombol Create → muncul modal form"
-- `{interaksi_2}` — contoh: "Klik row table → navigasi ke detail"
+Required states: loading (skeleton), empty (message + call to action), error (plain-language message), success (toast), no permission (friendly page).
 
-**State yang perlu ditangani:**
-- Loading: skeleton / spinner
-- Empty: pesan "Belum ada data" + CTA
-- Error: alert dengan pesan error
-- Success: toast/flash message
+## 5. Shared components
 
----
+| Component | Use | Where |
+|---|---|---|
+| Data table | server-side paging, search, filter dropdowns, column visibility | all list pages |
+| Form controls | consistent validation messages | all forms |
+| Confirm dialog | destructive actions | delete, bulk actions |
+| File upload + preview | type/size hints, authorised preview in modal | document fields |
+| Glossary tooltip | explain domain terms | complex forms |
 
-## 5. Common Components
+## 6. Responsive behaviour
 
-| Komponen | Deskripsi | Tempat Dipakai |
-|----------|----------|---------------|
-| `{DataTable}` | Tabel dengan server-side processing | Semua list page |
-| `{ModalForm}` | Form dalam modal untuk create/edit | Form yang simple |
-| `{DeleteConfirm}` | Konfirmasi sebelum hapus (SweetAlert) | Semua delete action |
-| `{SearchBar}` | Input pencarian dengan debounce | Semua list page |
-| `{FileUpload}` | Upload file dengan drag-drop | Form yang butuh file |
+| Breakpoint | Width | Behaviour |
+|---|---|---|
+| Mobile | < 768 px | sidebar collapses to drawer, tables scroll or stack |
+| Tablet / small laptop | 768–1024 px | {…} |
+| Desktop | > 1024 px | full layout |
 
----
-
-## 6. Responsive Breakpoints
-
-| Breakpoint | Width | Target |
-|-----------|-------|--------|
-| Mobile | `< 768px` | Smartphone |
-| Tablet | `768px - 1024px` | iPad |
-| Desktop | `> 1024px` | Laptop/Monitor |
-
-**Responsive strategy:**
-- `{stack vertical / hide sidebar / collapse menu}`
+Every page is verified at mobile, 1024 px and desktop widths with zero console errors (`testing/README.md`).

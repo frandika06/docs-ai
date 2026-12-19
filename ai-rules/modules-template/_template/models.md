@@ -1,48 +1,32 @@
-# Models — {Nama Modul}
+# Models — {Module Name}
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** TEMPLATE → output: `dev-docs/modules/{module}/models.md`
+> Update when a model, relation, scope, cast or accessor changes.
 
-> **Status:** DATA FILE — Update saat model baru dibuat atau relasi/scope berubah.
+## Registry
 
----
+| Model | Table | Connection | Path | Traits |
+|---|---|---|---|---|
+| `{Model}` | `{table}` | default | `{app/Modules/{Module}/Models/…}` | UUID, soft delete, auditable |
 
-## Model Registry
+## Relations
 
-| Model | Table | Connection | Location |
-|-------|-------|-----------|----------|
-| `{NamaModel}` | `{nama_tabel}` | `{default / koneksi_khusus}` | `{app/Models/...}` |
-
----
-
-## Relationships
-
-### {NamaModel}
-
-| Relation | Type | Related Model | Foreign Key | Notes |
-|----------|------|-------------|------------|-------|
-| `{relasi}()` | `{hasMany / belongsTo / ...}` | `{RelatedModel}` | `{fk}` | `{catatan}` |
-
----
+| Model | Relation | Type | Related | Foreign key |
+|---|---|---|---|---|
+| `{Model}` | `{relation}()` | {belongsTo / hasMany / belongsToMany} | `{Related}` | `{fk}` |
 
 ## Attributes
 
-| Attribute | Cast | Fillable | Notes |
-|----------|------|----------|-------|
-| `{field}` | `{datetime / boolean / array}` | ✅ | `{catatan}` |
+| Attribute | Cast | Writable | PII | Notes |
+|---|---|---|---|---|
+| `{field}` | {date / enum / encrypted} | ✅ / ❌ | ✅ / ❌ | {masked in UI/exports if PII} |
 
----
+Writable attributes are whitelisted (no mass assignment of `id`, ownership, status or audit fields).
 
-## Scopes
+## Scopes, accessors, events
 
-| Scope | Purpose |
-|-------|---------|
-| `scope{Name}()` | `{tujuan scope}` |
-
----
-
-## Accessors / Mutators
-
-| Method | Type | Purpose |
-|--------|------|---------|
-| `get{Nama}Attribute()` | Accessor | `{tujuan}` |
-| `set{Nama}Attribute()` | Mutator | `{tujuan}` |
+| Name | Type | Purpose |
+|---|---|---|
+| `{scopeActive}` | scope | {…} |
+| `{displayName}` | accessor | {…} |
+| `{creating}` | model event / observer | {…} |

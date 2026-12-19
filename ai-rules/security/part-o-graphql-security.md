@@ -1,64 +1,31 @@
-# GraphQL Security (Mandatory if using GraphQL)
+# Part O — GraphQL Security
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** RULE (read-only)
+> **Read when:** building or exposing a GraphQL API.
 
-> **Status:** GUIDANCE — Bagian dari security standard. Lihat [README.md](./README.md) untuk index lengkap.
+## 1. Rules
 
-###  GraphQL-Specific Security
+| Risk | Required control |
+|---|---|
+| Schema discovery | Introspection and playground/GraphiQL disabled in production (or restricted to admins); field suggestions off |
+| Deep / expensive queries | Depth limit (e.g. 7–10), complexity/cost limit, max aliases, pagination required on lists with a max page size |
+| Batching abuse | Limit operations per request; throttle login/OTP mutations per Part C even when batched |
+| Authorisation | Checked in resolvers or a shared authorisation layer **per object and per field** (Part G); never only at the gateway |
+| Data exposure | Do not expose internal fields (password hashes, tokens, soft-delete flags, internal IDs) in the schema; PII fields follow Part K |
+| Injection | Arguments validated like any input (Part D); no string-built queries in resolvers |
+| Errors | Production errors generic, no stack traces; log details server-side |
+| Public clients | Persisted queries / operation allow-list for first-party clients where practical |
+| Rate limiting | By cost per user/IP, not only by request count |
+| CSRF | Accept only `POST` with `application/json` for mutations (no GET mutations, no form content types) |
 
-**Vulnerabilities:**
-1. **Introspection Query:** Exposes schema (disable di production)
-2. **Deep Nesting:** DoS via deeply nested queries
-3. **Batch Attacks:** Multiple queries dalam 1 request
-4. **Field-Level Authorization:** Bypass via nested fields
+## 2. Examples
 
-**Mitigations:**
-```javascript
-// 1. Disable introspection di production
-const server = new ApolloServer({
-  schema,
-  introspection: process.env.NODE_ENV !== 'production',
-});
-
-// 2. Query complexity limit
-const depthLimit = require('graphql-depth-limit');
-const complexityLimit = require('graphql-query-complexity');
-
-const server = new ApolloServer({
-  schema,
-  validationRules: [
-    depthLimit(5), // Max nesting depth
-    complexityLimit({
-      maxComplexity: 1000,
-      variables: {},
-    }),
-  ],
-});
-
-// 3. Rate limiting
-const rateLimit = require('express-rate-limit');
-app.use('/graphql', rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // limit each IP to 100 requests per windowMs
-}));
-
-// 4. Field-level authorization
-const resolvers = {
-  Query: {
-    user: async (parent, args, context) => {
-      // Check if user can access this field
-      if (!context.user.hasPermission('user:read', args.id)) {
-        throw new Error('Unauthorized');
-      }
-      return await getUser(args.id);
-    },
-  },
-};
-
-// 5. Persisted queries (prevent arbitrary queries)
-// Client sends query ID, server executes pre-approved query
-```
+| Stack | Controls |
+|---|---|
+| Apollo Server (Node) | `introspection: false` in production, `graphql-depth-limit`, a cost-analysis plugin, `csrfPrevention: true` |
+| Laravel Lighthouse | `security.max_query_depth`, `max_query_complexity`, `disable_introspection`; `@can` / `@guard` directives |
+| gqlgen (Go) | `extension.FixedComplexityLimit`, introspection disabled via handler options |
+| Graphene / Strawberry (Python) | Depth/complexity validation rules, permission classes on fields |
 
 ---
-
-Kembali ke [Index](./README.md)
+Back to [Security Baseline](./README.md)

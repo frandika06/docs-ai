@@ -1,37 +1,47 @@
-# Coding Standards untuk AI Vibe Coding
+# Coding Standards — Index
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** RULE (read-only)
+> **Read when:** at the start of any coding task, to pick the sections relevant to it. Do not read every file every time.
 
-> **Status:** WAJIB - Semua AI agent HARUS mengikuti standar ini
-> **Purpose:** Memastikan AI menghasilkan kode yang clean, maintainable, dan profesional
+These standards make every project look like it was built by one disciplined team: modular folders per domain, grouped routes, layered code, safe data model, complete features and a consistent enterprise UI. They are part of the engineering baseline in `AGENTS.md` Section 2.6 and apply without being asked.
 
----
+Project-specific deviations are allowed only through `dev-docs/ai/STANDING_RULES.md` (rules) or `dev-docs/ai/PROJECT_CONFIG.md` (parameters). Agents MUST NOT relax a standard on their own.
 
-## Coding Standards Index
+## Sections
 
-| # | Section | File | Key Rules |
-|---|---------|------|-----------|
-| 1 | File Size Limits | [01-file-size-limits.md](./coding-standards/01-file-size-limits.md) | Controller max 1000, Service max 800, Model max 300 |
-| 2 | Route Organization | [02-route-organization.md](./coding-standards/02-route-organization.md) | 1 route file = 1 module, max 200 baris |
-| 3 | View/UI Organization | [03-view-ui-organization.md](./coding-standards/03-view-ui-organization.md) | Split view >500 baris, component-based |
-| 4 | Separation of Concerns | [04-separation-of-concerns.md](./coding-standards/04-separation-of-concerns.md) | Controller → Service → Repository → Model |
-| 5 | Framework-Specific Guidelines | [05-framework-specific-guidelines.md](./coding-standards/05-framework-specific-guidelines.md) | Laravel, Express, Go patterns |
-| 6 | Anti-Patterns | [06-anti-patterns.md](./coding-standards/06-anti-patterns.md) | DILARANG God Controller, Fat Model, deep nesting |
-| 7 | Refactoring Checklist | [07-refactoring-checklist.md](./coding-standards/07-refactoring-checklist.md) | Checklist sebelum commit |
-| 8 | Code Review Questions | [08-code-review-questions.md](./coding-standards/08-code-review-questions.md) | Pertanyaan saat review kode |
-| 9 | Tools untuk Detect Code Smells | [09-tools-detect-code-smells.md](./coding-standards/09-tools-detect-code-smells.md) | PHPStan, ESLint, gosec, dll |
-| 10 | Contoh Refactoring Real-World | [10-contoh-refactoring-real-world.md](./coding-standards/10-contoh-refactoring-real-world.md) | Studi kasus refactor |
-| 11 | Enforcement | [11-enforcement.md](./coding-standards/11-enforcement.md) | Kapan dan bagaimana enforce |
+| # | File | Type | Read when | Key rules |
+|---|---|---|---|---|
+| 01 | [01-file-size-limits.md](./01-file-size-limits.md) | RULE | Creating or growing a file; before commit | Controller <= 1000, service <= 800, model <= 300, page <= 500 lines (hard limits); function <= 50; nesting <= 3 |
+| 02 | [02-route-organization.md](./02-route-organization.md) | RULE | Adding routes / endpoints / a module | One file per module; prefix + name + middleware groups; no closures; named resourceful routes; `/api/v1` |
+| 03 | [03-view-ui-organization.md](./03-view-ui-organization.md) | RULE | Creating pages, components, layouts | Thin pages, one-responsibility components, shared `components/ui`, no logic or fetching in views |
+| 04 | [04-separation-of-concerns.md](./04-separation-of-concerns.md) | RULE | Writing backend code; deciding where logic goes | Route → Controller → Request → Service → Repository → Model; DTOs; events/jobs; transactions in services |
+| 05 | [05-framework-specific-guidelines.md](./05-framework-specific-guidelines.md) | GUIDE | First work in a stack in this project | Idiomatic patterns for Laravel, Node/Express/Nest, Nuxt/Next/Vue/React, Go, Python, mobile |
+| 06 | [06-anti-patterns.md](./06-anti-patterns.md) | RULE | Reviewing code; touching legacy code | God controller, fat model, magic values, N+1, auto-increment IDs, hard delete, AI-generated UI clutter |
+| 07 | [07-refactoring-checklist.md](./07-refactoring-checklist.md) | RULE | Before every commit | Structure, safety, data model, feature/UI and hygiene checklist |
+| 08 | [08-code-review-questions.md](./08-code-review-questions.md) | GUIDE | Self-review, reviewing others, auditing a codebase | 16 questions with "bad answer" column |
+| 09 | [09-tools-detect-code-smells.md](./09-tools-detect-code-smells.md) | GUIDE | Setting up a repo; filling `LINT_CMD` | Formatter + linter + static analysis per stack; baselines; secret scanning |
+| 10 | [10-refactoring-examples.md](./10-refactoring-examples.md) | GUIDE | Planning or explaining a refactor | God controller split, validation extraction, strategy, route and page splits; safe refactor steps |
+| 11 | [11-enforcement.md](./11-enforcement.md) | RULE | Finding code that violates the standards | Fix small smells in touched code; record structural ones in `TECHNICAL_DEBT.md`; ask before big refactors |
+| 12 | [12-project-structure.md](./12-project-structure.md) | RULE | New project or module; first edit in an unfamiliar repo | Module-first layout, naming conventions, shared kernel, `deploy/`, what never lives in a repo |
+| 13 | [13-database-standards.md](./13-database-standards.md) | RULE | Any migration, model, seeder or schema change | UUIDv7/ULID keys (no auto-increment), soft delete, audit columns + audit trail, migration lifecycle, prod/demo seeders, UTC, money, master data |
+| 14 | [14-feature-standards.md](./14-feature-standards.md) | RULE | Building a menu, module, import/export, documents, settings, notifications, integration | Complete CRUD, Excel import/export with templates, document templates, configurable over hard-coded, notifications, new-module checklist |
+| 15 | [15-ui-ux-standards.md](./15-ui-ux-standards.md) | RULE | Building or changing any screen, email or public page | Template/design system first, anti AI slop, tables, forms, responsive check at 3 widths, accessibility, branding, neutral login, zero console errors |
 
-**WHEN TO READ WHAT:**
-- **Read CODING_STANDARDS.md** → overview, pick which section to read
-- **Read Section 1** → when starting new project (file size baseline)
-- **Read Section 6** → when reviewing code (anti-patterns)
-- **Read Section 7** → before commit (refactoring checklist)
-- **Read Section 11** → when deciding enforcement policy
+## Quick routing
 
----
+| Task | Read |
+|---|---|
+| New project | 12, 13, 02, 04, 09, 15 |
+| New module in an existing app | 12 §3, 14 §9, 13, 02, 15 |
+| New CRUD menu | 14 §1, 02 §2, 03, 15 §4–5 |
+| Migration / seeder | 13 |
+| UI fix or new page | 15, 03 |
+| Refactor / audit | 06, 08, 10, 11 |
+| Before commit | 07 |
 
-**Last Updated:** 2026-06-09  
-**Version:** 1.1  
-**Status:** Active
+## Related sections outside this folder
+
+- Security baseline: `ai-rules/security/README.md`
+- Self-UAT and browser verification: `ai-rules/testing/README.md`
+- Commits and branches: `ai-rules/workflow/02-commits.md`, `ai-rules/workflow/01-git-branching.md`
+- Documentation tiers: `ai-rules/workflow/06-documentation-sync.md`

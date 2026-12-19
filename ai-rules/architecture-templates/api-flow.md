@@ -1,77 +1,48 @@
-# API / Request Flow Architecture
+# Request Flow — {Project Name}
 
-> **Status:** DATA FILE — AI WAJIB mengupdate saat ada perubahan desain sistem.
-> **Purpose:** Dokumentasi flow request dari client ke response, mencakup semua layer.
+> **Type:** TEMPLATE → output: `dev-docs/architecture/api-flow.md`
+> How a request travels through the system, layer by layer. Monolith: one flow (browser → app → view/JSON). Fullstack: two flows (browser → frontend, frontend → backend API).
+> Update (T2): when the middleware pipeline, request handling pattern, a significant API, or an import/export pipeline changes.
 
----
+## 1. Web request
 
-## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
-
-**What to CREATE in output folder:** Dokumentasikan bagaimana request mengalir di sistem.
-
-###  Dual-Repo: Flow Berbeda
-
-- **Monolith** → satu flow dari browser ke controller ke view
-- **Fullstack** → dua flow: (1) browser ke frontend (SSR/SPA), (2) frontend ke backend (API call)
-
-Dokumentasikan sesuai project type.
-
-**When to update:**
-- Saat ada perubahan middleware pipeline
-- Saat ada perubahan request handling pattern
-- Saat ada API baru yang signifikan
-- Saat ada perubahan import/export pipeline
-
----
-
-## Web Request Flow
-
-### Monolith
-```
-[Browser] → [Nginx/Apache] → [index.php/entrypoint] → [Middleware Pipeline] → [Router] → [Auth/Gate] → [Controller] → [Service] → [Model/DB] → [View/JSON Response]
+```text
+[Browser] → [Reverse proxy: TLS, headers] → [App entry] → [Middleware: session, CSRF, auth, active role, throttle]
+         → [Router: module route group] → [Policy / permission check] → [Controller] → [Service + transaction]
+         → [Model / repository] → [Response: view or JSON] → [Audit event]
 ```
 
-### Fullstack
-```
-[Browser] → [CDN/Nginx] → [Frontend SSR/SPA] → [API Call] → [Backend API] → [Auth Middleware] → [Controller] → [Service] → [DB] → [JSON Response] → [Frontend Render]
-```
+| Step | Where in code | Notes |
+|---|---|---|
+| Middleware order | `{file}` | {…} |
+| Route groups | `{routes/…}` | one group per module |
+| Authorisation | `{policies path}` | object-level checks |
+| Error handling | `{exception handler}` | generic messages to users; details only in logs |
 
----
+## 2. API request (fullstack / mobile / partners)
 
-## API / DataTables Flow (Fullstack)
+| Item | Value |
+|---|---|
+| Client | {fetch / axios / `$fetch` / generated client} at `{path}` |
+| Auth transport | {Bearer token / same-site session cookie + CSRF} |
+| Base path | `/api/v1` (contract: `planning/api-contract.md`) |
+| Throttling | `RATE_LIMIT_API`, `RATE_LIMIT_PUBLIC` |
+| CORS | `CORS_ORIGINS` (explicit list) |
 
-**Dokumentasikan flow request dari frontend ke backend API:**
-- Bagaimana frontend memanggil API? (fetch, axios, $fetch)
-- Bagaimana auth token dikirim? (Bearer, cookie, header)
-- Endpoint pattern
+## 3. Mutations (create / update / delete)
 
----
+{Validation location (server always; client for UX), transaction boundaries, soft delete, audit entry, response pattern (redirect + flash / JSON + toast), how validation errors render.}
 
-## Mutation Flow (Create/Update/Delete)
+## 4. Import / export
 
-**Dokumentasikan flow mutasi data:**
-- Bagaimana form submission diproses?
-- Di mana validasi terjadi? (frontend + backend?)
-- Apakah ada DB transaction?
-- Bagaimana error handling?
-- Bagaimana redirect/toast message?
+{Upload validation (type, size `UPLOAD_MAX_MB`), template + example file, queued processing and chunking, row-level error report to the user, export formats and PII masking.}
 
----
+## 5. Background work
 
-## Import Flow (Special Pipeline)
+| Job / command | Trigger | Queue | Retries / failure handling |
+|---|---|---|---|
+| `{job}` | {event / schedule} | `{queue}` | {…} |
 
-**Dokumentasikan flow import data (jika ada):**
-- Bagaimana file upload ditangani?
-- Apakah pakai queue/job?
-- Bagaimana chunking/large file handling?
-- Bagaimana error reporting ke user?
+## 6. Local debugging
 
----
-
-## Debug Flow (Local Environment)
-
-**Dokumentasikan tool/cara debugging:**
-- Debugbar / Telescope / DevTools?
-- Bagaimana log diakses?
-- Bagaimana query log?
-- Tools tambahan yang terpasang
+{Debug tools enabled locally only, where logs live, query logging, how to reproduce with test accounts at `LOCAL_URL`.}

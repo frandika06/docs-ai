@@ -1,56 +1,60 @@
-# Data Protection & Privacy (Mandatory)
+# Part K — Data Protection and Privacy
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** RULE (read-only)
+> **Read when:** adding personal-data fields, building lists/exports/search over people, copying data between environments, writing seeders or tests.
 
-> **Status:** GUIDANCE — Bagian dari security standard. Lihat [README.md](./README.md) untuk index lengkap.
+Applies the principles of ISO/IEC 27701 and common data protection laws (lawfulness, purpose limitation, minimisation, accuracy, storage limitation, integrity and confidentiality). The applicable law is named in `STANDING_RULES.md`.
 
-###  GDPR & PII Compliance
+## 1. Classification
 
-**Personally Identifiable Information (PII) yang WAJIB dilindungi:**
-- Nama lengkap + alamat/phone/email
-- NIK/KTP, passport number
-- Financial data (credit card, bank account)
-- Health records
-- Biometric data
-- Location data (GPS coordinates)
+| Class | Examples | Default handling |
+|---|---|---|
+| Highly sensitive | National ID numbers, passport, tax ID, health, biometrics, religion, financial account numbers, children's data | Masked everywhere; not displayed, searchable or exported unless a specific permission allows it; SHOULD be encrypted at rest |
+| Personal | Name with contact data, phone, personal email, address, date of birth, photo, precise location | Listed in `PII_FIELDS`; masked in lists/exports by default |
+| Internal | Business records without personal data | Normal access control |
 
-**Requirements:**
-1. **Data Minimization:** Collect hanya data yang necessary
-2. **Purpose Limitation:** Use data hanya untuk tujuan yang stated
-3. **Storage Limitation:** Delete data setelah retention period
-4. **Integrity & Confidentiality:** Encrypt PII at rest dan in transit
-5. **Right to Access:** User bisa request export data mereka
-6. **Right to Erasure:** User bisa request deletion (kecuali legal requirement)
-7. **Data Portability:** Export dalam format machine-readable (JSON/CSV)
+List the project's fields in `PII_FIELDS` (`PROJECT_CONFIG.md`) and keep them in sync with the database documentation.
 
-**Implementation:**
-```php
-// Data retention policy
-class RetentionPolicy {
-    public const USER_DATA = '5 years after last activity';
-    public const TRANSACTION_DATA = '7 years (financial regulation)';
-    public const LOGS = '1 year';
-    public const BACKUPS = '30 days rolling';
-}
+## 2. Masking in UI and exports
 
-// GDPR export endpoint
-GET /api/user/data-export
-// Returns: JSON dengan semua user data (profile, transactions, logs)
+1. Fields in `PII_FIELDS` are **masked by default** in lists, detail views, exports, logs, audit diffs and notifications.
+2. Unmasking is a permission (e.g. `employee.pii.view`, `employee.pii.export`). The UI MAY offer a "show" toggle per field for permitted users; each reveal of highly sensitive data is audited (Part H).
+3. **National ID numbers** (and similar government identifiers) MUST NOT be displayed, used as a search key, or exported unless the user has an explicit permission for that purpose. Never use them as URL parameters or primary keys.
+4. Mask on the **server** — the API never sends the unmasked value to a client that may not see it.
 
-// GDPR deletion endpoint
-DELETE /api/user/account
-// Actions:
-// 1. Anonymize PII (name → "Deleted User", email → "deleted-{id}@example.com")
-// 2. Delete user-generated content (kecuali required by law)
-// 3. Log deletion event
-// 4. Return confirmation dengan deletion date
-```
+| Type | Masked example |
+|---|---|
+| Email | `j***@example.com` |
+| Phone | `+62 8** **** 7890` (last 4 visible) |
+| National ID | `************3456` (last 4) or fully hidden |
+| Bank / card | `**** **** **** 1111` |
+| Address | City/region only |
+| Date of birth | Year only or age band |
 
-**Data Breach Notification:**
-- Notify supervisory authority: < 72 jam setelah discovery
-- Notify affected users: < 72 jam jika high risk
-- Document: nature of breach, data categories, likely consequences, mitigation measures
+## 3. Data across environments
+
+- A **local database containing real data is production data**: same confidentiality rules, encrypted disk, never committed, never shared, deleted when no longer needed.
+- Production → staging/local copies MUST be **masked** (names, contacts, IDs, free-text fields, files) unless the owner approves raw data for a named purpose and period (`AGENTS.md` 2.4, `workflow/04-staging.md`). Record the approval.
+- Masking is deterministic where joins/uniqueness matter, and irreversible.
+- Dumps and exports live in `backup/` or `.artifacts/` locally (git-ignored), never in code folders, chat or issue trackers.
+
+## 4. Test and seed data
+
+- Seeders, fixtures and tests use **synthetic** data (faker with a fixed seed, `example.com` emails, invalid-by-design ID numbers).
+- Production seeders contain only real reference data (lookup tables, regions, configuration), never real people.
+- Screenshots and reports for stakeholders use demo data or masked data.
+
+## 5. Data-subject rights and retention
+
+- Support, per the applicable law: access/export of a person's data (machine-readable), correction, deletion or anonymisation (where no legal retention applies), and consent withdrawal when consent is the legal basis.
+- Define retention per data category in `dev-docs/architecture/`; implement scheduled purge/anonymisation jobs (audited). Soft-deleted personal data is purged after its retention period.
+- Collect only fields with a stated purpose; do not add "nice to have" personal fields.
+- Privacy notice and consent text come from the owner; do not invent legal text.
+
+## 6. Transfer and processors
+
+- Personal data sent to third parties (email/SMS providers, analytics, AI/LLM APIs, cloud storage) requires owner approval and is documented in `dev-docs/integrations/` (what data, purpose, provider location).
+- Never send personal data or secrets to external AI tools, pastebins or online converters for convenience.
 
 ---
-
-Kembali ke [Index](./README.md)
+Back to [Security Baseline](./README.md)

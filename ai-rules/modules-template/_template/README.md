@@ -1,29 +1,31 @@
-# Module: {Nama Modul} — Template
+# Module: {Module Name}
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
-
-> **Status:** TEMPLATE — Salin folder ini sebagai starting point untuk dokumentasi modul baru.
-> **Purpose:** Contoh struktur split-per-concern. Gunakan ini agar tidak membuat file README monster.
-
----
+> **Type:** TEMPLATE → output: `dev-docs/modules/{module}/README.md`
+> Short index for one module. Keep it under ~40 lines; details go to the aspect files.
 
 | Item | Value |
-|------|-------|
-| State | {Planned / In Progress / Beta / Production} |
-| Route Prefix | `/{prefix}` |
-| Middleware | `{auth}, {role:xxx}` |
-| Dependencies | `{modul_lain}, {external_api}` |
+|---|---|
+| State | {Planned / In progress / Beta / Production / Deprecated} |
+| Repo | {apps / backend + frontend} |
+| Route prefix | `/{prefix}` · API `/api/v1/{prefix}` |
+| Permissions | `{module}.*` — see [permissions.md](./permissions.md) |
+| Depends on | {modules, integrations} |
+| Requests | {REQ-xxx, …} |
 
 ## Purpose
 
-{1-2 kalimat — apa fungsi modul ini, siapa penggunanya, masalah apa yang diselesaikan}
+{1–2 sentences: what the module does, who uses it, what problem it solves.}
 
-## Quick Links
+## Sources
 
-- Routes → [routes.md](./routes.md)
-- Controllers → [controllers.md](./controllers.md)
-- Models → [models.md](./models.md)
-- Services → [services.md](./services.md)
-- Views → [views.md](./views.md)
-- Database → [database.md](./database.md)
-- Dependencies → [dependencies.md](./dependencies.md)
+| Source | What it defines |
+|---|---|
+| `referensi-data/{folder}/{file}` | {e.g. approval flow, form layout} |
+| `planning/prd.md` {US-xxx} | {…} |
+
+## Aspects
+
+- [routes.md](./routes.md) · [controllers.md](./controllers.md) · [models.md](./models.md) · [services.md](./services.md)
+- [views.md](./views.md) · [database.md](./database.md) · [permissions.md](./permissions.md) · [dependencies.md](./dependencies.md)
+
+Remove links to aspect files that do not exist.

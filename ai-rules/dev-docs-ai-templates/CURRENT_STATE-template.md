@@ -1,83 +1,52 @@
-# CURRENT_STATE
+# CURRENT_STATE — {Project Name}
 
-> **Status:** DATA FILE — AI WAJIB mengupdate setiap akhir task. Ini adalah snapshot kondisi development terkini.
-> **Purpose:** Single source of truth untuk tahu "apa yang sedang terjadi sekarang" di project.
-> **Related:** [TASKS.md](./TASKS.md) (task aktif) · [CHANGELOG.md](../CHANGELOG.md) (log kronologis) · [VERSION.md](./VERSION.md) (versi rilis)
+> **Type:** TEMPLATE → output: `dev-docs/ai/CURRENT_STATE.md`
+> The current picture only: where each repo stands, what changed last, what is next. **Maximum 150 lines.** Rewrite sections in place; do not append history — history lives in `commit-logs/`, `CHANGELOG.md` and reports.
+> Update (T1): after every commit/batch. At session start, compare with `git log -1` per repo and backfill if stale (`workflow/06-documentation-sync.md`).
 
----
+**Last updated:** {YYYY-MM-DD HH:mm} ({TIMEZONE})
 
-## IMMUTABLE -- AI TIDAK BOLEH MENGUBAH FILE INI. Baca template ini, lalu BUAT file BARU di folder output (dev-docs/, planning/, dll) -- JANGAN ubah template ini.
+## 1. Repos
 
-**What to CREATE in output folder:** Update setiap selesai task/batch. Ini adalah "dashboard" kondisi project saat ini.
+| Repo | Branch | Last commit | Version | Working tree | Notes |
+|---|---|---|---|---|---|
+| `{apps / backend / frontend}` | `dev` | `{hash} {type(module): summary}` | `{x.y.z}` | clean | {ahead of origin by N, not pushed} |
 
-###  Dual-Repo: Snapshot Per Repo
+## 2. Last batch
 
-**Lihat deklarasi project type di `PROJECT_CONTEXT.md`.**
+- {what changed, 1–5 bullets}
+- Verification: {command / result / screenshot path}
 
-- **Monolith** → 1 baris snapshot di tabel Snapshot
-- **Fullstack** → 1 baris per repo (backend + frontend) + commit hash masing-masing
+## 3. In progress / next
 
-Untuk fullstack, module maturity juga butuh kolom extra: module mana di backend, mana di frontend.
+1. {next item, from `TASKS.md`}
+2. {…}
 
-**When to update:** SETIAP akhir task — wajib.
+## 4. On hold
 
----
+| Item | Waiting for | Since |
+|---|---|---|
+| {TASK-xxx} | {who / what} | {YYYY-MM-DD} |
 
-## Snapshot
-
-| Repo | Branch | Last Commit | Notes |
-|------|--------|------------|-------|
-| `{apps — monolith} / {backend — fullstack} / {frontend — fullstack}` | `{dev}` | `{hash}` | `{catatan}` |
-
-| Last Updated | `{YYYY-MM-DD}` |
-| Updated By | `{nama_model_AI}` |
-
----
-
-## Recent Development Highlights
-
-| Repo | Commit | Date | Summary |
-|------|--------|------|---------|
-| `{apps/backend/frontend}` | `{hash}` | `{tanggal}` | `{ringkasan}` |
-
----
-
-## Module Maturity (Practical State)
+## 5. Module state
 
 | Module | Repo | State | Notes |
-|--------|------|-------|-------|
-| `{nama_modul}` | `{backend / frontend / apps}` | `{Planned / In Progress / Beta / Production / Deprecated}` | `{catatan}` |
+|---|---|---|---|
+| `{module}` | {…} | {Planned / In progress / Beta / Production / Deprecated} | {…} |
 
-**State definitions:**
-- **Planned:** Belum ada kode, baru rencana
-- **In Progress:** Kode ada, masih aktif dikembangkan
-- **Beta:** Kode ada, fitur lengkap, belum production-ready
-- **Production:** Stabil, digunakan di production
-- **Deprecated:** Akan dihapus/diganti
+## 6. Quality
 
----
+| Repo | Tests | Lint | Build | Last run |
+|---|---|---|---|---|
+| `{repo}` | {passing / failing (n) / not run} | {…} | {…} | {YYYY-MM-DD} |
 
-## Active Backlog (Non-Done Tasks)
+## 7. Environments
 
-| Priority | ID | Status | Task | Repo | Notes |
-|----------|----|--------|------|------|-------|
-| `{P0/P1/P2/P3}` | `{TASK-001}` | `{Todo / In Progress / Blocked}` | `{deskripsi}` | `{backend/frontend}` | `{catatan}` |
+| Environment | Version / commit | Updated | Notes |
+|---|---|---|---|
+| Staging | {…} | {…} | |
+| Production | {…} | {…} | |
 
----
+## 8. Things to know
 
-## Test / QA State
-
-| Repo | Area | Coverage | Status |
-|------|------|----------|--------|
-| `{apps/backend}` | `{unit_test}` | `{estimasi %}` | `{Passing / Failing / Not Run}` |
-| `{apps/backend}` | `{lint}` | — | `{Passing / Failing / Not Run}` |
-| `{frontend}` | `{lint}` | — | `{Passing / Failing / Not Run}` |
-| `{frontend}` | `{build}` | — | `{Passing / Failing}` |
-
----
-
-## Important Nuance
-
-**Isi dengan hal-hal yang tidak obvious tapi penting diketahui:**
-- Assumption based on repository analysis: `{asumsi}`
-- `{catatan_penting_lainnya}`
+- {non-obvious facts, docs/code discrepancies found, assumptions}

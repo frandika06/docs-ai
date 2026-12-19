@@ -1,169 +1,67 @@
-# Arsitektur Umum — {Server Name}
+# Architecture Overview — {Server Name}
 
-> **IMMUTABLE -- AI TIDAK BOLEH mengubah file ini. Baca sebagai panduan. Untuk output, lihat mapping di ai-rules/README.md.**
+> **Type:** TEMPLATE → output: `prod-docs/docs/architecture/overview.md`
+> What runs on this server, how requests and data flow, and how it is protected and recovered. Staging hosts sharing this server are listed too (see `workflow/04-staging.md` Section 3).
 
-> **Server:** {hostname}
-> **Terakhir diperbarui:** {YYYY-MM-DD}
+## 1. Summary
 
----
+{2–4 sentences: what this server is for, which apps run here, containerised or not, what sits in front of it (load balancer, CDN, client proxy).}
 
-## Ringkasan
-
-{1-2 paragraf yang menjelaskan apa yang dijalankan server ini, arsitektur umum (monolith/microservices/containerized), dan komponen utama}
-
-Contoh:
-Server ini menjalankan **{nama_sistem}** dengan arsitektur **{monorepo_terpisah/microservices/monolith}** antara {list aplikasi}. Semua aplikasi berjalan di **Docker containers** di belakang **Nginx reverse proxy**.
-
----
-
-## Diagram Arsitektur
+## 2. Diagram
 
 ```
-                            ┌─────────────────┐
-                            │   Load Balancer  │
-                            │  (SSL Termination)│
-                            └────────┬────────┘
-                                     │ HTTP + X-Forwarded-Proto: https
-                                     ▼
-                            ┌─────────────────┐
-                            │   Nginx 1.24    │
-                            │  (port 80/443)  │
-                            │  Reverse Proxy  │
-                            └──┬──────┬──────┬┘
-                               │      │      │
-              ┌────────────────┘      │      └────────────────┐
-              ▼                       ▼                       ▼
-    ┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-    │   {App 1}       │    │   {App 2}       │    │   {App 3}       │
-    │  {Tech Stack}   │    │  {Tech Stack}   │    │  {Tech Stack}   │
-    │  Docker:{port}  │    │  Docker:{port}  │    │  Docker:{port}  │
-    └────────┬────────┘    └─────────────────┘    └────────┬────────┘
-             │                                              │
-             ▼                                              ▼
-    ┌─────────────────┐                            ┌─────────────────┐
-    │ {Database 1}    │                            │ {Database 2}    │
-    │ {Host:Port}     │                            │ {Host:Port}     │
-    └─────────────────┘                            └─────────────────┘
+Internet ──► {LB / CDN / client proxy?} ──► nginx :443 (TLS) ──┬──► {app-a} :{port} ──► {db-a}
+                                                              ├──► {app-b} :{port} ──► {db-b}
+                                                              └──► {staging-a} :{port} (noindex)
+                                        {redis} ◄── workers / scheduler
+Backups: {BACKUP_DIR} ──► {offsite target}        Monitoring: {external uptime} ──► /health
 ```
 
----
+## 3. Components
 
-## Komponen Utama
+| Component | Type | Version | Runs as | Port (bind) | Depends on | Doc |
+|---|---|---|---|---|---|---|
+| nginx | reverse proxy | {1.26} | host service | 80, 443 (0.0.0.0) | certbot | `tech-stack/nginx.md` |
+| `{app-a}` | app | v{X.Y.Z} | container `app-a` | {8080} (127.0.0.1) | db-a, redis | `tech-stack/{app-a}.md` |
+| `{db-a}` | {MariaDB 11} | | container | 3306 (internal network) | volume `app-a-db` | `tech-stack/{db}.md` |
+| `{redis}` | cache/queue | {7} | container | 6379 (internal) | | |
 
-| Komponen | Tech | Fungsi |
-|----------|------|--------|
-| **{App 1}** | {tech_stack} | {fungsi} |
-| **{App 2}** | {tech_stack} | {fungsi} |
-| **Nginx** | Nginx {version} | Reverse proxy, SSL, caching, rate limiting |
-| **Redis** | Redis {version} | Cache & session |
-| **{Database}** | {db_type} | Database utama |
+## 4. Host specs
 
----
+| Item | Value |
+|---|---|
+| Provider / location | {cloud region / on-prem data centre} |
+| CPU / RAM / disk | {…} |
+| OS | {…} |
+| Container runtime | {Docker 27 + Compose v2 / none} |
 
-## Server Specs
+## 5. Data flow
 
-| Atribut | Nilai |
-|---------|-------|
-| Hostname | {hostname} |
-| IP Internal | {ip_internal} |
-| IP Database | {ip_database} |
-| OS | {os_version} |
-| Kernel | {kernel_version} |
-| CPU | {cpu_cores} cores |
-| RAM | {ram_gb} GB |
-| Disk | {disk_size} |
-| Domain | {domain} |
+1. {User → nginx (TLS) → app → DB}
+2. {App → queue → worker → mail/SMTP}
+3. {Scheduler → reports → storage}
+4. {Integrations: SSO provider, payment, third-party APIs (names only)}
 
----
+## 6. Deployment and environments
 
-## Prinsip Arsitektur
+| App | Deploy method | Current version | Staging on this host? |
+|---|---|---|---|
+| `{app-a}` | {A / B / C} | v{X.Y.Z} | {yes: `/opt/staging/app-a`, noindex} |
 
-{List prinsip arsitektur yang diterapkan di server ini}
+Details: `operations/deployment.md`.
 
-Contoh:
-1. **Containerization**: Semua aplikasi berjalan di Docker dengan hardening (cap_drop ALL, no-new-privileges, resource limits)
-2. **Separation of Concerns**: Kode, storage, secrets, dan logs dipisah ke direktori terpisah
-3. **Single Proxy Authority**: Nginx adalah satu-satunya otoritas untuk security headers, rate limiting, dan routing
-4. **Pull-based Deploy**: Auto-deploy dari branch `main` GitHub via systemd timer
-5. **Remote Database**: Database di server terpisah, bukan di server aplikasi
-6. **Load Balancer**: Server berada di belakang LB yang melakukan SSL termination
+## 7. Security layers
 
----
+Network (firewall allow-list, fail2ban) → TLS → nginx (headers, rate limits) → app (auth, throttling, CSP) → data (least-privilege DB users, encrypted backups). Details: `operations/security.md`.
 
-## Data Flow
+## 8. Recovery
 
-{Jelaskan bagaimana data mengalir melalui sistem}
-
-Contoh:
-1. User mengakses `https://domain.com`
-2. Request masuk ke Load Balancer (SSL termination)
-3. LB forward ke Nginx (HTTP + X-Forwarded-Proto: https)
-4. Nginx routing ke container berdasarkan path/domain
-5. App process request, query ke database
-6. Response kembali melalui chain yang sama
+| Item | Value |
+|---|---|
+| Backups | {daily DB + files, offsite, monthly cold} — `operations/backup.md` |
+| RPO / RTO target | {24 h / 4 h} |
+| Rebuild from scratch | {steps or link: provision → hardening → deploy tag → restore DB/files} |
+| Single points of failure | {single host, single DB} — accepted by {owner} on {date} |
 
 ---
-
-## Deployment Strategy
-
-{Jelaskan strategi deployment yang digunakan}
-
-Contoh:
-- **Blue-Green**: Dua environment identik, switch traffic setelah deploy
-- **Rolling Update**: Update container satu per satu tanpa downtime
-- **Pull-based**: Server auto-pull dari git repository setiap 1 menit
-- **Manual**: Deploy manual via SSH dengan approval
-
----
-
-## Scaling Considerations
-
-{Jelaskan bagaimana sistem bisa di-scale jika diperlukan}
-
-Contoh:
-- **Horizontal**: Tambah instance container (docker compose up --scale)
-- **Vertical**: Increase resource limits di docker-compose.yml
-- **Database**: Read replicas, connection pooling
-- **Cache**: Redis cluster untuk high availability
-
----
-
-## Security Layers
-
-{Jelaskan layer keamanan yang diterapkan}
-
-1. **Network**: Firewall, security groups, private network
-2. **Transport**: HTTPS only, TLS 1.3
-3. **Application**: Rate limiting, input validation, CSRF protection
-4. **Container**: Hardened containers, resource limits, no root
-5. **Data**: Encrypted at rest, backup encryption
-6. **Access**: SSH key only, 2FA, audit logging
-
----
-
-## Monitoring & Observability
-
-{Jelaskan bagaimana sistem dimonitor}
-
-- **Metrics**: Prometheus + Grafana
-- **Logs**: Centralized logging (ELK/Loki)
-- **Alerts**: Email/Slack notifications
-- **Health Checks**: Endpoint monitoring, uptime checks
-- **APM**: Application performance monitoring
-
----
-
-## Disaster Recovery
-
-{Jelaskan strategi disaster recovery}
-
-- **Backup**: Daily automated backup ke offsite storage
-- **RTO**: Recovery Time Objective = {X hours}
-- **RPO**: Recovery Point Objective = {Y hours}
-- **Failover**: Manual/automatic failover ke secondary server
-- **Testing**: Quarterly DR drill
-
----
-
-**Last Updated:** {YYYY-MM-DD}
-**Maintained by:** DevOps Team
+Last updated: {YYYY-MM-DD}
