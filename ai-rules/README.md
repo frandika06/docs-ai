@@ -37,6 +37,7 @@ Every scenario starts by creating the root entry files (Section 3.1) and `dev-do
 | `CLAUDE.md` (and other vendor pointers) | `project-root-templates/CLAUDE.md` |
 | `README.md` | `project-root-templates/README.md` |
 | `.gitignore` | `project-root-templates/gitignore.template` |
+| Block appended to each code repo's `.gitignore` | `project-root-templates/code-repo-gitignore.template` |
 | `referensi-data/README.md` | `referensi-data-template/README.md` |
 
 ### 3.2 `dev-docs/`
@@ -120,5 +121,5 @@ Every scenario starts by creating the root entry files (Section 3.1) and `dev-do
 
 1. `ai-rules/` is read-only for agents.
 2. Output folders live in the project root, never inside a code folder.
-3. Only code folders are git repositories; the root `.gitignore` guards everything else.
+3. Only code folders are git repositories. The root is never a repo or monorepo; `ai-rules/` and its outputs sit at the same level as the code folders. Two `.gitignore` safety nets (root + each code repo) keep documentation out of git.
 4. When in doubt, re-read the relevant template here — it is always intact.

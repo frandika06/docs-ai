@@ -39,6 +39,15 @@ security(upload): serve documents through authorised route
 
 ## 4. Pre-commit checks
 
+0. **Stage deliberately.** Run `git status` first and stage by path (`git add app/Modules/Invoice`). Use `git add -A` / `git add .` only after `git status` shows nothing that must not be committed. Then confirm no rulebook or documentation file is staged (no output = correct):
+
+   ```bash
+   git diff --staged --name-only \
+     | grep -E '^(ai-rules|planning|dev-docs|prod-docs|reports|revamp|referensi-data|old_apps|backup|\.artifacts|\.private)/|^(AGENTS|CLAUDE|GEMINI)\.md$|(^|/)\.env($|\.)' \
+     | grep -v '\.env\.example$'
+   ```
+
+   If anything is listed: `git restore --staged <path>`, make sure the code repo `.gitignore` has the block from `ai-rules/project-root-templates/code-repo-gitignore.template`, and report the misplaced folder to the owner (`ai-rules/AGENTS.md`, Section 3.1).
 1. `git diff --staged` reviewed by you.
 2. Lint + tests for the touched area pass.
 3. Secret scan of the staged diff (e.g. `gitleaks protect --staged` or a grep for key patterns). Also check for personal data (real names with ID numbers, phone numbers) in fixtures and seeders.

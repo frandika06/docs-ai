@@ -1,13 +1,21 @@
 # =============================================================================
 # TEMPLATE -> output: {project-root}/.gitignore   (rename to ".gitignore")
 #
-# The project root is NOT a git repository. Only the code folders (apps/, or
-# backend/ + frontend/) are repositories. This file is a safety net: if the root
-# is ever initialised as a repo (by mistake or as a monorepo), documentation,
-# credentials and data produced by ai-rules/ will never be committed.
+# Fixed rule: ai-rules/ and everything it produces sit at the SAME level as the
+# code folders. The project root is NEVER a git repository (no monorepo at the
+# root). Only the code folders (apps/, or backend/ + frontend/, plus mobile/ and
+# sites/{site}/ when declared) are repositories.
 #
-# Monorepo note: if the owner deliberately makes the root a monorepo, keep every
-# rule below and only un-ignore the code folders.
+# This file is a safety net: if the root is ever initialised as a repo by
+# mistake, documentation, credentials and data produced by ai-rules/ will never
+# be committed. Agents create it in the first session, keep it complete every
+# session, and only ADD missing lines (never overwrite the owner's own lines).
+# Every new non-code folder an agent creates in the root is added here in the
+# same batch.
+#
+# Second net: each code repo also appends
+# ai-rules/project-root-templates/code-repo-gitignore.template to its own
+# .gitignore.
 # =============================================================================
 
 # --- Rulebook and documentation produced by ai-rules/ ---

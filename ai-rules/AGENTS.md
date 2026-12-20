@@ -48,6 +48,8 @@ An owner instruction that would break a **security baseline** item (Section 2.6)
 
 Git lives only inside the code folder(s). Documentation produced by `ai-rules/` never enters a code repository.
 
+This is a fixed rule, not a project setting: `ai-rules/` and all of its outputs sit at the **same level** as the code folders, and the root is never turned into a monorepo. A project cannot opt out through `PROJECT_CONFIG.md` or `STANDING_RULES.md`.
+
 | Project type (`PROJECT_TYPE`) | Code folder(s) = git repo(s) |
 |---|---|
 | `monolith` | `apps/` |
@@ -95,8 +97,10 @@ project-root/                  <- NOT a git repo
 2. The only documentation allowed inside a code folder: the repo `README.md`, and deploy material that must ship with the code (`{apps}/deploy/`: supervisor/systemd/cron/nginx configs, deploy scripts and a short `deploy/README.md` for DevOps). Keep the repo clean.
 3. Screenshots, Playwright output, exports and other generated files go to `.artifacts/` or `dev-docs/temp/`, never loose in the root or in a code folder.
 4. `referensi-data/`, `old_apps/` and any third-party system are **read-only**. Extract what you need into output folders.
-5. The root `.gitignore` (from `ai-rules/project-root-templates/gitignore.template`) MUST exist. It protects the owner if the root is ever initialised as a repo by mistake. Each code repo's own `.gitignore` MUST exclude `.env*` (except `.env.example`), keys, dumps and build output.
-6. You MUST NOT run `git init` in the project root.
+5. **Root `.gitignore` (first safety net).** You MUST create it from `ai-rules/project-root-templates/gitignore.template` in the first session, before any other output. If it already exists, add only the missing lines and never remove or overwrite the owner's lines. When you create a new non-code folder in the root, add it to this file in the same batch.
+6. **Code repo `.gitignore` (second safety net).** Each code repo's `.gitignore` MUST contain the block from `ai-rules/project-root-templates/code-repo-gitignore.template` (ai-rules outputs, owner input, agent folders, secrets, dumps) plus the framework's own build output. Add it when you create or first touch the repo, in a normal commit on `dev`.
+7. You MUST NOT run `git init` in the project root, and MUST NOT turn the root into a monorepo, even if asked casually. If the owner insists, state once that this breaks the ai-rules layout and that documentation and credentials could be pushed, then ask for explicit confirmation.
+8. You MUST NOT create `ai-rules/`, any output folder, or any root entry file (`AGENTS.md`, `CLAUDE.md`) inside a code folder. If you find one there, follow the placement guard (Section 3.1).
 
 ---
 
@@ -150,6 +154,35 @@ Security parameters (lockout, CSP mode, session lifetime, password policy, etc.)
 ---
 
 ## 3. Preflight (Every Session)
+
+### 3.1 Placement guard (every session, before the first change)
+
+```bash
+# Run from the project root
+# a) The root must NOT be (or sit inside) a git repo (no output = correct)
+git rev-parse --is-inside-work-tree >/dev/null 2>&1 && echo "STOP: project root is inside a git repo: $(git rev-parse --show-toplevel)"
+
+# b) Root .gitignore exists and covers ai-rules/ and the output folders
+for p in /ai-rules/ /planning/ /dev-docs/ /prod-docs/ /reports/ /referensi-data/; do
+  grep -qxF "$p" .gitignore 2>/dev/null || echo "MISSING in root .gitignore: $p"
+done
+
+# c) No ai-rules/ or output folder inside a code repo (no output = correct)
+for repo in apps backend frontend mobile $(find sites -mindepth 1 -maxdepth 1 -type d 2>/dev/null); do
+  [ -d "$repo/.git" ] || continue
+  for d in ai-rules planning dev-docs prod-docs reports revamp referensi-data old_apps backup; do
+    [ -e "$repo/$d" ] && echo "STOP: $repo/$d is inside a code repo"
+  done
+  git -C "$repo" ls-files | grep -E '^(ai-rules|planning|dev-docs|prod-docs|reports|revamp|referensi-data)/' \
+    | head -3 | sed "s|^|STOP: tracked in $repo: |"
+done
+```
+
+- **(a) Root is a repo:** stop, tell the owner, and do not commit anything from the root. Never delete `.git` yourself. Propose: move the history into the right code folder, or remove the root `.git` after the owner has a backup.
+- **(b) Root `.gitignore` missing or incomplete:** fix it immediately (Section 1.3, rule 5). This needs no approval.
+- **(c) Folder in the wrong place, or already tracked:** stop and report the path. Do not move, delete or `git rm` it yourself. Propose the move to the project root and, if tracked, `git rm -r --cached {folder}` plus the code-repo `.gitignore` block. If credentials were ever committed, treat them as leaked: rotate them (`ai-rules/security/part-a-credential-management.md`).
+
+### 3.2 Repository state
 
 ```bash
 # 1. Confirm the code folder for this task

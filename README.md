@@ -50,7 +50,7 @@ your-project/                 <- NOT a git repository
 └── AGENTS.md, CLAUDE.md, README.md, .gitignore
 ```
 
-Only the code folders are git repositories. Documentation never enters your code repos, and the root `.gitignore` guards against accidental commits.
+Only the code folders are git repositories. This is fixed: the root is never a git repo or monorepo, and `ai-rules/` with all its outputs sits at the same level as the code folders, never inside them. Two `.gitignore` safety nets (root, and a block appended to every code repo) keep documentation and credentials out of git even if a folder is put in the wrong place. Agents also run a placement guard each session and check staged files before every commit.
 
 ### Scenarios
 
@@ -154,7 +154,7 @@ project-anda/                 <- BUKAN repository git
 └── AGENTS.md, CLAUDE.md, README.md, .gitignore
 ```
 
-Hanya folder kode yang menjadi repository git. Dokumentasi tidak pernah masuk ke repo kode, dan `.gitignore` di root mencegah commit yang tidak disengaja.
+Hanya folder kode yang menjadi repository git. Ini aturan baku: root tidak pernah menjadi repo git maupun monorepo, dan `ai-rules/` beserta semua luarannya berada di tingkat yang sama dengan folder kode, tidak pernah di dalamnya. Dua lapis `.gitignore` (di root, dan blok yang ditambahkan ke setiap repo kode) menjaga dokumentasi dan kredensial tetap di luar git walaupun ada folder yang salah tempat. Agent juga menjalankan placement guard di setiap sesi dan memeriksa file yang di-stage sebelum setiap commit.
 
 ### Skenario
 
@@ -202,7 +202,7 @@ Versi v1.4.0 (berbahasa Indonesia) tetap tersedia di [tag `v1.4.0`](https://gith
 
 ## Changelog
 
-- **v2.0.0** — Rulebook rewritten in English; bilingual README. New: project root templates, `PROJECT_CONFIG` and `STANDING_RULES`, `workflow/` (branching, commits without AI attribution, release SOP, staging, working modes, documentation tiers), security baseline mapped to OWASP Top 10:2025, API Top 10, ASVS L2 and ISO/IEC 27001:2022 (Part R), database standards (UUID, soft delete, audit trail), feature and UI/UX standards, project structure standard, `server-ops/`, `collaboration/`, expanded `reports-templates/` (monthly, audit, external packages, procurement), `testing/uat.md`, `referensi-data/` convention. Fixed v1 contradictions (documentation vs git, mutable flags in read-only files, operations docs inside code folders).
+- **v2.0.0** — Rulebook rewritten in English; bilingual README. New: project root templates, `PROJECT_CONFIG` and `STANDING_RULES`, `workflow/` (branching, commits without AI attribution, release SOP, staging, working modes, documentation tiers), security baseline mapped to OWASP Top 10:2025, API Top 10, ASVS L2 and ISO/IEC 27001:2022 (Part R), database standards (UUID, soft delete, audit trail), feature and UI/UX standards, project structure standard, `server-ops/`, `collaboration/`, expanded `reports-templates/` (monthly, audit, external packages, procurement), `testing/uat.md`, `referensi-data/` convention, root-is-never-a-repo rule with two `.gitignore` safety nets, a per-session placement guard and a staged-files check before every commit. Fixed v1 contradictions (documentation vs git, mutable flags in read-only files, operations docs inside code folders).
 - **v1.4.0** — Security overhaul, credential boundary rule, docs migration scenario.
 - **v1.3.0** — `ai-rules/` as the single immutable source; sample prompts.
 - **v1.2.0** — Bridge document, security Parts A–Q, operations templates, UI/UX rules, Postman templates.

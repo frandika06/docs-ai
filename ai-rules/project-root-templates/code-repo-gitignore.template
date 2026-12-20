@@ -1,0 +1,54 @@
+# =============================================================================
+# TEMPLATE -> append to: {apps}/.gitignore   (each code repo: apps/, backend/,
+#                                            frontend/, mobile/, sites/{site}/)
+#
+# Second safety net. ai-rules/ and its outputs belong in the project root, next
+# to the code folder, never inside it. If any of them is placed inside this repo
+# by mistake (by the owner or an agent), git still will not track it.
+# These patterns are anchored to the repo root (leading "/"), so they never hide
+# real application folders deeper in the tree (e.g. app/Modules/Reports/).
+#
+# Ignoring is not fixing: an agent that finds one of these folders inside a code
+# repo MUST stop and report it (ai-rules/AGENTS.md, Section 3, placement guard).
+# =============================================================================
+
+# --- ai-rules/ rulebook and its outputs (belong in the project root) ---
+/ai-rules/
+/planning/
+/dev-docs/
+/prod-docs/
+/reports/
+/revamp/
+/AGENTS.md
+/CLAUDE.md
+/GEMINI.md
+
+# --- Owner input and agent working files (belong in the project root) ---
+/referensi-data/
+/old_apps/
+/backup/
+/backups/
+/.artifacts/
+/.private/
+/.claude/
+/.codex/
+/.cursor/
+/.gemini/
+/.playwright-mcp/
+
+# --- Secrets (keep .env.example tracked) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+client_secret*.json
+service-account*.json
+
+# --- Database dumps (migrations and seeders in code are NOT ignored) ---
+*.dump
+*.sql.gz
+/*.sql

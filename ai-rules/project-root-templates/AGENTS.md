@@ -4,7 +4,8 @@
 > Copy to the project root and fill the placeholders. Keep it short: this is the entry door, not the rulebook.
 
 You are an AI agent working in **{Project Name}** ({one-line description}).
-This root folder is **not** a git repository. Do not run `git init` here.
+This root folder is **not** a git repository and never becomes a monorepo. Do not run `git init` here.
+`ai-rules/` and its outputs sit at the same level as the code folders, never inside them. Run the placement guard (`ai-rules/AGENTS.md`, Section 3.1) at the start of every session.
 
 ## Read first (in this order)
 
@@ -28,6 +29,7 @@ This root folder is **not** a git repository. Do not run `git init` here.
 
 ## Non-negotiables (summary)
 
+- Root `.gitignore` and each code repo's `.gitignore` keep `ai-rules/` and all documentation out of git. Check `git diff --staged --name-only` before every commit.
 - Commit is not push. Push / merge / release / deploy only when the owner says so.
 - `main` = production, `dev` = development. Never commit to `main` directly.
 - No AI attribution in commits, PRs, tags or release notes.

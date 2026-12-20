@@ -15,7 +15,8 @@
 
 - [ ] Code folder(s) initialised as git repo(s) — never the project root
 - [ ] Branches `main` and `dev` exist; working on `dev`
-- [ ] Repo `.gitignore` excludes `.env*` (except `.env.example`), keys, dumps, build output
+- [ ] Repo `.gitignore` contains the block from `ai-rules/project-root-templates/code-repo-gitignore.template` plus the framework's build output
+- [ ] Placement guard (`ai-rules/AGENTS.md`, Section 3.1) prints nothing: root is not a repo, no `ai-rules/` or output folder inside a code repo
 - [ ] `.env.example` lists every key with placeholders
 - [ ] Local site reachable at `LOCAL_URL`; local database engine matches production
 - [ ] `TEST_CMD`, `LINT_CMD`, `BUILD_CMD` run successfully on the empty skeleton
