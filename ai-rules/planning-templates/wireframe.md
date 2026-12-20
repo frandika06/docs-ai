@@ -1,7 +1,7 @@
 # Wireframe and UI Plan — {Product Name}
 
 > **Type:** TEMPLATE → output: `planning/wireframe.md`
-> Layouts, navigation and page behaviour before UI work. Follows `coding-standards/15-ui-ux-standards.md` and the UI template/framework declared in `planning/PROJECT_BRIEF.md` Section 4.
+> Layouts, navigation and page behaviour before UI work. Follows `coding-standards/12-ui-ux-standards.md` and the UI template/framework declared in `planning/PROJECT_BRIEF.md` Section 4.
 
 ## 1. Visual identity
 

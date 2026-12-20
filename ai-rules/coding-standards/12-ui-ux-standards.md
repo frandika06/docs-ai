@@ -1,4 +1,4 @@
-# 15 — UI/UX Standards
+# 12 — UI/UX Standards
 
 > **Type:** RULE (read-only)
 > **Read when:** building or changing any screen, layout, component, email template or public page; before declaring UI work done.

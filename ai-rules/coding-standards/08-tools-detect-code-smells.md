@@ -1,4 +1,4 @@
-# 09 — Linters, Formatters and Static Analysis
+# 08 — Linters, Formatters and Static Analysis
 
 > **Type:** GUIDE (read-only)
 > **Read when:** setting up a new repo, filling `LINT_CMD` in `PROJECT_CONFIG.md`, or before a commit/release.

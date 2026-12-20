@@ -13,7 +13,7 @@ Mark each item ✅, ❌ or N/A in the task/release report. Any ❌ blocks the re
 - [ ] No `eval`/dynamic execution, no debug statements (`dd`, `console.log` of data, `var_dump`)
 - [ ] New dependency / CDN / external script approved by the owner (Part E)
 - [ ] Error paths fail closed; no empty `catch`; external calls have timeouts; multi-step writes are transactional (Part E §6)
-- [ ] New tables: UUID primary key, soft delete (business entities), audit trail wired (Part H, `coding-standards/13-database-standards.md`)
+- [ ] New tables: UUID primary key, soft delete (business entities), audit trail wired (Part H, `coding-standards/10-database-standards.md`)
 - [ ] New routes: authentication + permission check (deny by default), throttling present (Parts C, G)
 - [ ] New inputs: server-side validation; uploads follow Part D
 - [ ] Tests for the touched security behaviour pass (authorisation denied cases included)

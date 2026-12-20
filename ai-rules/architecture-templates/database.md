@@ -1,7 +1,7 @@
 # Database Architecture — {Project Name}
 
 > **Type:** TEMPLATE → output: `dev-docs/architecture/database.md`
-> The database as built: connections, conventions, migrations, storage. The plan is in `planning/database.md`; standards in `coding-standards/13-database-standards.md`. Per-module tables are documented in `dev-docs/modules/{module}/database.md`.
+> The database as built: connections, conventions, migrations, storage. The plan is in `planning/database.md`; standards in `coding-standards/10-database-standards.md`. Per-module tables are documented in `dev-docs/modules/{module}/database.md`.
 > No hosts, usernames or passwords here — `.env` key names only.
 > Update (T2): when a connection, a fundamental migration, a convention, or the storage setup changes.
 

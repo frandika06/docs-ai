@@ -24,7 +24,7 @@
 | Content | Typical signals | Target |
 |---|---|---|
 | System overview, stack in use | "how it works", "system description" | `dev-docs/ai/PROJECT_CONTEXT.md` |
-| Patterns, philosophy | "architecture", "pattern", "approach" | `dev-docs/ai/PROJECT_MENTAL_MODEL.md` |
+| Patterns, philosophy | "architecture", "pattern", "approach" | `dev-docs/ai/PROJECT_CONTEXT.md` Section 7 |
 | Module → code location | "module X lives in", folder trees | `dev-docs/ai/MODULE_MAP.md` |
 | Conventions | "coding style", "conventions" | `dev-docs/ai/CODING_RULES.md` |
 | Permanent instructions to agents/devs | "always", "never", "from now on" | `dev-docs/ai/STANDING_RULES.md` (owner confirms) |
@@ -34,7 +34,7 @@
 | Known bugs | "bug", "issue", "workaround" | `dev-docs/ai/KNOWN_ISSUES.md` |
 | Debt | "refactor later", "hack", "quick fix" | `dev-docs/ai/TECHNICAL_DEBT.md` |
 | Test logins | "demo account", "test user" | `dev-docs/ai/TEST_ACCOUNTS.md` (passwords → `.env` / `prod-docs/credentials/`) |
-| Versions, release history | "version", "release notes" | `dev-docs/ai/VERSION.md`, `dev-docs/CHANGELOG.md` |
+| Versions, release history | "version", "release notes" | `dev-docs/CHANGELOG.md` |
 | Commit history notes | "commit log" | `dev-docs/ai/commit-logs/` |
 | Request flow, structure, database as built | "request lifecycle", "folder structure", "tables" | `dev-docs/architecture/*.md` |
 | Auth, roles, permissions, audit | "login flow", "roles", "permissions" | `dev-docs/architecture/auth-and-access.md` |

@@ -60,9 +60,9 @@ Resource / Transformer / Presenter ─── output shape (hides internal fields
 3. **Authorization happens twice:** route middleware (can the user reach this module/action?) and policy / service check (can the user act on *this* record? — ownership, unit scope). This prevents IDOR (OWASP API1).
 4. **Errors:** services throw domain exceptions (`LeaveQuotaExceeded`); a single exception handler maps them to HTTP responses. Never return raw exception messages or stack traces to users.
 5. **Logging:** structured, with `request_id`, never secrets or full PII.
-6. **Configuration:** read config through the framework config layer, never `env()` / `process.env` deep in business code. Business values (quotas, rates, labels) come from settings / master data, not from `.env` (see [14-feature-standards.md](./14-feature-standards.md)).
-7. **Audit:** create / update / delete / restore / sensitive actions write to the audit trail (see [13-database-standards.md](./13-database-standards.md)), via a model observer, listener or service — consistently per project.
-8. **Module boundaries:** a module calls another module through its public service (or an event), never by reaching into its repositories or tables directly. Shared concepts live in the shared kernel ([12-project-structure.md](./12-project-structure.md)).
+6. **Configuration:** read config through the framework config layer, never `env()` / `process.env` deep in business code. Business values (quotas, rates, labels) come from settings / master data, not from `.env` (see [11-feature-standards.md](./11-feature-standards.md)).
+7. **Audit:** create / update / delete / restore / sensitive actions write to the audit trail (see [10-database-standards.md](./10-database-standards.md)), via a model observer, listener or service — consistently per project.
+8. **Module boundaries:** a module calls another module through its public service (or an event), never by reaching into its repositories or tables directly. Shared concepts live in the shared kernel ([09-project-structure.md](./09-project-structure.md)).
 
 ## 4. Minimal example (Laravel)
 

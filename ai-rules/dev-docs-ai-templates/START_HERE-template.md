@@ -20,7 +20,7 @@ When the task needs more context, read only what is relevant:
 | Need | File |
 |---|---|
 | What the system is, stack, UI template | `dev-docs/ai/PROJECT_CONTEXT.md` |
-| How to think about the code | `dev-docs/ai/PROJECT_MENTAL_MODEL.md` |
+| How to think about the code | `dev-docs/ai/PROJECT_CONTEXT.md` Section 7 |
 | Where a module lives in code | `dev-docs/ai/MODULE_MAP.md` → `dev-docs/modules/{module}/README.md` |
 | Project-specific conventions | `dev-docs/ai/CODING_RULES.md` |
 | Active work, HOLD items | `dev-docs/ai/TASKS.md` |
@@ -30,7 +30,7 @@ When the task needs more context, read only what is relevant:
 | Why something was decided | `dev-docs/decisions/`, `planning/decisions-log.md` |
 | Who asked for what | `planning/requests-log.md` |
 | Test accounts | `dev-docs/ai/TEST_ACCOUNTS.md` |
-| Version and release history | `dev-docs/ai/VERSION.md`, `dev-docs/CHANGELOG.md` |
+| Version and release history | `dev-docs/CHANGELOG.md` |
 | Servers and operations | `prod-docs/` (if present and permitted by `SERVER_ACCESS`) |
 
 ## 2. Quick facts
@@ -46,7 +46,7 @@ When the task needs more context, read only what is relevant:
 | Staging / production | {URLs or "not yet"} |
 | Tests / lint / build | `TEST_CMD` / `LINT_CMD` / `BUILD_CMD` |
 | Languages | docs/chat: `LANGUAGE`; UI: `UI_LANGUAGES` |
-| Current version | {from `VERSION.md`} |
+| Current version | {from `dev-docs/CHANGELOG.md`} |
 | Source documents | `referensi-data/` (read-only) — index: `referensi-data/README.md` |
 
 ## 3. Current priorities
@@ -84,7 +84,7 @@ Detect the situation in the project root, then follow the matching mode. Remove 
 **Adoption.** Before any code change:
 1. Map the code: structure, entry points, routes, middleware, modules, tests.
 2. Fill `PROJECT_CONFIG.md` (type, folders, commands, `LOCAL_URL`) and create an empty `STANDING_RULES.md`.
-3. Fill `PROJECT_CONTEXT.md`, `PROJECT_MENTAL_MODEL.md`, `MODULE_MAP.md`, `CODING_RULES.md` (conventions already in the code).
+3. Fill `PROJECT_CONTEXT.md` (including Section 7, how to think about the code), `MODULE_MAP.md`, `CODING_RULES.md` (conventions already in the code).
 4. Fill `dev-docs/architecture/*` and `dev-docs/modules/{module}/` (index first, aspects as needed).
 5. Fill `CURRENT_STATE.md`, `TASKS.md`, `KNOWN_ISSUES.md`, `TECHNICAL_DEBT.md`; check the baseline (UUID, soft delete, audit, throttling, secrets) and record gaps as debt, not silent rewrites.
 6. Backfill `commit-logs/` from `git log` for at least the last 30 days.

@@ -1,7 +1,7 @@
 # {Project Name} — Workspace
 
 > **Type:** TEMPLATE → output: `{project-root}/README.md`
-> Human-facing overview of the workspace. The code repo's own README lives in `{apps}/README.md` (template: `ai-rules/REPO_README_TEMPLATE.md`).
+> Human-facing overview of the workspace. The code repo's own README lives in `{apps}/README.md` (template: `ai-rules/project-root-templates/REPO_README-template.md`).
 
 {Two or three sentences: what the system is, who uses it, current status.}
 

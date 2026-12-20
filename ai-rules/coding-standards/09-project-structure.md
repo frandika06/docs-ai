@@ -1,4 +1,4 @@
-# 12 — Project Structure (Module-First)
+# 09 — Project Structure (Module-First)
 
 > **Type:** RULE (read-only)
 > **Read when:** creating a new project or module, adding files to a repo whose layout you have not checked yet, or planning a restructure.
@@ -21,7 +21,7 @@
 | Classes / types / components | PascalCase, suffix by role | `EmployeeController`, `EmployeeService`, `EmployeeForm.vue` |
 | Files (JS/TS non-component) | kebab-case or framework convention, one style per repo | `employee.service.ts`, `use-employees.ts` |
 | Go / Python files | `snake_case` | `employee_service.go`, `employee_service.py` |
-| DB tables / columns | `snake_case`, tables plural | `leave_requests.approved_by` ([13](./13-database-standards.md)) |
+| DB tables / columns | `snake_case`, tables plural | `leave_requests.approved_by` ([10](./10-database-standards.md)) |
 | Routes | `{module}.{resource}.{action}` | `hr.employees.index` ([02](./02-route-organization.md)) |
 | Permissions | `{module}.{resource}.{action}` | `hr.employees.update` |
 | Translation keys | `{module}.{resource}.{key}` | `hr.employees.title` |
@@ -54,7 +54,7 @@ apps/
 ├── database/
 │   ├── migrations/                  # prefix file names by module where useful
 │   ├── factories/
-│   └── seeders/{Production,Demo}/   # see 13 §7
+│   └── seeders/{Production,Demo}/   # see 10 §7
 ├── resources/views/{layouts,components/ui,hr,assets}/
 ├── lang/{en,id}/{hr.php,assets.php}
 ├── routes/{web.php,api.php,modules/,api/v1/}
@@ -143,7 +143,7 @@ backend/
 | Audit trail, notifications, file storage, document templates, import/export engine | Module import/export definitions, document templates content |
 | Base UI components, layouts, design tokens | Module components |
 
-A module MUST NOT duplicate a shared concept (e.g. its own staff table). It references the shared one ([13](./13-database-standards.md) §9).
+A module MUST NOT duplicate a shared concept (e.g. its own staff table). It references the shared one ([10](./10-database-standards.md) §9).
 
 ## 5. What lives where
 

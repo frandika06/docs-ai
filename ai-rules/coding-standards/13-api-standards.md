@@ -1,4 +1,4 @@
-# 16 — API Standards
+# 13 — API Standards
 
 > **Type:** RULE (read-only)
 > **Read when:** creating or changing any JSON endpoint (REST API, AJAX endpoint of a monolith, mobile or partner API, webhook); writing `planning/api-contract.md` or a Postman collection.
@@ -9,7 +9,7 @@ Every JSON endpoint in every project looks the same to its consumer. Routing rul
 
 1. Plural, kebab-case nouns: `/api/v1/leave-requests`. No verbs in paths except explicit workflow actions on one resource (`POST /api/v1/leave-requests/{id}/approve`).
 2. Version prefix `/api/v1`. A breaking change (removed/renamed field, changed type or meaning, stricter validation) requires `/api/v2` and owner approval. Adding optional fields is not breaking.
-3. IDs in paths and payloads are UUID strings (`13-database-standards.md`). Sequential numbers are never exposed as identifiers.
+3. IDs in paths and payloads are UUID strings (`10-database-standards.md`). Sequential numbers are never exposed as identifiers.
 4. Nesting at most one level (`/employees/{id}/documents`); deeper relations use filters.
 5. JSON endpoints of a monolith (AJAX, datatables, selects) follow the same response and error format, under the web route group with session auth and CSRF.
 
@@ -75,7 +75,7 @@ Errors use the codes in Section 4. `200` with `"success": false` in the body is 
 | 500 | `SERVER_ERROR` | generic message only |
 | 503 | `SERVICE_UNAVAILABLE` | maintenance or dependency down; `Retry-After` when known |
 
-1. One global exception handler produces this format (`17-logging-and-errors.md`, `security/part-e-code-security-standards.md` Section 6). Controllers do not build error bodies by hand.
+1. One global exception handler produces this format (`14-logging-and-errors.md`, `security/part-e-code-security-standards.md` Section 6). Controllers do not build error bodies by hand.
 2. `message` is safe for end users and translatable. No stack traces, SQL, file paths, class names or library versions.
 3. Module-specific codes are allowed, prefixed and documented: `INVOICE_ALREADY_PAID`.
 4. Validation messages name the field and the rule; they never echo secrets back.
@@ -110,7 +110,7 @@ Errors use the codes in Section 4. `200` with `"success": false` in the body is 
 
 ## 9. Traceability and documentation
 
-1. Every response carries `X-Request-Id` (generated or propagated); the same ID appears in logs and in error bodies (`17-logging-and-errors.md`).
+1. Every response carries `X-Request-Id` (generated or propagated); the same ID appears in logs and in error bodies (`14-logging-and-errors.md`).
 2. Every endpoint is documented in the same batch it is created or changed: `planning/api-contract.md` (agreed contract), `dev-docs/modules/{module}/routes.md`, and the Postman collection in `dev-docs/postman/` (`postman/` templates). OpenAPI SHOULD be generated when the stack supports it.
 3. Deprecated endpoints send `Deprecation` and `Sunset` headers and are listed in `dev-docs/integrations/` with the migration path.
 

@@ -13,7 +13,7 @@
 | Project type | {monolith \| fullstack} | `PROJECT_CONFIG.md` |
 | Repositories | {apps → git remote} | `repository-access.md` |
 | Stack and versions | {e.g. PHP 8.3, Laravel 12, MariaDB 11, Redis 7, Node 22 (build only)} | `dev-docs/ai/PROJECT_CONTEXT.md` |
-| Current version | v{X.Y.Z} | `dev-docs/ai/VERSION.md` |
+| Current version | v{X.Y.Z} | `dev-docs/CHANGELOG.md` (Current version) |
 | Production URL(s) | {https://app.example.com} | `PROJECT_CONFIG.md` |
 | Timezone | {TIMEZONE} | `PROJECT_CONFIG.md` |
 | Deploy method | {A git pull \| B artifact \| C image} | `deployment/README.md` |

@@ -38,7 +38,7 @@ Counts are physical lines, excluding license headers and generated code (lock fi
 ## 3. Rules
 
 1. You MUST NOT create a new file that exceeds a hard limit.
-2. You MUST NOT add code to a file that is already over its hard limit without first extracting at least the code you touch (see [11-enforcement.md](./11-enforcement.md)).
+2. You MUST NOT add code to a file that is already over its hard limit without first extracting at least the code you touch (see [07-quality-and-refactoring.md](./07-quality-and-refactoring.md)).
 3. When a file passes its target, you SHOULD plan the split before it reaches the hard limit.
 4. Splitting MUST follow responsibility boundaries, not arbitrary line ranges (`EmployeeService` → `EmployeeService` + `EmployeeContractService`, never `EmployeeService2`).
 5. A justified exception (e.g. a generated schema, a single long state machine table) MUST be recorded in `dev-docs/ai/STANDING_RULES.md` or as an inline comment stating why.
@@ -55,7 +55,7 @@ Counts are physical lines, excluding license headers and generated code (lock fi
 | Many `if (type === ...)` branches | Strategy classes or a lookup map |
 | Long page template | Partials / child components |
 
-Worked examples: [10-refactoring-examples.md](./10-refactoring-examples.md).
+Worked examples: [07-quality-and-refactoring.md](./07-quality-and-refactoring.md).
 
 ---
 

@@ -48,19 +48,17 @@ Every scenario starts by creating the root entry files (Section 3.1) and `dev-do
 | `dev-docs/ai/STANDING_RULES.md` | `dev-docs-ai-templates/STANDING_RULES-template.md` |
 | `dev-docs/ai/START_HERE.md` | `dev-docs-ai-templates/START_HERE-template.md` |
 | `dev-docs/ai/PROJECT_CONTEXT.md` | `dev-docs-ai-templates/PROJECT_CONTEXT-template.md` |
-| `dev-docs/ai/PROJECT_MENTAL_MODEL.md` | `dev-docs-ai-templates/PROJECT_MENTAL_MODEL-template.md` |
 | `dev-docs/ai/MODULE_MAP.md` | `dev-docs-ai-templates/MODULE_MAP-template.md` |
 | `dev-docs/ai/CODING_RULES.md` | `dev-docs-ai-templates/CODING_RULES-template.md` |
 | `dev-docs/ai/CURRENT_STATE.md` | `dev-docs-ai-templates/CURRENT_STATE-template.md` |
 | `dev-docs/ai/TASKS.md` / `TASKS-ARCHIVE.md` | `dev-docs-ai-templates/TASKS-template.md` / `TASKS-ARCHIVE-template.md` |
 | `dev-docs/ai/KNOWN_ISSUES.md` / `RESOLVED.md` | `dev-docs-ai-templates/KNOWN_ISSUES-template.md` / `RESOLVED-template.md` |
 | `dev-docs/ai/TECHNICAL_DEBT.md` | `dev-docs-ai-templates/TECHNICAL_DEBT-template.md` |
-| `dev-docs/ai/VERSION.md` | `dev-docs-ai-templates/VERSION-template.md` |
 | `dev-docs/ai/TEST_ACCOUNTS.md` | `dev-docs-ai-templates/TEST_ACCOUNTS-template.md` |
 | `dev-docs/knowledge/{topic}.md` | `referensi-data-template/README.md` (extraction rules) |
 | `dev-docs/ai/FINAL_SYSTEM_HANDOVER.md` | `dev-docs-ai-templates/FINAL_SYSTEM_HANDOVER-template.md` |
-| `dev-docs/ai/COMMIT_LOG.md` + `commit-logs/YYYY-MM-DD.md` | `COMMIT_LOG-template.md` |
-| `dev-docs/CHANGELOG.md` | `CHANGELOG-template.md` |
+| `dev-docs/ai/COMMIT_LOG.md` + `commit-logs/YYYY-MM-DD.md` | `dev-docs-ai-templates/COMMIT_LOG-template.md` |
+| `dev-docs/CHANGELOG.md` (incl. current version and next-version proposal) | `dev-docs-ai-templates/CHANGELOG-template.md` |
 | `dev-docs/architecture/*.md` (incl. `auth-and-access.md`) | `architecture-templates/*.md` |
 | `dev-docs/modules/{module}/*.md` (incl. `permissions.md`) | `modules-template/_template/*.md` |
 | `dev-docs/integrations/{service}.md` | `integrations/_template.md` |
@@ -99,7 +97,7 @@ Every scenario starts by creating the root entry files (Section 3.1) and `dev-do
 | `dev-docs/testing.md` | `testing/README.md` |
 | `dev-docs/troubleshooting/` | `troubleshooting/README.md`, `resolved.md` |
 | `dev-docs/integrations/consumers/{app}.md` | `collaboration/integration-guide-template.md` |
-| `{apps}/README.md` | `REPO_README_TEMPLATE.md` |
+| `{apps}/README.md` | `project-root-templates/REPO_README-template.md` |
 | `dev-docs/ai/DOCS_MIGRATION_REPORT.md` | `migration/_OLD_DOCS_AUDIT_TEMPLATE.md` |
 
 ## 4. Rules index

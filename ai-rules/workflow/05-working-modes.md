@@ -11,6 +11,13 @@ Triggers: "let's discuss", "what do you think", "is it possible", open questions
 - Do not create files, change code, run migrations or touch servers.
 - End with numbered options or a clear recommendation.
 
+### Analysis only
+Triggers: "analyse first", "just analyse", "audit this module", "inventory and analysis, no changes yet".
+- Inventory and analyse; produce findings with severity, options and a recommendation.
+- No code, data, configuration or server changes. Reading code, logs and read-only queries are allowed.
+- Short answers stay in chat. A written result goes to `reports/audit/YYYY-MM-DD-{module|topic}.md` (`reports-templates/audit-report-template.md`) for an existing system, or to a `Draft` spec in `planning/features/` for planned work (`07-planning-gate.md`).
+- End with numbered next steps so the owner can pick what to fix.
+
 ### Execution (default)
 Triggers: a concrete task.
 - Work loop from `AGENTS.md` Section 4.
@@ -21,9 +28,11 @@ Triggers: a concrete task.
 Triggers: "do everything", "continue until done", "work through the list", "autopilot".
 - Execute all items without pausing for routine confirmations.
 - Fill gaps with reasonable, clearly-marked assumptions (record them in the report and in `TASKS.md`).
+- **Missing data from the owner or client** (reference values, letter templates, official names, rates): do not stop. In this order, take it from the legacy application (`old_apps/`, old database), then from the applicable regulation or standard, otherwise create a clearly marked placeholder. Mark placeholders with `TODO-DATA` (in seeders, settings, templates and docs), and list every one in `KNOWN_ISSUES.md` and the closing report.
+- `TODO-DATA` is allowed in drafts, seeders and demo data only. It MUST NOT appear in a final deliverable (client document, report, production seeder, release); the QA gate checks this.
 - Still forbidden without explicit command: push, merge, release, deploy, destructive operations, secret changes.
 - Commit after each verified item so progress is never lost.
-- The planning gate and QA gate still apply: listed items count as approved scope, but M/L items still get a spec before coding, and nothing is reported `DONE` without QA evidence (`testing/qa-gate.md`).
+- The planning gate and QA gate still apply: listed items count as approved scope, M/L items still get a spec before coding ("plan, then build" is approval in advance), and nothing is reported `DONE` without QA evidence (`testing/qa-gate.md`).
 
 ## 2. Asking questions
 

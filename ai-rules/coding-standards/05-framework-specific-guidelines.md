@@ -15,7 +15,7 @@ General rule: **follow the framework's conventions first**, then these standards
 | Business logic | Services or single-purpose Actions (`app/Actions/Hr/CreateEmployee.php`) |
 | DTOs | Readonly classes or `spatie/laravel-data` |
 | Output | API Resources (`EmployeeResource`) for every JSON response |
-| IDs | `HasUuids` (UUIDv7 ordered by default in Laravel 12+; `HasVersion7Uuids` on Laravel 11) or `HasUlids` — see [13](./13-database-standards.md) |
+| IDs | `HasUuids` (UUIDv7 ordered by default in Laravel 12+; `HasVersion7Uuids` on Laravel 11) or `HasUlids` — see [10](./10-database-standards.md) |
 | Soft delete | `SoftDeletes` + `deleted_by` via observer |
 | Side effects | Events + queued listeners; Jobs implement `ShouldQueue`, are idempotent, use `ShouldBeUnique` where needed |
 | Queries | Eager loading (`with`), `Model::preventLazyLoading()` in non-production, scopes / query objects for reuse |

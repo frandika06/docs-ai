@@ -1,4 +1,4 @@
-# 13 — Database Standards (Mandatory Defaults)
+# 10 — Database Standards (Mandatory Defaults)
 
 > **Type:** RULE (read-only)
 > **Read when:** creating or changing a migration, model, seeder or schema; designing a module's data; before running any migration on a live database.
@@ -117,7 +117,7 @@ Rules:
 - **Append-only:** no update or delete through the application; the DB user for the app SHOULD lack `UPDATE`/`DELETE` on this table where practical.
 - Retention per `AUDIT_RETENTION_DAYS`, pruned by a scheduled job (the pruning itself is logged).
 - A package equivalent is fine (e.g. `owen-it/laravel-auditing`, `spatie/laravel-activitylog`, `django-auditlog`) if it covers the columns above and masks PII.
-- Admins get an audit viewer ([14](./14-feature-standards.md) §7).
+- Admins get an audit viewer ([11](./11-feature-standards.md) §7).
 
 ## 5. Naming and integrity
 

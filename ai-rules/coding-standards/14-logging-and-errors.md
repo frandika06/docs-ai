@@ -1,4 +1,4 @@
-# 17 — Logging and Error Handling
+# 14 — Logging and Error Handling
 
 > **Type:** RULE (read-only)
 > **Read when:** writing a `try/catch`, an exception class, a job, an external integration or a log statement; setting up a new app; investigating a production error.
@@ -14,7 +14,7 @@ Parameters from `PROJECT_CONFIG.md`: `LOG_FORMAT` (default `json`), `LOG_LEVEL_P
 | Domain / service | Throws **named domain exceptions** (`InvoiceAlreadyPaid`, `QuotaExceeded`) with a stable error code | Return `false`/`null` to signal failure; catch and hide |
 | Integration client | Wraps third-party errors in its own exception (`PaymentGatewayUnavailable`) with timeout/retry policy | Leak vendor exceptions or raw responses upward |
 | Controller / handler | Lets exceptions bubble up; handles only expected, local cases | Build error responses by hand; `catch (Exception $e) { return back(); }` |
-| Global handler (one per app) | Maps exceptions to HTTP status + error code + safe message + `request_id` (`16-api-standards.md` Section 4); renders branded error pages for web; logs once | Show stack traces, SQL or paths to users |
+| Global handler (one per app) | Maps exceptions to HTTP status + error code + safe message + `request_id` (`13-api-standards.md` Section 4); renders branded error pages for web; logs once | Show stack traces, SQL or paths to users |
 | Jobs / workers | Retry with backoff for transient errors; move to failed-jobs / dead-letter after the cap; log and alert | Swallow failures; retry forever |
 
 Rules:
@@ -65,7 +65,7 @@ Log redaction is configured centrally (processor / formatter / middleware), not 
 | | Application logs | Audit trail |
 |---|---|---|
 | Purpose | Operate and debug | Accountability: who changed what, when, from where |
-| Storage | Log files / log service, rotated | Database, append-only (`13-database-standards.md`) |
+| Storage | Log files / log service, rotated | Database, append-only (`10-database-standards.md`) |
 | Retention | `LOG_RETENTION_DAYS` | `AUDIT_RETENTION_DAYS` |
 | Readers | Developers, DevOps | Admins, auditors, through the app UI |
 

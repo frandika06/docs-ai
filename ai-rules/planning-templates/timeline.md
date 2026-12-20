@@ -1,7 +1,7 @@
 # Timeline and Milestones — {Product Name}
 
 > **Type:** TEMPLATE → output: `planning/timeline.md`
-> Milestones, phases and release plan. For `fullstack`, every task row names its repo. Versions follow SemVer (`dev-docs/ai/VERSION.md`); the agent proposes, the owner confirms.
+> Milestones, phases and release plan. For `fullstack`, every task row names its repo. Versions follow SemVer (`dev-docs/CHANGELOG.md`); the agent proposes, the owner confirms.
 
 ## 1. Milestones
 

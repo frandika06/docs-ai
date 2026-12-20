@@ -105,6 +105,8 @@ v2.0.0 is a major release. The rulebook is now in English and several locations 
 | `dev-docs/ai/AGENTS.md` | removed — root `AGENTS.md` is the only entry file |
 | `Co-authored-by: {AI}` in commit format | forbidden |
 | Merge step `git restore ../ai-rules ../dev-docs …` | removed — documentation is never in a repo |
+| `dev-docs/ai/PROJECT_MENTAL_MODEL.md` | merged into `dev-docs/ai/PROJECT_CONTEXT.md` Section 7 |
+| `dev-docs/ai/VERSION.md` | merged into `dev-docs/CHANGELOG.md` (current version, proposal, bump rules) |
 
 Upgrade steps: replace `ai-rules/` with the new folder, then ask your agent: *"ai-rules was upgraded to v2. Read `ai-rules/AGENTS.md` and `README.md` (Upgrading from v1.x), create the missing root files and `PROJECT_CONFIG.md`/`STANDING_RULES.md`, and move existing outputs to the new locations. Do not change code."*
 
@@ -208,7 +210,7 @@ Versi v1.4.0 (berbahasa Indonesia) tetap tersedia di [tag `v1.4.0`](https://gith
 
 ## Changelog
 
-- **v2.0.0** — Rulebook rewritten in English; bilingual README. New: project root templates, `PROJECT_CONFIG` and `STANDING_RULES`, `workflow/` (branching, commits without AI attribution, release SOP, staging, working modes, documentation tiers), security baseline mapped to OWASP Top 10:2025, API Top 10, ASVS L2 and ISO/IEC 27001:2022 (Part R), database standards (UUID, soft delete, audit trail), feature and UI/UX standards, project structure standard, `server-ops/`, `collaboration/`, expanded `reports-templates/` (monthly, audit, external packages, procurement), `testing/uat.md`, planning gate (`workflow/07`, feature spec), QA gate and Definition of Done (`testing/qa-gate.md`), API standards (16) and logging/error standards (17), `referensi-data/` convention, root-is-never-a-repo rule with two `.gitignore` safety nets, a per-session placement guard and a staged-files check before every commit. Fixed v1 contradictions (documentation vs git, mutable flags in read-only files, operations docs inside code folders).
+- **v2.0.0** — Rulebook rewritten in English; bilingual README. New: project root templates, `PROJECT_CONFIG` and `STANDING_RULES`, `workflow/` (branching, commits without AI attribution, release SOP, staging, working modes, documentation tiers), security baseline mapped to OWASP Top 10:2025, API Top 10, ASVS L2 and ISO/IEC 27001:2022 (Part R), database standards (UUID, soft delete, audit trail), feature and UI/UX standards, project structure standard, `server-ops/`, `collaboration/`, expanded `reports-templates/` (monthly, audit, external packages, procurement), `testing/uat.md`, planning gate (`workflow/07`, feature spec), QA gate and Definition of Done (`testing/qa-gate.md`), API standards and logging/error standards, coding-standards consolidated into 14 files, `referensi-data/` convention, root-is-never-a-repo rule with two `.gitignore` safety nets, a per-session placement guard and a staged-files check before every commit. Fixed v1 contradictions (documentation vs git, mutable flags in read-only files, operations docs inside code folders).
 - **v1.4.0** — Security overhaul, credential boundary rule, docs migration scenario.
 - **v1.3.0** — `ai-rules/` as the single immutable source; sample prompts.
 - **v1.2.0** — Bridge document, security Parts A–Q, operations templates, UI/UX rules, Postman templates.

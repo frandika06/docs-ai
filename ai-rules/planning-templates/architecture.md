@@ -44,7 +44,7 @@ No CDN assets unless `CDN_ALLOWED: true` (then SRI on every tag). New dependenci
 
 ## 5. Code organisation
 
-Follow `coding-standards/12-project-structure.md`: modular folders per domain, grouped routes per module, layered (route → controller/handler → service → model/repository), size limits per `coding-standards/01-file-size-limits.md`.
+Follow `coding-standards/09-project-structure.md`: modular folders per domain, grouped routes per module, layered (route → controller/handler → service → model/repository), size limits per `coding-standards/01-file-size-limits.md`.
 
 | Item | Convention |
 |---|---|

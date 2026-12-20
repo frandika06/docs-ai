@@ -41,10 +41,10 @@ RELEASE_FREEZE: []              # windows when releases are forbidden, e.g. ["Mo
 MAINTENANCE_ACTIVE: false       # true: maintenance scope in reports/maintenance/ is active
 AUTO_SETUP_OPERATIONS: false    # true: agent may apply ops configs on servers itself; false: write docs, owner applies
 SERVER_ACCESS: none             # none | read-only | maintenance — what the agent may do over SSH
-PLANNING_GATE: strict           # strict: M and L changes need an approved feature spec before code
-                                # light: M needs a spec (no approval wait), L still needs approval (workflow/07)
+PLANNING_GATE: standard         # standard: M = short spec then build (request/choice = approval); L = plan + approval
+                                # strict: M also waits for approval (client/regulated projects) — workflow/07
 COVERAGE_MIN_CHANGED: 80        # % coverage target for new/changed code when the stack reports coverage (testing/qa-gate.md)
-LOG_FORMAT: json                # json in staging/production; text allowed locally (coding-standards/17)
+LOG_FORMAT: json                # json in staging/production; text allowed locally (coding-standards/14)
 LOG_LEVEL_PRODUCTION: info
 LOG_RETENTION_DAYS: 90          # application logs; audit trail uses AUDIT_RETENTION_DAYS
 ```
@@ -55,7 +55,7 @@ LOG_RETENTION_DAYS: 90          # application logs; audit trail uses AUDIT_RETEN
 |---|---|---|---|
 | `ID_STRATEGY` | `uuidv7` | | `uuidv7` or `ulid`. Auto-increment primary keys are not allowed. |
 | `SOFT_DELETE` | `on` | | Business entities only; hard delete via retention jobs |
-| `AUDIT_TRAIL` | `on` | | Append-only, see `coding-standards/13-database-standards.md` |
+| `AUDIT_TRAIL` | `on` | | Append-only, see `coding-standards/10-database-standards.md` |
 | `AUDIT_RETENTION_DAYS` | `365` | | |
 | `LOGIN_MAX_ATTEMPTS` | `5` | | per account + per IP |
 | `LOGIN_LOCKOUT_SECONDS` | `60` | | escalate on repeated lockouts |

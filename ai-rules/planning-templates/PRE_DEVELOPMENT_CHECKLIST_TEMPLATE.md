@@ -51,7 +51,7 @@ Choose the branch that matches `PROJECT_BRIEF.md` Section 4.
 
 ### D3. Both cases
 
-- [ ] `coding-standards/15-ui-ux-standards.md` read
+- [ ] `coding-standards/12-ui-ux-standards.md` read
 - [ ] Empty, loading, error, success and no-permission states designed
 - [ ] Mobile, 1024 px and desktop layouts considered
 - [ ] UI copy language and tone confirmed (`UI_LANGUAGES`, `STANDING_RULES.md`)

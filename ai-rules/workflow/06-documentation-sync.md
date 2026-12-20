@@ -9,7 +9,7 @@
 |---|---|---|
 | **T1** | every commit | `dev-docs/ai/commit-logs/YYYY-MM-DD.md` (one line: time, repo, hash, type(module): summary) · `CURRENT_STATE.md` (what changed, what is next) · `TASKS.md` (status) |
 | **T2** | feature/module done, scope change | `dev-docs/modules/{module}/*` · `MODULE_MAP.md` · `dev-docs/CHANGELOG.md` `[Unreleased]` · `KNOWN_ISSUES.md` · `TECHNICAL_DEBT.md` · `decisions/NNN-*.md` · `planning/*` if scope changed (mark "approved by owner on YYYY-MM-DD" when approved) · `STANDING_RULES.md` if the owner set a rule |
-| **T3** | release | `VERSION.md` · `FINAL_SYSTEM_HANDOVER.md` · `{apps}/README.md` · `reports/user-changelog.md` · release report in `reports/task/YYYY-MM/` |
+| **T3** | release | `CHANGELOG.md` version section · `FINAL_SYSTEM_HANDOVER.md` · `{apps}/README.md` · `reports/user-changelog.md` · release report in `reports/task/YYYY-MM/` |
 
 T1 is never skipped. If a T2/T3 file did not need changes, say so in one line in the closing report.
 

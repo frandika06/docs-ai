@@ -56,7 +56,7 @@
 | UI languages (`UI_LANGUAGES`) | `{e.g. [en] / [id] / [id, en]}` |
 | Tone of UI copy | `{formal / friendly}`; no technical jargon in user-facing text |
 
-Rules that follow from this section are in `coding-standards/15-ui-ux-standards.md` and the pre-development checklist.
+Rules that follow from this section are in `coding-standards/12-ui-ux-standards.md` and the pre-development checklist.
 
 ## 5. Core features — first release (required)
 

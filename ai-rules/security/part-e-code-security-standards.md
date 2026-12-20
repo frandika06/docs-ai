@@ -74,7 +74,7 @@ Unexpected states (errors, timeouts, missing or partial data, resource exhaustio
 
 1. **Fail closed**: on any error during authentication, authorisation, validation, payment or permission checks, deny. Never fall back to "allow" or to a default role.
 2. **One global handler** per app maps exceptions to a consistent error response (status, error code, user-safe message, request ID). Users never see stack traces, SQL, file paths or library versions; details go to logs (Part Q).
-3. **No swallowed errors**: every `catch` either handles the condition, rethrows a domain error, or logs with context. Empty catch blocks are forbidden (`coding-standards/06-anti-patterns.md`).
+3. **No swallowed errors**: every `catch` either handles the condition, rethrows a domain error, or logs with context. Empty catch blocks are forbidden (`coding-standards/06-anti-patterns-and-review.md`).
 4. **Atomicity**: multi-step writes run in a transaction; on failure everything rolls back. Side effects that cannot roll back (emails, payments, external calls) run after commit or through a queue with idempotency keys.
 5. **External calls**: always set timeouts; retry only idempotent operations, with exponential backoff and a cap; use a circuit breaker or fallback for critical integrations (`integrations/`). Treat a third-party response as untrusted input.
 6. **Missing and partial data**: validate presence and type of every field you depend on, including from your own database and queues; handle `null`, empty collections and unexpected enum values explicitly.

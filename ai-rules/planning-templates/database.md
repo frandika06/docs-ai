@@ -1,7 +1,7 @@
 # Database Plan — {Product Name}
 
 > **Type:** TEMPLATE → output: `planning/database.md`
-> Blueprint of the data model before migrations are written. Defaults come from `coding-standards/13-database-standards.md` and MUST NOT be dropped: UUID primary keys (`ID_STRATEGY`: uuidv7 or ulid, no auto-increment), soft delete on business entities, audit columns, append-only audit trail.
+> Blueprint of the data model before migrations are written. Defaults come from `coding-standards/10-database-standards.md` and MUST NOT be dropped: UUID primary keys (`ID_STRATEGY`: uuidv7 or ulid, no auto-increment), soft delete on business entities, audit columns, append-only audit trail.
 
 ## 1. Topology
 

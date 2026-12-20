@@ -118,7 +118,7 @@ project-root/                  <- NOT a git repo
 ### 2.2 Scope
 
 7. Small batches. Do not mix a feature and a large refactor in one batch.
-8. You MUST ask first (plan + rollback + files + verification) before: changing project structure, replacing a framework or core library, adding a new dependency / CDN / external script, changing auth/role/permission core, destructive or large DB migrations, touching production configuration or data.
+8. You MUST ask first (plan + rollback + files + verification) before anything in the scope guardrails list (Section 9).
 9. Stay inside this project. If a request seems to belong to another project, ask before acting (see `ai-rules/collaboration/`).
 
 ### 2.3 Secrets
@@ -144,12 +144,12 @@ project-root/                  <- NOT a git repo
 ### 2.6 Engineering baseline (always on)
 
 21. **Security baseline** — `ai-rules/security/README.md`: OWASP Top 10, OWASP API Security Top 10, OWASP ASVS Level 2 and ISO/IEC 27001:2022 Annex A controls applied by default, without being asked.
-22. **Data model baseline** — `ai-rules/coding-standards/13-database-standards.md`: UUID primary keys (no auto-increment IDs), soft delete, audit columns, audit trail.
+22. **Data model baseline** — `ai-rules/coding-standards/10-database-standards.md`: UUID primary keys (no auto-increment IDs), soft delete, audit columns, audit trail.
 23. **Abuse protection** — throttling on login, API and sensitive endpoints; account lockout per `PROJECT_CONFIG.md`.
 24. **Clean code and structure** — `ai-rules/coding-standards/CODING_STANDARDS.md`: modular folders per domain, grouped routes, layered architecture, size limits.
-25. **Feature completeness and UI/UX** — `coding-standards/14-feature-standards.md` and `15-ui-ux-standards.md`.
-26. **API and errors** — every JSON endpoint follows `coding-standards/16-api-standards.md`; error handling and logs follow `coding-standards/17-logging-and-errors.md`.
-27. **Plan before code** — `ai-rules/workflow/07-planning-gate.md`: classify every change (S/M/L). M and L changes need a written feature spec, and L changes the owner's approval, before any code is written.
+25. **Feature completeness and UI/UX** — `coding-standards/11-feature-standards.md` and `12-ui-ux-standards.md`.
+26. **API and errors** — every JSON endpoint follows `coding-standards/13-api-standards.md`; error handling and logs follow `coding-standards/14-logging-and-errors.md`.
+27. **Plan before code** — `ai-rules/workflow/07-planning-gate.md`: classify every change (S/M/L). M needs a short feature spec before code (the owner's request or choice is the approval); L needs inventory, analysis and a plan the owner approves (or pre-approved with "plan, then build").
 28. **QA before done** — `ai-rules/testing/qa-gate.md`: tests ship with the code, every acceptance criterion has evidence, and a task is `DONE` only when the Definition of Done is met.
 
 Security parameters (lockout, CSP mode, session lifetime, password policy, etc.) are tunable per project in `PROJECT_CONFIG.md`. A parameter MAY be tuned; a control MUST NOT be removed.
@@ -160,42 +160,11 @@ Security parameters (lockout, CSP mode, session lifetime, password policy, etc.)
 
 ### 3.1 Placement guard (every session, before the first change)
 
-```bash
-# Run from the project root
-# a) The root must NOT be (or sit inside) a git repo (no output = correct)
-git rev-parse --is-inside-work-tree >/dev/null 2>&1 && echo "STOP: project root is inside a git repo: $(git rev-parse --show-toplevel)"
-
-# b) Root .gitignore exists and covers ai-rules/ and the output folders
-for p in /ai-rules/ /planning/ /dev-docs/ /prod-docs/ /reports/ /referensi-data/; do
-  grep -qxF "$p" .gitignore 2>/dev/null || echo "MISSING in root .gitignore: $p"
-done
-
-# c) No ai-rules/ or output folder inside a code repo (no output = correct)
-for repo in apps backend frontend mobile $(find sites -mindepth 1 -maxdepth 1 -type d 2>/dev/null); do
-  [ -d "$repo/.git" ] || continue
-  for d in ai-rules planning dev-docs prod-docs reports revamp referensi-data old_apps backup; do
-    [ -e "$repo/$d" ] && echo "STOP: $repo/$d is inside a code repo"
-  done
-  git -C "$repo" ls-files | grep -E '^(ai-rules|planning|dev-docs|prod-docs|reports|revamp|referensi-data)/' \
-    | head -3 | sed "s|^|STOP: tracked in $repo: |"
-done
-```
-
-- **(a) Root is a repo:** stop, tell the owner, and do not commit anything from the root. Never delete `.git` yourself. Propose: move the history into the right code folder, or remove the root `.git` after the owner has a backup.
-- **(b) Root `.gitignore` missing or incomplete:** fix it immediately (Section 1.3, rule 5). This needs no approval.
-- **(c) Folder in the wrong place, or already tracked:** stop and report the path. Do not move, delete or `git rm` it yourself. Propose the move to the project root and, if tracked, `git rm -r --cached {folder}` plus the code-repo `.gitignore` block. If credentials were ever committed, treat them as leaked: rotate them (`ai-rules/security/part-a-credential-management.md`).
+Run the script in `ai-rules/workflow/08-workspace-guard.md` from the project root. It checks that (a) the root is not inside a git repo, (b) the root `.gitignore` covers `ai-rules/` and the output folders, and (c) no `ai-rules/` or output folder sits inside, or is tracked by, a code repo. Fix (b) yourself. For (a) and (c), stop and report; never delete `.git`, move folders or `git rm` on your own.
 
 ### 3.2 Repository state
 
-```bash
-# 1. Confirm the code folder for this task
-ls apps/.git 2>/dev/null || ls backend/.git 2>/dev/null || echo "No code repo — check PROJECT_TYPE in dev-docs/ai/PROJECT_CONFIG.md"
-
-# 2. Work from inside the code folder
-cd apps            # or: cd backend / cd frontend
-git status
-git branch --show-current
-```
+Work from inside the code folder for the task (`cd apps`, `cd backend`, `cd frontend`) and run `git status` and `git branch --show-current`. No code repo: check `PROJECT_TYPE` in `PROJECT_CONFIG.md`.
 
 - The working tree MUST be clean before you start. If it is not, ask the owner whether to commit the pending work first (commit only, no push) or stash it.
 - If the current branch is `main`, switch to `dev` (`git switch dev`). Do not pull/push unless the owner asks or `STANDING_RULES.md` allows syncing.
@@ -204,7 +173,7 @@ git branch --show-current
 
 ## 4. Work Loop (per Batch)
 
-1. **Plan** — classify the change per `workflow/07-planning-gate.md`. S: at most 6 bullets (what, files, risk, how you will verify). M/L: feature spec in `planning/features/`, approved when the gate requires it, before any code.
+1. **Plan** — classify the change per `workflow/07-planning-gate.md`. S: at most 6 bullets (what, files, risk, how you will verify). M: short spec in `planning/features/`, then build. L: inventory → analysis → plan, then wait for approval unless pre-approved.
 2. **Implement** — minimal change that fully solves the task, following the coding standards.
 3. **Verify** — write the tests with the code, run tests/lint/build for the touched area and do self-UAT per `ai-rules/testing/README.md` and `testing/uat.md` (browser for UI, real requests for APIs, success + failure cases). Pass the QA gate (`testing/qa-gate.md`). Any `FAIL`: stop, fix, re-verify.
 4. **Document** — update the documentation tier that applies (Section 6).
@@ -236,7 +205,7 @@ Documentation is a side effect of work, not an optional extra. Keep it light eno
 |---|---|---|
 | **T1** | Every commit | `dev-docs/ai/commit-logs/YYYY-MM-DD.md` (append: hash, repo, summary), `CURRENT_STATE.md`, `TASKS.md` |
 | **T2** | Feature / module change done | `dev-docs/modules/{module}/`, `MODULE_MAP.md`, `dev-docs/CHANGELOG.md` `[Unreleased]`, `KNOWN_ISSUES.md`, `TECHNICAL_DEBT.md`, `decisions/` (ADR) when an architectural choice was made, `planning/` when scope changed |
-| **T3** | Release | `VERSION.md`, `FINAL_SYSTEM_HANDOVER.md`, repo `README.md`, `reports/user-changelog.md`, task report in `reports/task/YYYY-MM/` |
+| **T3** | Release | `CHANGELOG.md` (version closed, current version updated), `FINAL_SYSTEM_HANDOVER.md`, repo `README.md`, `reports/user-changelog.md`, task report in `reports/task/YYYY-MM/` |
 
 If nothing in a tier needed changing, say so in one line in the closing report. Archive rules (anti-monster) are in `ai-rules/workflow/06-documentation-sync.md`.
 
@@ -249,8 +218,9 @@ Detect the mode from the owner's wording; ask if unclear.
 | Mode | Trigger | Behaviour |
 |---|---|---|
 | **Discussion** | "let's discuss", "what do you think", questions | Answer and recommend. Do not create files or change code. |
+| **Analysis only** | "analyse first", "audit this", "inventory, no changes yet" | Findings, options and a recommendation, in chat or `reports/audit/`. No code, data or config changes. |
 | **Execution** (default) | a concrete task | Work loop (Section 4). Ask only when blocked or for Section 2.2 items. |
-| **Autopilot** | "do everything", "continue until done", "autopilot" | Execute the full list without stopping for confirmations that are not Section 2 items. Make reasonable assumptions, record them in the report. Still no push/release/deploy without explicit command. |
+| **Autopilot** | "do everything", "continue until done", "autopilot" | Execute the full list without stopping for confirmations that are not Section 2 items. Make reasonable assumptions, record them in the report; missing data becomes a marked `TODO-DATA` placeholder, never in a final deliverable. Still no push/release/deploy without explicit command. |
 
 Details: `ai-rules/workflow/05-working-modes.md`.
 
@@ -286,16 +256,10 @@ When approval is needed, provide: plan, affected files/systems, rollback steps, 
 
 ## 10. Emergency Procedures
 
-```bash
-cd apps                              # or backend / frontend
-git restore --staged --worktree .    # discard uncommitted changes (ask first if not yours)
-git log --oneline --decorate -20     # find the last good commit
-git revert <hash>                    # preferred: revert, keeps history
-```
-
-- Prefer `git revert` over `git reset --hard` on any shared branch.
-- Already merged to `main`: `git revert -m 1 <merge_hash>` on `main`, then inform the owner. Pushing the revert still needs the owner's go-ahead unless production is down and `STANDING_RULES.md` allows emergency pushes.
-- Production incident: follow `ai-rules/security/part-j-incident-response.md` and `ai-rules/workflow/03-release-sop.md` (rollback section).
+- Discard your own uncommitted changes: `git restore --staged --worktree .` (ask first if they are not yours).
+- Undo a commit with `git revert <hash>`, never `git reset --hard` on a shared branch. Already merged to `main`: `git revert -m 1 <merge_hash>` on `main`, then inform the owner. Pushing the revert still needs the owner's go-ahead unless production is down and `STANDING_RULES.md` allows emergency pushes.
+- `dev-docs/ai/COMMIT_LOG.md` and the daily commit logs record every commit with its hash; use them to find the last good state when `git log` is unclear.
+- Production incident: `ai-rules/security/part-j-incident-response.md` and the rollback section of `ai-rules/workflow/03-release-sop.md`.
 
 ---
 

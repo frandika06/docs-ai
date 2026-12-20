@@ -1,9 +1,9 @@
-# 14 — Feature Completeness Standards
+# 11 — Feature Completeness Standards
 
 > **Type:** RULE (read-only)
 > **Read when:** building or extending a menu, module, import/export, document output, settings, notifications or integration; before declaring a feature done.
 
-A feature is **done** only when it meets this file, [13](./13-database-standards.md) and [15](./15-ui-ux-standards.md), is verified per `testing/README.md`, and its T2 docs are updated. Partial features MUST be listed as remaining work in the closing report, never presented as complete.
+A feature is **done** only when it meets this file, [10](./10-database-standards.md) and [12](./12-ui-ux-standards.md), is verified per `testing/README.md`, and its T2 docs are updated. Partial features MUST be listed as remaining work in the closing report, never presented as complete.
 
 ## 1. CRUD menus are complete
 
@@ -87,17 +87,17 @@ Every data menu MUST provide, unless the owner explicitly scopes it down (record
 
 A new module is not done until every item is checked (copy this list into the module's task):
 
-- [ ] Folder layout copies the reference module ([12](./12-project-structure.md)); routes grouped and named ([02](./02-route-organization.md))
+- [ ] Folder layout copies the reference module ([09](./09-project-structure.md)); routes grouped and named ([02](./02-route-organization.md))
 - [ ] Permissions defined (`{module}.{resource}.{action}`), seeded, assigned to default roles
 - [ ] Menu entries registered, visible only with permission; module dashboard locked for users without access
 - [ ] SSO / role mapping updated (which external roles or groups map to module roles)
-- [ ] Relations to master data (people, units, positions) via FKs — no duplicated master tables ([13](./13-database-standards.md) §9)
+- [ ] Relations to master data (people, units, positions) via FKs — no duplicated master tables ([10](./10-database-standards.md) §9)
 - [ ] Production seeders (reference data, permissions) and demo seeders (realistic data for every role)
 - [ ] Module dashboard with the key numbers and shortcuts for its roles
 - [ ] Import/export where users manage many rows (§2)
 - [ ] Settings registered in the shared settings UI; optional features default OFF
 - [ ] Notifications through the notifications module (§5)
-- [ ] UI consistent with the reference module and the design system ([15](./15-ui-ux-standards.md))
+- [ ] UI consistent with the reference module and the design system ([12](./12-ui-ux-standards.md))
 - [ ] In-app user guide (§8)
 - [ ] Tests: feature tests per route, permission tests per role
 - [ ] Docs T2: `dev-docs/modules/{module}/`, `MODULE_MAP.md`, `CHANGELOG.md`

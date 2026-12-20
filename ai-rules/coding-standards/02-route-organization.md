@@ -12,7 +12,7 @@
 5. **Every route has a name** (`{module}.{resource}.{action}`) where the framework supports names. Code and views reference routes by name, never by hard-coded URL.
 6. **Resourceful naming.** Plural nouns, kebab-case URLs, standard actions. Non-CRUD actions are sub-resources or explicit verbs on a single resource (`POST /leave-requests/{id}/approve`), never `GET /approveLeave?id=`.
 7. **APIs are versioned:** `/api/v1/...`. A breaking change creates `/api/v2/...`; the old version stays until its consumers are migrated (record the deprecation in `dev-docs/integrations/`).
-8. **Route parameters are UUIDs** (see [13-database-standards.md](./13-database-standards.md)); use route model binding / typed parsing so invalid IDs return 404, not 500.
+8. **Route parameters are UUIDs** (see [10-database-standards.md](./10-database-standards.md)); use route model binding / typed parsing so invalid IDs return 404, not 500.
 9. **State-changing actions never use GET.** Use POST/PUT/PATCH/DELETE with CSRF protection for session-authenticated routes.
 10. **Throttling** is declared on the group for login, public forms, search, exports and the whole API (values from `PROJECT_CONFIG.md`: `RATE_LIMIT_API`, `RATE_LIMIT_PUBLIC`).
 11. **Authorization on every route group** (permission middleware / policy). A route without an explicit access decision is a defect.
@@ -52,7 +52,7 @@ routes/
     └── assets.php
 ```
 
-For a modular monolith (`app/Modules/{Module}`, see [12-project-structure.md](./12-project-structure.md)) each module MAY own `Routes/web.php` and `Routes/api.php`, loaded by its service provider. Pick one approach per project and record it in `STANDING_RULES.md`.
+For a modular monolith (`app/Modules/{Module}`, see [09-project-structure.md](./09-project-structure.md)) each module MAY own `Routes/web.php` and `Routes/api.php`, loaded by its service provider. Pick one approach per project and record it in `STANDING_RULES.md`.
 
 ```php
 // routes/web.php

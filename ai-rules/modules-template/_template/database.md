@@ -1,7 +1,7 @@
 # Database — {Module Name}
 
 > **Type:** TEMPLATE → output: `dev-docs/modules/{module}/database.md`
-> Tables owned by this module. Conventions: `coding-standards/13-database-standards.md` (UUID keys, soft delete, audit columns). Update when a migration, seeder or factory changes.
+> Tables owned by this module. Conventions: `coding-standards/10-database-standards.md` (UUID keys, soft delete, audit columns). Update when a migration, seeder or factory changes.
 
 ## Tables
 

@@ -31,7 +31,7 @@ Priority: **P0** first release, **P1** important, **P2** nice to have.
 |---|---|---|---|---|
 | 1 | {feature} | {…} | E1 | {e.g. `referensi-data/sop/...` or REQ-003} |
 
-Every feature module is complete by default: list, detail, create, edit, delete (soft), search/filter, export, import with template where relevant (`coding-standards/14-feature-standards.md`).
+Every feature module is complete by default: list, detail, create, edit, delete (soft), search/filter, export, import with template where relevant (`coding-standards/11-feature-standards.md`).
 
 ### Later
 

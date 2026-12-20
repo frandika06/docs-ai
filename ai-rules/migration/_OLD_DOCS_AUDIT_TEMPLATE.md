@@ -39,7 +39,7 @@
 | Folder | File | Status |
 |---|---|---|
 | `dev-docs/ai/` | START_HERE, PROJECT_CONFIG, STANDING_RULES, PROJECT_CONTEXT | {done / partial / n/a} |
-| `dev-docs/ai/` | PROJECT_MENTAL_MODEL, MODULE_MAP, CODING_RULES, CURRENT_STATE, TASKS, KNOWN_ISSUES, TECHNICAL_DEBT, VERSION, TEST_ACCOUNTS | {…} |
+| `dev-docs/ai/` | PROJECT_CONTEXT, MODULE_MAP, CODING_RULES, CURRENT_STATE, TASKS, KNOWN_ISSUES, TECHNICAL_DEBT, TEST_ACCOUNTS | {…} |
 | `dev-docs/architecture/` | api-flow, backend-structure, frontend-structure, database, auth-and-access | {…} |
 | `dev-docs/modules/` | {module}/ | {…} |
 | `dev-docs/integrations/` | {service}.md | {…} |

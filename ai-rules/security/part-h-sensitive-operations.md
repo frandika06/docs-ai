@@ -3,7 +3,7 @@
 > **Type:** RULE (read-only)
 > **Read when:** building create/update/delete for business entities, exports, bulk actions, permission changes, or any admin feature.
 
-Database schema details (UUID keys, soft-delete columns, audit tables, indexes) live in [`coding-standards/13-database-standards.md`](../coding-standards/13-database-standards.md). This Part defines **what** must be protected and recorded.
+Database schema details (UUID keys, soft-delete columns, audit tables, indexes) live in [`coding-standards/10-database-standards.md`](../coding-standards/10-database-standards.md). This Part defines **what** must be protected and recorded.
 
 ## 1. Sensitive operations
 

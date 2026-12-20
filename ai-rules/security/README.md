@@ -32,7 +32,7 @@ Coverage of each standard by Part: [part-r-standards-mapping.md](./part-r-standa
 - [ ] No `eval`/dynamic execution; dependency audit, lock files, SBOM per release; new dependency only with approval — [E](./part-e-code-security-standards.md)
 - [ ] Exceptional conditions handled: fail closed, global error handler, transactions, timeouts, no swallowed errors — [E §6](./part-e-code-security-standards.md)
 - [ ] RBAC deny-by-default with permission checks (not role-name checks); Super Admin separate from staff identity — [G](./part-g-guards-roles-permissions.md)
-- [ ] UUID primary keys, soft delete, append-only audit trail — [H](./part-h-sensitive-operations.md), `coding-standards/13-database-standards.md`
+- [ ] UUID primary keys, soft delete, append-only audit trail — [H](./part-h-sensitive-operations.md), `coding-standards/10-database-standards.md`
 - [ ] PII masked in UI/exports (`PII_FIELDS`); production data masked outside production — [K](./part-k-data-protection-privacy.md)
 - [ ] Encrypted backups with a tested restore — [L](./part-l-backup-disaster-recovery-security.md)
 - [ ] Production: HTTPS only, debug off, generic error pages, zero browser console errors — [B](./part-b-http-security-headers.md), [I](./part-i-security-pre-merge-checklist.md)
@@ -69,4 +69,4 @@ Tunable values live in `dev-docs/ai/PROJECT_CONFIG.md` Section 4 (template: `ai-
 | [Q](./part-q-security-monitoring-alerting.md) | Security logging, monitoring, alerting | Logging, alerts, dashboards |
 | [R](./part-r-standards-mapping.md) | Standards mapping (OWASP, ASVS, ISO 27001) | Audits, compliance questions, security readiness reports |
 
-Related: `coding-standards/13-database-standards.md` (UUID, soft delete, audit tables), `testing/README.md` (self-UAT, console errors), `server-ops/README.md` (server hardening, CVE playbook), `reports-templates/README.md` (audit and security readiness reports).
+Related: `coding-standards/10-database-standards.md` (UUID, soft delete, audit tables), `testing/README.md` (self-UAT, console errors), `server-ops/README.md` (server hardening, CVE playbook), `reports-templates/README.md` (audit and security readiness reports).

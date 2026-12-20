@@ -1,7 +1,7 @@
 # Backend Structure — {Project Name}
 
 > **Type:** TEMPLATE → output: `dev-docs/architecture/backend-structure.md`
-> Map of the backend code (`apps/` or `backend/`): directories, layers, middleware, commands. Target structure is defined by `coding-standards/12-project-structure.md`; record here what this project actually has and any gap.
+> Map of the backend code (`apps/` or `backend/`): directories, layers, middleware, commands. Target structure is defined by `coding-standards/09-project-structure.md`; record here what this project actually has and any gap.
 > Update (T2): when directories, layers, middleware or commands change.
 
 ## 1. Top-level layout

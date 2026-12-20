@@ -1,7 +1,7 @@
 # Frontend Structure — {Project Name}
 
 > **Type:** TEMPLATE → output: `dev-docs/architecture/frontend-structure.md`
-> How the UI is rendered, organised and built (`apps/` views or `frontend/`). UI rules: `coding-standards/15-ui-ux-standards.md`; template/framework: `dev-docs/ai/PROJECT_CONTEXT.md` Section 4.
+> How the UI is rendered, organised and built (`apps/` views or `frontend/`). UI rules: `coding-standards/12-ui-ux-standards.md`; template/framework: `dev-docs/ai/PROJECT_CONTEXT.md` Section 4.
 > Update (T2): when the rendering model, layout/component structure, frontend dependencies or build pipeline change.
 
 ## 1. Rendering model

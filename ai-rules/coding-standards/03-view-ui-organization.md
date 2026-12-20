@@ -3,7 +3,7 @@
 > **Type:** RULE (read-only)
 > **Read when:** creating or changing pages, templates, components, layouts or front-end state.
 
-This file covers how UI **code** is organized. What the UI must look like and how it behaves is in [15-ui-ux-standards.md](./15-ui-ux-standards.md).
+This file covers how UI **code** is organized. What the UI must look like and how it behaves is in [12-ui-ux-standards.md](./12-ui-ux-standards.md).
 
 ## 1. Rules
 

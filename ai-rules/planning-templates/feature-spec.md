@@ -1,13 +1,13 @@
 # Feature Spec — {Feature Name}
 
 > **Type:** TEMPLATE → output: `planning/features/YYYY-MM-DD-{slug}.md`
-> Required for class M and L changes before coding (`workflow/07-planning-gate.md`). Keep it to about one page; link to planning files instead of copying them.
+> Required for class M and L changes before coding (`workflow/07-planning-gate.md`). M: short (~15–30 lines) — keep Goal, Scope, ACs, Test plan and only the sections that apply. L: all sections, including options and phases. Link to planning files instead of copying them.
 
 | Item | Value |
 |---|---|
 | Class | {M / L} |
-| Status | {Draft / Approved / In progress / Done / Partially done / Cancelled} |
-| Approval | {Approved by owner on YYYY-MM-DD (chat) / Spec waived by owner on YYYY-MM-DD} |
+| Status | {Draft / Approved / In progress / On hold — waiting for {who} since YYYY-MM-DD / Done / Partially done / Cancelled} |
+| Approval | {M: requested by owner on YYYY-MM-DD / Approved by owner on YYYY-MM-DD (chat) / Approved in advance by owner on YYYY-MM-DD ("plan, then build") / Spec waived by owner on YYYY-MM-DD} |
 | Source | {REQ-xxx / US-xxx / owner's words, YYYY-MM-DD} |
 | Module(s) | {module} → `dev-docs/modules/{module}/` |
 | Repo(s) | {apps / backend / frontend} |
@@ -56,7 +56,7 @@ Migration rollback: {how}. Existing data affected: {none / backfill plan}.
 ## 7. UI
 
 - Screens: {list}; states: empty, loading, error, no permission
-- Follows `coding-standards/15-ui-ux-standards.md`; checked at 3 widths
+- Follows `coding-standards/12-ui-ux-standards.md`; checked at 3 widths
 
 ## 8. Security
 
@@ -70,7 +70,17 @@ Migration rollback: {how}. Existing data affected: {none / backfill plan}.
 | AC-3 | `{tests/Feature/{Module}/AuthorisationTest}` | feature |
 | AC-1 | browser check as `{role}` | browser |
 
-## 10. Risks and rollout
+## 10. Options, phases, risks and rollout (L)
+
+| Option | Pros | Cons |
+|---|---|---|
+| A — {…} (recommended) | {…} | {…} |
+| B — {…} | {…} | {…} |
+
+| Phase | Scope | ACs | Status |
+|---|---|---|---|
+| 1 | {…} | AC-1..AC-4 | {Planned / Done} |
+
 
 - {risk → mitigation}
 - {feature flag / migration order / backward compatibility}

@@ -46,10 +46,11 @@ All items are required unless marked "if applicable". An item that does not appl
 **Code**
 - [ ] Follows `coding-standards/` (structure per module, grouped routes, layers, size limits)
 - [ ] Data model baseline: UUID keys, soft delete, audit columns, audit trail (if the change touches data)
-- [ ] API responses and errors per `coding-standards/16-api-standards.md` (if applicable)
-- [ ] Errors handled and logged per `coding-standards/17-logging-and-errors.md`
+- [ ] API responses and errors per `coding-standards/13-api-standards.md` (if applicable)
+- [ ] Errors handled and logged per `coding-standards/14-logging-and-errors.md`
 - [ ] Security baseline items relevant to the change (`security/part-i-security-pre-merge-checklist.md`)
 - [ ] No debug output, commented-out code, stray `TODO` without a `TECHNICAL_DEBT.md` entry, or hard-coded secrets
+- [ ] No `TODO-DATA` placeholder in anything final (production seeders, client documents, reports, release); placeholders in drafts or demo data are listed in `KNOWN_ISSUES.md`
 
 **Verification**
 - [ ] New tests written per Section 2, and they pass
