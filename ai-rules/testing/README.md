@@ -4,6 +4,7 @@
 > **Read when:** before writing or running tests; before every commit (touched-area tests) and every push/release (full suite); when setting up a test environment.
 
 Self-UAT, role testing, browser validation, test accounts and load tests: [uat.md](./uat.md).
+Status words, Definition of Done and when a task may be called done: [qa-gate.md](./qa-gate.md).
 
 ## 1. When to run what
 
@@ -54,7 +55,7 @@ Minimum per feature: success path, validation failure, unauthorised role (403), 
 
 ## 6. Evidence
 
-Report what ran and the result (counts, failures) in the closing report and task report. "Tests pass" without output from this session is not evidence.
+Report what ran and the result (counts, failures) in the closing report and task report, using the table and status words in [qa-gate.md](./qa-gate.md) Section 5. "Tests pass" without output from this session is not evidence.
 
 ## 7. Template: project testing notes
 

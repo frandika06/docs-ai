@@ -59,12 +59,14 @@ Environment: `{LOCAL_URL | staging}` · Accounts: `{roles used, from TEST_ACCOUN
 
 | # | Test | Type | Result | Evidence |
 |---|---|---|---|---|
-| 1 | {Valid input saves record and writes audit log} | success | ✅ | {.artifacts/2026-04-17/save-ok.png; audit row checked} |
-| 2 | {Invalid input shows field error, nothing saved} | failure | ✅ | {screenshot / response 422} |
-| 3 | {Role without permission gets 403} | RBAC | ✅ | {response 403} |
-| 4 | {Automated tests for touched area} | automated | ✅ | {`TEST_CMD --filter=...`: 24 passed} |
+| 1 | {AC-1 valid input saves record and writes audit log} | success | PASS | {.artifacts/2026-04-17/save-ok.png; audit row checked} |
+| 2 | {AC-2 invalid input shows field error, nothing saved} | failure | PASS | {screenshot / response 422} |
+| 3 | {AC-3 role without permission gets 403} | RBAC | PASS | {response 403} |
+| 4 | {Automated tests for touched area} | automated | PASS | {`TEST_CMD --filter=...`: 24 passed} |
 
 Side effects checked: {DB rows, audit trail, files, jobs, notifications}.
+
+Result column uses `PASS` / `FAIL` / `BLOCKED` / `NOT TESTED` (`testing/qa-gate.md`). Task status: `{DONE / DONE, NOT VERIFIED / NOT DONE}`.
 
 ## 6. Documentation updated
 

@@ -137,7 +137,7 @@ project-root/                  <- NOT a git repo
 
 ### 2.5 Honesty
 
-18. Never claim something is tested, fixed or deployed without evidence you produced in this session (command output, test result, screenshot path).
+18. Never claim something is tested, fixed or deployed without evidence you produced in this session (command output, test result, screenshot path). Use only the status words in `ai-rules/testing/qa-gate.md`: `PASS` / `FAIL` / `BLOCKED` / `NOT TESTED` per check, and `DONE` / `DONE, NOT VERIFIED` / `NOT DONE` per task.
 19. Verify before you state that something is missing or not configured.
 20. If a solution has limits, say so plainly.
 
@@ -148,6 +148,9 @@ project-root/                  <- NOT a git repo
 23. **Abuse protection** — throttling on login, API and sensitive endpoints; account lockout per `PROJECT_CONFIG.md`.
 24. **Clean code and structure** — `ai-rules/coding-standards/CODING_STANDARDS.md`: modular folders per domain, grouped routes, layered architecture, size limits.
 25. **Feature completeness and UI/UX** — `coding-standards/14-feature-standards.md` and `15-ui-ux-standards.md`.
+26. **API and errors** — every JSON endpoint follows `coding-standards/16-api-standards.md`; error handling and logs follow `coding-standards/17-logging-and-errors.md`.
+27. **Plan before code** — `ai-rules/workflow/07-planning-gate.md`: classify every change (S/M/L). M and L changes need a written feature spec, and L changes the owner's approval, before any code is written.
+28. **QA before done** — `ai-rules/testing/qa-gate.md`: tests ship with the code, every acceptance criterion has evidence, and a task is `DONE` only when the Definition of Done is met.
 
 Security parameters (lockout, CSP mode, session lifetime, password policy, etc.) are tunable per project in `PROJECT_CONFIG.md`. A parameter MAY be tuned; a control MUST NOT be removed.
 
@@ -201,9 +204,9 @@ git branch --show-current
 
 ## 4. Work Loop (per Batch)
 
-1. **Plan** — at most 6 bullets: what, files, risk (DB/auth/config/prod), how you will verify.
+1. **Plan** — classify the change per `workflow/07-planning-gate.md`. S: at most 6 bullets (what, files, risk, how you will verify). M/L: feature spec in `planning/features/`, approved when the gate requires it, before any code.
 2. **Implement** — minimal change that fully solves the task, following the coding standards.
-3. **Verify** — run tests/lint/build for the touched area and do self-UAT per `ai-rules/testing/README.md` and `testing/uat.md` (browser for UI, real requests for APIs, success + failure cases). Any failure: stop, fix, re-verify.
+3. **Verify** — write the tests with the code, run tests/lint/build for the touched area and do self-UAT per `ai-rules/testing/README.md` and `testing/uat.md` (browser for UI, real requests for APIs, success + failure cases). Pass the QA gate (`testing/qa-gate.md`). Any `FAIL`: stop, fix, re-verify.
 4. **Document** — update the documentation tier that applies (Section 6).
 5. **Commit** — locally on `dev`, one logical change per commit, message per `workflow/02-commits.md`.
 6. **Report** — end the batch with the closing format (Section 8).
@@ -216,7 +219,8 @@ Push / merge / release / deploy happen only when the owner asks, following `ai-r
 
 | Before | Required |
 |---|---|
-| Any commit | Lint + tests for touched modules pass; self-UAT done for user-facing changes |
+| Any commit | Lint + tests for touched modules pass (including the new tests for this change); self-UAT done for user-facing changes |
+| Saying "done" | QA gate met: every acceptance criterion `PASS` with evidence, Definition of Done checked (`testing/qa-gate.md`) |
 | Push / release | Full test suite passes; security pre-merge checklist (`security/part-i-security-pre-merge-checklist.md`) passes; no secrets in diff |
 | Deploy | Backup taken; release SOP followed; smoke test after deploy |
 
@@ -256,7 +260,7 @@ Details: `ai-rules/workflow/05-working-modes.md`.
 
 1. **Summary** — 1–5 bullets of what changed
 2. **Files changed** — grouped by repo
-3. **Verification** — what you ran and the result (evidence, not claims)
+3. **Verification** — the QA table from `testing/qa-gate.md` Section 5 (check · status · evidence), ending with the task status `DONE` / `DONE, NOT VERIFIED` / `NOT DONE`
 4. **Docs updated** — tiers touched, or why none
 5. **Next steps** — numbered list of remaining work and recommendations, highest priority first, so the owner can answer "do 1 and 3"
 6. **Release readiness** — only if relevant: ready / not ready and why
@@ -320,10 +324,10 @@ Details: `ai-rules/collaboration/README.md`.
 | Need | Read |
 |---|---|
 | Template → output mapping, scenarios | `ai-rules/README.md` |
-| Branches, commits, release, staging, modes, doc tiers | `ai-rules/workflow/` |
-| Clean code, structure, routes, DB, features, UI/UX | `ai-rules/coding-standards/` |
+| Branches, commits, release, staging, modes, doc tiers, planning gate | `ai-rules/workflow/` |
+| Clean code, structure, routes, DB, features, UI/UX, API, logging and errors | `ai-rules/coding-standards/` |
 | OWASP / ISO 27001 baseline, Parts A–R | `ai-rules/security/` |
-| Self-UAT, test accounts, browser validation | `ai-rules/testing/` |
+| Self-UAT, test accounts, browser validation, QA gate and Definition of Done | `ai-rules/testing/` |
 | Deploy, server access, git remote | `ai-rules/deployment/` |
 | Queue/cron/supervisor/backup/monitoring docs | `ai-rules/operations/` |
 | Server management workspace | `ai-rules/server-ops/` |
@@ -335,4 +339,4 @@ Details: `ai-rules/collaboration/README.md`.
 
 ---
 
-**Reminder:** root is not a repo · `ai-rules/` is read-only · commit ≠ push · no AI attribution · secrets only in `.env` and `prod-docs/credentials/` · UUID + soft delete + audit trail + throttling by default.
+**Reminder:** root is not a repo · `ai-rules/` is read-only · commit ≠ push · no AI attribution · secrets only in `.env` and `prod-docs/credentials/` · UUID + soft delete + audit trail + throttling by default · plan before code · no "done" without QA evidence.

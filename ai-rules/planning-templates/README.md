@@ -21,12 +21,13 @@
 | [requests-log.md](./requests-log.md) | `planning/requests-log.md` | As soon as a stakeholder asks for anything |
 | [decisions-log.md](./decisions-log.md) | `planning/decisions-log.md` | As soon as a client/stakeholder decides anything |
 | [meeting-notes.md](./meeting-notes.md) | `planning/meetings/YYYY-MM-DD-{topic}.md` | Per meeting the owner shares |
+| [feature-spec.md](./feature-spec.md) | `planning/features/YYYY-MM-DD-{slug}.md` | Before coding any M/L change (`workflow/07-planning-gate.md`) |
 
 Skip files that do not apply (e.g. no `api-contract.md` for a server-rendered monolith without an API). Do not create empty placeholders.
 
 ## 2. Rules
 
-1. Agents MUST read the relevant planning files before building a module. Design decisions refer to planning, not improvisation.
+1. Agents MUST read the relevant planning files before building a module. Design decisions refer to planning, not improvisation. No code for a feature or module before its plan exists (`workflow/07-planning-gate.md`).
 2. Agents MAY draft and elaborate planning files. Scope changes (features added/removed, roles, data model direction) MUST be confirmed by the owner; mark them `Approved by owner on YYYY-MM-DD`.
 3. When code and planning disagree, the code is the truth about what exists; planning is the truth about what was agreed. Record the gap in `dev-docs/ai/CURRENT_STATE.md` and ask.
 4. Every stakeholder request goes to `requests-log.md`; every stakeholder decision goes to `decisions-log.md` — in the same batch it was received.

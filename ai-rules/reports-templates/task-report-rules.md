@@ -58,7 +58,7 @@ reports/task/YYYY-MM/YYYY-MM-DD-{slug}.md
 - Use `LOCAL_URL` from `PROJECT_CONFIG.md` (the project's real local host). Do **not** start a throwaway server on a fixed port and do **not** run `kill $(lsof -ti :PORT)`: other projects and agents share the machine.
 - If a dev process is required (e.g. an asset watcher), start it yourself, record its PID, and stop only that PID.
 - Test at least one success case and one failure / edge case, and check side effects (database rows, audit log, files, queued jobs, notifications).
-- Any ❌ in the UAT table: stop, fix, re-verify. A report with an open ❌ is not "done"; mark the task `not done` in the closing report.
+- Any `FAIL` in the UAT table: stop, fix, re-verify. A report with an open `FAIL` is `NOT DONE`; `BLOCKED` or `NOT TESTED` items make it `DONE, NOT VERIFIED` with the items listed (`testing/qa-gate.md`).
 - "Passed" requires evidence produced in this session.
 
 ## 6. Do not

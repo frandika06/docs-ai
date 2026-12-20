@@ -17,7 +17,8 @@ Out of the box, every project gets:
 - **Security by default** — OWASP Top 10, OWASP API Security Top 10, OWASP ASVS Level 2 and ISO/IEC 27001:2022 Annex A controls, applied without being asked
 - **Enterprise data model** — UUID primary keys (no auto-increment IDs), soft delete, audit columns and an append-only audit trail
 - **Abuse protection** — throttling and account lockout on login, API and public endpoints
-- **Clean, consistent code** — module-first folder structure, grouped routes, layered architecture, file size limits
+- **Clean, consistent code** — module-first folder structure, grouped routes, layered architecture, file size limits, one API format, structured logging and error handling
+- **Plan before code, QA before done** — every feature gets a written spec with acceptance criteria before coding; nothing is called done without tests and evidence
 - **Complete features and solid UI/UX** — full CRUD, import/export, configurable settings, responsive and accessible interfaces
 - **Living documentation** — planning, dev docs, production docs and reports that stay current as a side effect of work
 - **Operations and reporting** — release SOP, staging rules, server operations, monthly and audit reports
@@ -78,6 +79,8 @@ More detail: [`ai-rules/README.md`](./ai-rules/README.md).
 | Security and data-model baseline always on; parameters tunable per project | `ai-rules/security/README.md`, `dev-docs/ai/PROJECT_CONFIG.md` |
 | Your permanent decisions are written down, not left in agent memory | `dev-docs/ai/STANDING_RULES.md` |
 | Documentation tiers T1/T2/T3 keep docs current without bloat | `ai-rules/workflow/06-documentation-sync.md` |
+| Plan before code: features and modules need a spec (and your approval) first | `ai-rules/workflow/07-planning-gate.md` |
+| QA before done: `PASS` only with evidence; `DONE` only when the Definition of Done is met | `ai-rules/testing/qa-gate.md` |
 
 ### Customising for your project
 
@@ -121,7 +124,8 @@ Setiap project otomatis mendapatkan:
 - **Keamanan sebagai default** — OWASP Top 10, OWASP API Security Top 10, OWASP ASVS Level 2, dan kontrol ISO/IEC 27001:2022 Annex A, diterapkan tanpa perlu diminta
 - **Model data enterprise** — primary key UUID (tanpa ID auto-increment), soft delete, kolom audit, dan audit trail yang hanya bisa ditambah
 - **Perlindungan dari penyalahgunaan** — throttling dan penguncian akun pada login, API, dan endpoint publik
-- **Kode rapi dan konsisten** — struktur folder per modul, route yang dikelompokkan, arsitektur berlapis, batas ukuran file
+- **Kode rapi dan konsisten** — struktur folder per modul, route yang dikelompokkan, arsitektur berlapis, batas ukuran file, satu format API, logging terstruktur dan penanganan error
+- **Rencana sebelum kode, QA sebelum selesai** — setiap fitur punya spesifikasi tertulis dengan acceptance criteria sebelum dikodekan; tidak ada yang dinyatakan selesai tanpa test dan bukti
 - **Fitur lengkap dan UI/UX yang baik** — CRUD lengkap, impor/ekspor, pengaturan yang bisa dikonfigurasi, antarmuka responsif dan aksesibel
 - **Dokumentasi yang selalu hidup** — planning, dev docs, prod docs, dan laporan yang terus mutakhir sebagai efek samping pekerjaan
 - **Operasional dan laporan** — SOP rilis, aturan staging, manajemen server, laporan bulanan dan audit
@@ -182,6 +186,8 @@ Detail lengkap: [`ai-rules/README.md`](./ai-rules/README.md) (berbahasa Inggris)
 | Baseline keamanan dan model data selalu aktif; parameternya bisa diatur per project | `ai-rules/security/README.md`, `dev-docs/ai/PROJECT_CONFIG.md` |
 | Keputusan permanen Anda dicatat di file, bukan hanya di memori agent | `dev-docs/ai/STANDING_RULES.md` |
 | Tingkat dokumentasi T1/T2/T3 menjaga dokumen tetap mutakhir tanpa membengkak | `ai-rules/workflow/06-documentation-sync.md` |
+| Rencana sebelum kode: fitur dan modul wajib punya spesifikasi (dan persetujuan Anda) lebih dulu | `ai-rules/workflow/07-planning-gate.md` |
+| QA sebelum selesai: `PASS` hanya dengan bukti; `DONE` hanya jika Definition of Done terpenuhi | `ai-rules/testing/qa-gate.md` |
 
 ### Menyesuaikan untuk project Anda
 
@@ -202,7 +208,7 @@ Versi v1.4.0 (berbahasa Indonesia) tetap tersedia di [tag `v1.4.0`](https://gith
 
 ## Changelog
 
-- **v2.0.0** — Rulebook rewritten in English; bilingual README. New: project root templates, `PROJECT_CONFIG` and `STANDING_RULES`, `workflow/` (branching, commits without AI attribution, release SOP, staging, working modes, documentation tiers), security baseline mapped to OWASP Top 10:2025, API Top 10, ASVS L2 and ISO/IEC 27001:2022 (Part R), database standards (UUID, soft delete, audit trail), feature and UI/UX standards, project structure standard, `server-ops/`, `collaboration/`, expanded `reports-templates/` (monthly, audit, external packages, procurement), `testing/uat.md`, `referensi-data/` convention, root-is-never-a-repo rule with two `.gitignore` safety nets, a per-session placement guard and a staged-files check before every commit. Fixed v1 contradictions (documentation vs git, mutable flags in read-only files, operations docs inside code folders).
+- **v2.0.0** — Rulebook rewritten in English; bilingual README. New: project root templates, `PROJECT_CONFIG` and `STANDING_RULES`, `workflow/` (branching, commits without AI attribution, release SOP, staging, working modes, documentation tiers), security baseline mapped to OWASP Top 10:2025, API Top 10, ASVS L2 and ISO/IEC 27001:2022 (Part R), database standards (UUID, soft delete, audit trail), feature and UI/UX standards, project structure standard, `server-ops/`, `collaboration/`, expanded `reports-templates/` (monthly, audit, external packages, procurement), `testing/uat.md`, planning gate (`workflow/07`, feature spec), QA gate and Definition of Done (`testing/qa-gate.md`), API standards (16) and logging/error standards (17), `referensi-data/` convention, root-is-never-a-repo rule with two `.gitignore` safety nets, a per-session placement guard and a staged-files check before every commit. Fixed v1 contradictions (documentation vs git, mutable flags in read-only files, operations docs inside code folders).
 - **v1.4.0** — Security overhaul, credential boundary rule, docs migration scenario.
 - **v1.3.0** — `ai-rules/` as the single immutable source; sample prompts.
 - **v1.2.0** — Bridge document, security Parts A–Q, operations templates, UI/UX rules, Postman templates.

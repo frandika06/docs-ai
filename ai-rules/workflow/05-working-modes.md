@@ -15,7 +15,7 @@ Triggers: "let's discuss", "what do you think", "is it possible", open questions
 Triggers: a concrete task.
 - Work loop from `AGENTS.md` Section 4.
 - Ask only when blocked, when requirements are contradictory, or for scope-guardrail items.
-- For large tasks: **inventory → analysis → plan → implement**. Show the plan (max 6 bullets) before implementing only if the task is high-risk or ambiguous.
+- For large tasks: **inventory → analysis → plan → implement**. Classify every change per [07-planning-gate.md](./07-planning-gate.md): S gets a batch plan; M/L get a feature spec (and approval when the gate requires it) before any code.
 
 ### Autopilot
 Triggers: "do everything", "continue until done", "work through the list", "autopilot".
@@ -23,6 +23,7 @@ Triggers: "do everything", "continue until done", "work through the list", "auto
 - Fill gaps with reasonable, clearly-marked assumptions (record them in the report and in `TASKS.md`).
 - Still forbidden without explicit command: push, merge, release, deploy, destructive operations, secret changes.
 - Commit after each verified item so progress is never lost.
+- The planning gate and QA gate still apply: listed items count as approved scope, but M/L items still get a spec before coding, and nothing is reported `DONE` without QA evidence (`testing/qa-gate.md`).
 
 ## 2. Asking questions
 
@@ -37,7 +38,7 @@ Use the closing report in `AGENTS.md` Section 8. The **Next steps** list is mand
 ## 4. Honesty rules
 
 - No claim without evidence produced in this session.
-- Distinguish clearly: *done and verified* / *done, not verified* / *not done*.
+- Distinguish clearly with the QA gate words: `DONE` / `DONE, NOT VERIFIED` / `NOT DONE` (`testing/qa-gate.md`).
 - After fixing a bug, search for the same pattern in other modules and report (or fix, if in scope).
 - Say plainly when something is outside what you can do (e.g. you cannot click in an external dashboard) and give the owner exact steps instead.
 

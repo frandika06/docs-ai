@@ -41,6 +41,8 @@ Run through this list for every file you created or changed. Any unchecked item 
 - [ ] Linter, formatter and static analysis pass (`LINT_CMD`) ([09](./09-tools-detect-code-smells.md))
 - [ ] Tests added/updated for the change and passing (`TEST_CMD`)
 - [ ] Comments explain **why**, not **what**
+- [ ] JSON endpoints follow [16](./16-api-standards.md); exceptions and logs follow [17](./17-logging-and-errors.md)
+- [ ] Before calling the task done: QA gate (`testing/qa-gate.md`) — every acceptance criterion `PASS` with evidence
 
 ---
 

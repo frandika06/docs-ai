@@ -19,7 +19,7 @@
 
 | ID | Story | Priority | Acceptance criteria |
 |---|---|---|---|
-| US-001 | As a {role}, I want to {action} so that {benefit}. | P0 | {testable criteria; include the failure case} |
+| US-001 | As a {role}, I want to {action} so that {benefit}. | P0 | {testable criteria; include the failure case — copied as AC-n into the feature spec} |
 
 Priority: **P0** first release, **P1** important, **P2** nice to have.
 

@@ -26,6 +26,8 @@ Project-specific deviations are allowed only through `dev-docs/ai/STANDING_RULES
 | 13 | [13-database-standards.md](./13-database-standards.md) | RULE | Any migration, model, seeder or schema change | UUIDv7/ULID keys (no auto-increment), soft delete, audit columns + audit trail, migration lifecycle, prod/demo seeders, UTC, money, master data |
 | 14 | [14-feature-standards.md](./14-feature-standards.md) | RULE | Building a menu, module, import/export, documents, settings, notifications, integration | Complete CRUD, Excel import/export with templates, document templates, configurable over hard-coded, notifications, new-module checklist |
 | 15 | [15-ui-ux-standards.md](./15-ui-ux-standards.md) | RULE | Building or changing any screen, email or public page | Template/design system first, anti AI slop, tables, forms, responsive check at 3 widths, accessibility, branding, neutral login, zero console errors |
+| 16 | [16-api-standards.md](./16-api-standards.md) | RULE | Creating or changing any JSON endpoint, webhook or API contract | `/api/v1`, `data`/`meta` envelope, one error format with codes, mandatory pagination, whitelisted sort/filter, resources not models, idempotency keys, `X-Request-Id`, docs in the same batch |
+| 17 | [17-logging-and-errors.md](./17-logging-and-errors.md) | RULE | Writing try/catch, exceptions, jobs, integrations, log statements | Domain exceptions + one global handler, no empty catch, log once, structured JSON logs with `request_id`, levels, never log secrets/PII, logs ≠ audit trail, branded error pages, debug off |
 
 ## Quick routing
 
@@ -37,7 +39,9 @@ Project-specific deviations are allowed only through `dev-docs/ai/STANDING_RULES
 | Migration / seeder | 13 |
 | UI fix or new page | 15, 03 |
 | Refactor / audit | 06, 08, 10, 11 |
-| Before commit | 07 |
+| New API endpoint, AJAX endpoint or webhook | 16, 02 |
+| Error handling, exceptions, jobs, logging | 17 |
+| Before commit | 07, then `testing/qa-gate.md` |
 
 ## Related sections outside this folder
 

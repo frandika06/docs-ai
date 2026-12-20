@@ -77,6 +77,7 @@ Every scenario starts by creating the root entry files (Section 3.1) and `dev-do
 | `planning/prd.md`, `architecture.md`, `database.md`, `modules.md`, `api-contract.md`, `wireframe.md`, `timeline.md` | `planning-templates/*.md` |
 | `planning/requests-log.md`, `planning/decisions-log.md` | `planning-templates/requests-log.md`, `decisions-log.md` |
 | `planning/meetings/YYYY-MM-DD-{topic}.md` | `planning-templates/meeting-notes.md` |
+| `planning/features/YYYY-MM-DD-{slug}.md` | `planning-templates/feature-spec.md` |
 
 ### 3.4 Other outputs
 
