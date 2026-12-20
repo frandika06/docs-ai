@@ -1,6 +1,6 @@
 # docs-ai — AGENTS.md Rules for Vibe Coding with Any AI Coding Agent
 
-Works with Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode, Windsurf, Cline, Roo Code, Aider, Kiro and any other agent that can read an `AGENTS.md` file: the rules are plain Markdown, not tied to one tool.
+Works with Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode, Oh My Pi (omp), Windsurf, Cline, Roo Code, Aider, Kiro and any other agent that can read an `AGENTS.md` file: the rules are plain Markdown, not tied to one tool.
 
 AI coding agents are fast, but left on their own they skip planning, forget tests, reach for auto-increment IDs and sometimes commit things they shouldn't. **docs-ai** is a ready-to-use rulebook you drop into your project. Your agent reads it and works the way a careful senior engineer would: it plans first, tests before it says "done", keeps code organised by module, and builds security in from day one (OWASP, ISO 27001).
 
@@ -19,7 +19,7 @@ AI coding agents are fast, but left on their own they skip planning, forget test
 
 ### What is this?
 
-`docs-ai` is a drop-in rulebook that makes AI coding agents (Claude Code, Codex, Gemini CLI, Cursor, Copilot, OpenCode, Windsurf, Cline, Aider and any other CLI or IDE agent) work like a disciplined senior engineer inside your project. Agents that look for their own entry file (`CLAUDE.md`, `GEMINI.md`, `.cursor/rules`, …) get a one-line pointer to `AGENTS.md`, so every tool follows the same rules. Copy one folder, `ai-rules/`, into your project root. Agents read it, follow it, and write all their documentation into separate output folders. They never edit the rulebook itself.
+`docs-ai` is a drop-in rulebook that makes AI coding agents (Claude Code, Codex, Gemini CLI, Cursor, Copilot, OpenCode, Oh My Pi (omp), Windsurf, Cline, Aider and any other CLI or IDE agent) work like a disciplined senior engineer inside your project. Agents that look for their own entry file (`CLAUDE.md`, `GEMINI.md`, `.cursor/rules`, …) get a one-line pointer to `AGENTS.md`, so every tool follows the same rules. Copy one folder, `ai-rules/`, into your project root. Agents read it, follow it, and write all their documentation into separate output folders. They never edit the rulebook itself.
 
 Out of the box, every project gets:
 
@@ -134,7 +134,7 @@ v1.4.0 (Indonesian) remains available under the [`v1.4.0` tag](https://github.co
 
 ### Apa ini?
 
-`docs-ai` adalah buku aturan siap pakai yang membuat agent AI coding (Claude Code, Codex, Gemini CLI, Cursor, Copilot, OpenCode, Windsurf, Cline, Aider, dan agent CLI/IDE lainnya) bekerja seperti engineer senior yang disiplin di dalam project Anda. Agent yang mencari file masuknya sendiri (`CLAUDE.md`, `GEMINI.md`, `.cursor/rules`, …) cukup diberi satu baris penunjuk ke `AGENTS.md`, sehingga semua tool mengikuti aturan yang sama. Cukup salin satu folder, `ai-rules/`, ke root project. Agent membaca dan mematuhinya, lalu menulis semua dokumentasi ke folder output terpisah. Agent tidak pernah mengubah buku aturannya.
+`docs-ai` adalah buku aturan siap pakai yang membuat agent AI coding (Claude Code, Codex, Gemini CLI, Cursor, Copilot, OpenCode, Oh My Pi (omp), Windsurf, Cline, Aider, dan agent CLI/IDE lainnya) bekerja seperti engineer senior yang disiplin di dalam project Anda. Agent yang mencari file masuknya sendiri (`CLAUDE.md`, `GEMINI.md`, `.cursor/rules`, …) cukup diberi satu baris penunjuk ke `AGENTS.md`, sehingga semua tool mengikuti aturan yang sama. Cukup salin satu folder, `ai-rules/`, ke root project. Agent membaca dan mematuhinya, lalu menulis semua dokumentasi ke folder output terpisah. Agent tidak pernah mengubah buku aturannya.
 
 Setiap project otomatis mendapatkan:
 
