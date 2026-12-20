@@ -1,6 +1,6 @@
-# docs-ai — AGENTS.md Rulebook for AI Vibe Coding
+# docs-ai — AGENTS.md Rules for Vibe Coding with Claude Code, Codex and Cursor
 
-**Make Claude Code, Codex, Cursor, Gemini CLI and Copilot work like senior engineers in your project:** plan before code, QA before done, OWASP & ISO 27001 security by default, UUID + soft delete + audit trail, clean module-first code, living docs and safe DevOps.
+AI coding agents are fast, but left on their own they skip planning, forget tests, reach for auto-increment IDs and sometimes commit things they shouldn't. **docs-ai** is a ready-to-use rulebook you drop into your project. Your agent reads it and works the way a careful senior engineer would: it plans first, tests before it says "done", keeps code organised by module, and builds security in from day one (OWASP, ISO 27001).
 
 [![GitHub stars](https://img.shields.io/github/stars/frandika06/docs-ai?style=flat)](https://github.com/frandika06/docs-ai/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/frandika06/docs-ai?style=flat)](https://github.com/frandika06/docs-ai/network/members)
@@ -9,7 +9,7 @@
 ![Works with](https://img.shields.io/badge/works%20with-Claude%20Code%20%7C%20Codex%20%7C%20Cursor%20%7C%20Gemini%20CLI%20%7C%20Copilot-purple.svg)
 
 > **Language:** [English](#english) · [Bahasa Indonesia](#bahasa-indonesia)
-> If this rulebook saves you from one bad AI commit, please ⭐ star the repo — it helps other developers find it. / Jika buku aturan ini membantu, beri ⭐ agar developer lain ikut menemukannya.
+> Found it useful? A ⭐ helps other developers discover it. / Merasa terbantu? Beri ⭐ agar developer lain juga bisa menemukannya.
 
 ---
 
