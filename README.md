@@ -231,6 +231,27 @@ Versi v1.4.0 (berbahasa Indonesia) tetap tersedia di [tag `v1.4.0`](https://gith
 
 ---
 
+## Contact / Kontak
+
+Feedback, ideas and questions are welcome. / Masukan, ide, dan pertanyaan sangat terbuka.
+
+- **Threads:** [@frandikasepta](https://www.threads.com/@frandikasepta) — direct feedback to the author / masukan langsung ke pembuat
+- **GitHub Issues:** [frandika06/docs-ai/issues](https://github.com/frandika06/docs-ai/issues) — bugs and rule proposals, so others can follow the discussion / laporan bug dan usulan aturan, agar diskusinya bisa diikuti pengguna lain
+
+---
+
 ## License / Lisensi
 
 [MIT](./LICENSE) © 2026 frandika. You may use, copy, modify and redistribute `ai-rules/` in personal and commercial projects; keep the copyright notice. / Anda boleh memakai, menyalin, mengubah, dan menyebarkan ulang `ai-rules/` untuk project pribadi maupun komersial; cantumkan pemberitahuan hak cipta.
+
+---
+
+<h3 align="center">FOLLOW / IKUTI</h3>
+<p align="center">
+<a href="https://www.threads.com/@frandikasepta" target="_blank" rel="noopener noreferrer">THREADS</a>
+&nbsp;|&nbsp;<a href="https://www.instagram.com/codingers.id/" target="_blank" rel="noopener noreferrer">INSTAGRAM CODINGERS</a>
+&nbsp;|&nbsp;<a href="https://www.facebook.com/codingers.id" target="_blank" rel="noopener noreferrer">FACEBOOK</a>
+&nbsp;|&nbsp;<a href="https://codingers.id/" target="_blank" rel="noopener noreferrer">WEBSITE</a>
+&nbsp;|&nbsp;<a href="https://github.com/codingersid/" target="_blank" rel="noopener noreferrer">GITHUB</a>
+&nbsp;|&nbsp;<a href="https://s.id/komunitas-cid-24/" target="_blank" rel="noopener noreferrer">KOMUNITAS WA</a>
+</p>
