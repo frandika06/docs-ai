@@ -1,0 +1,215 @@
+#!/usr/bin/env bash
+# =============================================================================
+# ai-rules workspace checker (read-only: it never changes files or git state)
+#
+# Usage (from the project root):
+#   bash ai-rules/tools/check.sh            # all checks
+#   bash ai-rules/tools/check.sh guard      # one check: guard | staged | secrets
+#                                           #   | deliverables | freshness | holds
+#
+# Output lines start with PASS, WARN, FAIL or INFO. Exit code 1 if any FAIL.
+# Paste the summary into the closing report as evidence (testing/qa-gate.md).
+# Docs: ai-rules/tools/README.md
+# =============================================================================
+set -u
+
+FAILS=0
+WARNS=0
+pass() { printf 'PASS  %s\n' "$*"; }
+warn() { printf 'WARN  %s\n' "$*"; WARNS=$((WARNS + 1)); }
+fail() { printf 'FAIL  %s\n' "$*"; FAILS=$((FAILS + 1)); }
+info() { printf 'INFO  %s\n' "$*"; }
+
+if [ ! -d ai-rules ]; then
+  echo "Run this from the project root (the folder that contains ai-rules/)." >&2
+  exit 2
+fi
+
+DOC_DIRS="ai-rules planning dev-docs prod-docs reports revamp referensi-data old_apps backup .artifacts .private"
+DOC_RE='^(ai-rules|planning|dev-docs|prod-docs|reports|revamp|referensi-data|old_apps|backup|\.artifacts|\.private)/|^(AGENTS|CLAUDE|GEMINI)\.md$'
+
+# Code repos: apps backend frontend mobile sites/* that contain .git
+code_repos() {
+  for r in apps backend frontend mobile; do
+    [ -e "$r/.git" ] && echo "$r"
+  done
+  if [ -d sites ]; then
+    for r in sites/*; do
+      [ -e "$r/.git" ] && echo "$r"
+    done
+  fi
+  return 0
+}
+
+mtime() { stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null || echo 0; }
+
+# --- guard: workspace placement (workflow/08-workspace-guard.md) -------------
+check_guard() {
+  echo "== guard"
+  if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    fail "project root is inside a git repo: $(git rev-parse --show-toplevel) — stop and tell the owner"
+  else
+    pass "project root is not a git repo"
+  fi
+
+  if [ -f .gitignore ]; then
+    missing=""
+    for p in /ai-rules/ /planning/ /dev-docs/ /prod-docs/ /reports/ /revamp/ /referensi-data/ /old_apps/ /backup/ /.artifacts/ /.private/; do
+      grep -qxF "$p" .gitignore || missing="$missing $p"
+    done
+    if [ -n "$missing" ]; then
+      fail "root .gitignore is missing:$missing (add them from project-root-templates/gitignore.template)"
+    else
+      pass "root .gitignore covers ai-rules/ and all output folders"
+    fi
+  else
+    fail "root .gitignore does not exist (create it from project-root-templates/gitignore.template)"
+  fi
+
+  repos=$(code_repos)
+  [ -z "$repos" ] && info "no code repos found (server-ops or docs-only project, or repos not cloned yet)"
+  for repo in $repos; do
+    for d in $DOC_DIRS; do
+      [ -e "$repo/$d" ] && fail "$repo/$d is inside a code repo — move it to the project root (ask the owner first)"
+    done
+    tracked=$(git -C "$repo" ls-files 2>/dev/null | grep -E "$DOC_RE" | head -3)
+    if [ -n "$tracked" ]; then
+      fail "$repo tracks documentation files, e.g.: $(echo "$tracked" | tr '\n' ' ')"
+    fi
+    if [ -f "$repo/.gitignore" ] && grep -qxF "/ai-rules/" "$repo/.gitignore"; then
+      pass "$repo/.gitignore has the ai-rules safety block"
+    else
+      warn "$repo/.gitignore lacks the block from project-root-templates/code-repo-gitignore.template"
+    fi
+  done
+}
+
+# --- staged: nothing from the rulebook or docs is staged (workflow/02 §4) ----
+check_staged() {
+  echo "== staged"
+  for repo in $(code_repos); do
+    bad=$(git -C "$repo" diff --cached --name-only 2>/dev/null \
+      | grep -E "$DOC_RE|(^|/)\.env($|\.)" | grep -v '\.env\.example$' || true)
+    if [ -n "$bad" ]; then
+      fail "$repo has staged files that must not be committed: $(echo "$bad" | tr '\n' ' ')"
+    else
+      pass "$repo: no documentation or .env files staged"
+    fi
+  done
+}
+
+# --- secrets: staged and unstaged changes in each code repo ------------------
+SECRET_RE='(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{36}|glpat-[A-Za-z0-9_-]{20}|xox[abprs]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|(password|passwd|secret|api_key|apikey|token)["'"'"']?[[:space:]]*[:=][[:space:]]*["'"'"'][^"'"'"'[:space:]]{8,}["'"'"'])'
+check_secrets() {
+  echo "== secrets"
+  for repo in $(code_repos); do
+    if command -v gitleaks >/dev/null 2>&1; then
+      if (cd "$repo" && gitleaks protect --staged --no-banner >/dev/null 2>&1); then
+        pass "$repo: gitleaks found no secrets in staged changes"
+      else
+        fail "$repo: gitleaks reported secrets in staged changes (run: cd $repo && gitleaks protect --staged -v)"
+      fi
+    fi
+    hits=$( { git -C "$repo" diff --cached; git -C "$repo" diff; } 2>/dev/null \
+      | grep -E '^\+' | grep -v '^+++' | grep -Ei "$SECRET_RE" | grep -v '\.env\.example' | wc -l | tr -d ' ')
+    if [ "$hits" -gt 0 ]; then
+      fail "$repo: $hits added line(s) look like secrets — review the diff; never print the values"
+    else
+      pass "$repo: no secret patterns in uncommitted changes"
+    fi
+  done
+}
+
+# --- deliverables: no TODO-DATA in final outputs (workflow/05, qa-gate) ------
+check_deliverables() {
+  echo "== deliverables"
+  final=""
+  if [ -d reports ]; then
+    final=$(grep -rl "TODO-DATA" reports 2>/dev/null | grep -Ev '/working/|/drafts?/' || true)
+  fi
+  if [ -n "$final" ]; then
+    fail "TODO-DATA placeholder in final outputs: $(echo "$final" | head -5 | tr '\n' ' ')"
+  else
+    pass "no TODO-DATA placeholder in reports/"
+  fi
+  for repo in $(code_repos); do
+    n=$(git -C "$repo" grep -l "TODO-DATA" 2>/dev/null | wc -l | tr -d ' ')
+    if [ "$n" -gt 0 ]; then
+      warn "$repo: $n file(s) contain TODO-DATA — allowed only in drafts, demo data and dev seeders; each must be listed in KNOWN_ISSUES.md; must be gone before release"
+    fi
+  done
+}
+
+# --- freshness: state docs keep up with commits (workflow/06) ----------------
+check_freshness() {
+  echo "== freshness"
+  state=dev-docs/ai/CURRENT_STATE.md
+  latest=0
+  for repo in $(code_repos); do
+    t=$(git -C "$repo" log -1 --format=%ct 2>/dev/null || echo 0)
+    [ "$t" -gt "$latest" ] && latest=$t
+    h=$(git -C "$repo" log -1 --format=%h 2>/dev/null || true)
+    if [ -n "$h" ]; then
+      if [ -d dev-docs/ai/commit-logs ] && grep -rqs "$h" dev-docs/ai/commit-logs; then
+        pass "$repo: latest commit $h is in dev-docs/ai/commit-logs/"
+      else
+        warn "$repo: latest commit $h is not in dev-docs/ai/commit-logs/ (T1 documentation)"
+      fi
+    fi
+  done
+  if [ -f "$state" ]; then
+    m=$(mtime "$state")
+    if [ "$latest" -gt 0 ] && [ "$m" -lt "$latest" ]; then
+      warn "$state is older than the latest commit — update it (T1)"
+    else
+      pass "$state is up to date with the latest commit"
+    fi
+  else
+    warn "$state does not exist (create it from dev-docs-ai-templates/CURRENT_STATE-template.md)"
+  fi
+  for f in dev-docs/ai/TASKS.md dev-docs/ai/KNOWN_ISSUES.md dev-docs/ai/CURRENT_STATE.md; do
+    if [ -f "$f" ]; then
+      n=$(wc -l < "$f" | tr -d ' ')
+      [ "$n" -gt 400 ] && warn "$f has $n lines — archive per workflow/06-documentation-sync.md"
+    fi
+  done
+  return 0
+}
+
+# --- holds: plans waiting for someone (workflow/07 §5) -----------------------
+check_holds() {
+  echo "== holds"
+  if [ -d planning/features ]; then
+    holds=$(grep -l "On hold" planning/features/*.md 2>/dev/null || true)
+    if [ -n "$holds" ]; then
+      for f in $holds; do
+        info "on hold: $f — $(grep -m1 -o 'On hold[^|]*' "$f")"
+      done
+    else
+      pass "no plans on hold"
+    fi
+  else
+    info "planning/features/ does not exist yet"
+  fi
+}
+
+run() {
+  case "$1" in
+    guard) check_guard ;;
+    staged) check_staged ;;
+    secrets) check_secrets ;;
+    deliverables) check_deliverables ;;
+    freshness) check_freshness ;;
+    holds) check_holds ;;
+    *) echo "Unknown check: $1 (guard | staged | secrets | deliverables | freshness | holds)" >&2; exit 2 ;;
+  esac
+}
+
+if [ $# -eq 0 ]; then
+  for c in guard staged secrets deliverables freshness holds; do run "$c"; done
+else
+  for c in "$@"; do run "$c"; done
+fi
+
+echo "== summary: $FAILS fail, $WARNS warn"
+[ "$FAILS" -eq 0 ]

@@ -56,5 +56,21 @@ List the project's fields in `PII_FIELDS` (`PROJECT_CONFIG.md`) and keep them in
 - Personal data sent to third parties (email/SMS providers, analytics, AI/LLM APIs, cloud storage) requires owner approval and is documented in `dev-docs/integrations/` (what data, purpose, provider location).
 - Never send personal data or secrets to external AI tools, pastebins or online converters for convenience.
 
+## 7. Applicable law (`PRIVACY_LAW`)
+
+The project's data protection law is set in `PROJECT_CONFIG.md` (`PRIVACY_LAW`, several allowed). The table is a working summary for engineers, not legal advice: legal text, privacy notices and the final interpretation come from the owner or their counsel.
+
+| Obligation | Indonesia — UU PDP (Law No. 27 of 2022) | EU — GDPR | What the system provides |
+|---|---|---|---|
+| Legal basis and purpose | Required for each processing purpose | Art. 6 | Purpose recorded per data category; consent stored with timestamp and version when consent is the basis |
+| Data-subject rights | Access, correction, deletion, objection, portability, withdraw consent | Art. 15–22 | Export (machine-readable), correction, deletion/anonymisation, consent withdrawal (Section 5) |
+| Breach notification | Written notice to data subjects and the authority **within 3 × 24 hours** | Supervisory authority **within 72 hours**; data subjects when high risk | Incident runbook (Part J) with the deadline from `PRIVACY_LAW`; audit trail and logs that show what was accessed |
+| Impact assessment | Required for high-risk processing | DPIA, Art. 35 | Note in `dev-docs/architecture/` for high-risk features (large-scale, sensitive data, profiling, AI) |
+| Data protection officer | Required in specified cases | Art. 37 | Contact recorded in `PROJECT_CONFIG.md` when appointed |
+| Cross-border transfer | Allowed under conditions (adequacy, safeguards or consent) | Chapter V | Processor list with provider location (Section 6) |
+| Sensitive / specific data | Health, biometric, genetic, criminal records, children's data, personal financial data, etc. | Art. 9–10 | Listed in `PII_FIELDS` with stricter access, masking and retention |
+
+Other jurisdictions: add a row in `STANDING_RULES.md` naming the law and its breach deadline.
+
 ---
 Back to [Security Baseline](./README.md)

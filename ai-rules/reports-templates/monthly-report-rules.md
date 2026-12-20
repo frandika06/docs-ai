@@ -25,7 +25,7 @@ reports/monthly/YYYY-MM/final/{file-name}.pdf
 
 ## 2. Content sources and dates
 
-- Tasks come from `reports/task/YYYY-MM/`, commit logs (`dev-docs/ai/commit-logs/`) and `planning/requests-log.md` for that month.
+- Tasks come from `reports/task/YYYY-MM/`, daily reports (`reports/daily/YYYY-MM/`, when kept), commit logs (`dev-docs/ai/commit-logs/`) and `planning/requests-log.md` for that month.
 - Every task appears in the month it was actually done. See `README.md` Section 3.2 (no moving work between periods without an explicit owner instruction; original dates recorded).
 - Every number (task count, percentage, uptime, user count) is recomputed from the source, not estimated.
 

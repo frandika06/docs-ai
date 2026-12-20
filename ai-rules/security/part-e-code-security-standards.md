@@ -24,7 +24,7 @@
 3. Lock files (`composer.lock`, `package-lock.json`/`pnpm-lock.yaml`, `go.sum`, `poetry.lock`/`uv.lock`) are committed; installs in CI/production use the lock (`npm ci`, `composer install --no-dev`).
 4. Pin exact versions for anything loaded at runtime from outside the bundle.
 5. Run the dependency audit before adding/upgrading and before every release. Critical/high findings block a release unless the owner accepts the risk in writing (recorded in `KNOWN_ISSUES.md` with a due date).
-6. Review changelogs before major upgrades; check maintainer reputation and typosquatting for unfamiliar packages.
+6. Review changelogs before major upgrades; check maintainer reputation and typosquatting for unfamiliar packages. **Verify that a package really exists on the official registry before adding it**: AI tools invent plausible package names that attackers then register (slopsquatting, Part S §1).
 7. Remove unused dependencies.
 8. **Abandoned packages**: a dependency with no release for 2 years, an archived repository or a single unresponsive maintainer is recorded in `TECHNICAL_DEBT.md` with a replacement plan. Do not add new ones.
 9. **Official sources only**: install from the official registry of each ecosystem; no packages from personal forks, gists or unknown mirrors without owner approval. Avoid running install scripts of unfamiliar packages (`npm ci --ignore-scripts` when the project allows it).

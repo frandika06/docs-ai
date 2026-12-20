@@ -18,7 +18,8 @@ An owner instruction that would remove a baseline control MUST be confirmed once
 | OWASP ASVS 5.0 — Level 2 | MUST | Verification requirements; the target level for all business applications |
 | ISO/IEC 27001:2022 Annex A | MUST | Organizational and technological controls the code and operations support |
 | ISO/IEC 27701 (privacy extension) | SHOULD | PII handling, when the project processes personal data at scale |
-| Local data protection law (as named in `STANDING_RULES.md`) | MUST | Breach notification and data-subject rights |
+| [OWASP Top 10 for LLM Applications 2025](https://genai.owasp.org/llm-top-10/) | MUST when `AI_FEATURES` is on; Part S §1 always | AI/LLM features, and the coding agent's own handling of untrusted content |
+| Data protection law per `PRIVACY_LAW` (e.g. Indonesia UU PDP, EU GDPR) | MUST | Legal basis, data-subject rights, breach notification deadlines — [K §7](./part-k-data-protection-privacy.md) |
 
 Coverage of each standard by Part: [part-r-standards-mapping.md](./part-r-standards-mapping.md).
 
@@ -35,12 +36,14 @@ Coverage of each standard by Part: [part-r-standards-mapping.md](./part-r-standa
 - [ ] UUID primary keys, soft delete, append-only audit trail — [H](./part-h-sensitive-operations.md), `coding-standards/10-database-standards.md`
 - [ ] PII masked in UI/exports (`PII_FIELDS`); production data masked outside production — [K](./part-k-data-protection-privacy.md)
 - [ ] Encrypted backups with a tested restore — [L](./part-l-backup-disaster-recovery-security.md)
+- [ ] AI features (if any): server-side calls only, output treated as untrusted, PII not sent without approval, token/cost limits — [S](./part-s-ai-llm-security.md)
+- [ ] Edge: TLS Full (strict) to the origin, origin not reachable around the proxy, real client IP from trusted proxies only — [P §5](./part-p-network-security.md), `deployment/edge-and-dns.md`
 - [ ] Production: HTTPS only, debug off, generic error pages, zero browser console errors — [B](./part-b-http-security-headers.md), [I](./part-i-security-pre-merge-checklist.md)
 
 ## 4. Security parameters
 
 Tunable values live in `dev-docs/ai/PROJECT_CONFIG.md` Section 4 (template: `ai-rules/dev-docs-ai-templates/PROJECT_CONFIG-template.md`):
-`ID_STRATEGY`, `SOFT_DELETE`, `AUDIT_TRAIL`, `AUDIT_RETENTION_DAYS`, `LOGIN_MAX_ATTEMPTS`, `LOGIN_LOCKOUT_SECONDS`, `RATE_LIMIT_API`, `RATE_LIMIT_PUBLIC`, `PASSWORD_MIN_LENGTH`, `MFA`, `SESSION_IDLE_MINUTES`, `SESSION_ABSOLUTE_HOURS`, `CSP_MODE`, `CDN_ALLOWED`, `UPLOAD_MAX_MB`, `UPLOAD_STORAGE`, `PII_FIELDS`, `CORS_ORIGINS`, `SEARCH_INDEXING`.
+`ID_STRATEGY`, `SOFT_DELETE`, `AUDIT_TRAIL`, `AUDIT_RETENTION_DAYS`, `LOGIN_MAX_ATTEMPTS`, `LOGIN_LOCKOUT_SECONDS`, `RATE_LIMIT_API`, `RATE_LIMIT_PUBLIC`, `PASSWORD_MIN_LENGTH`, `MFA`, `SESSION_IDLE_MINUTES`, `SESSION_ABSOLUTE_HOURS`, `CSP_MODE`, `CDN_ALLOWED`, `UPLOAD_MAX_MB`, `UPLOAD_STORAGE`, `PII_FIELDS`, `CORS_ORIGINS`, `SEARCH_INDEXING`, `PRIVACY_LAW`, `AI_FEATURES`, `AI_PROVIDERS`, `AI_MONTHLY_BUDGET`, `RATE_LIMIT_AI`, `AI_PII_ALLOWED`.
 
 - A parameter MAY be tuned; the control MUST NOT be removed (e.g. lockout may become 10 attempts / 300 s, but cannot be switched off).
 - If a key is missing from the project's config, use the default from the template.
@@ -67,6 +70,7 @@ Tunable values live in `dev-docs/ai/PROJECT_CONFIG.md` Section 4 (template: `ai-
 | [O](./part-o-graphql-security.md) | GraphQL | GraphQL APIs |
 | [P](./part-p-network-security.md) | Network, SSH, firewall, VPN, TLS | Server setup, firewall/SSH changes, admin access |
 | [Q](./part-q-security-monitoring-alerting.md) | Security logging, monitoring, alerting | Logging, alerts, dashboards |
-| [R](./part-r-standards-mapping.md) | Standards mapping (OWASP, ASVS, ISO 27001) | Audits, compliance questions, security readiness reports |
+| [R](./part-r-standards-mapping.md) | Standards mapping (OWASP, ASVS, ISO 27001, LLM Top 10) | Audits, compliance questions, security readiness reports |
+| [S](./part-s-ai-llm-security.md) | AI / LLM features and agent safety (prompt injection, output handling, excessive agency, cost limits, slopsquatting) | Any AI feature; adding packages; reading untrusted content |
 
 Related: `coding-standards/10-database-standards.md` (UUID, soft delete, audit tables), `testing/README.md` (self-UAT, console errors), `server-ops/README.md` (server hardening, CVE playbook), `reports-templates/README.md` (audit and security readiness reports).

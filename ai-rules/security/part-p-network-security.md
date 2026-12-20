@@ -43,6 +43,7 @@ Before any change to SSH, firewall, fail2ban, VPN or network config:
 - TLS 1.2+ only, modern ciphers, automatic certificate renewal with expiry monitoring (Part Q).
 - With a proxy/CDN in front: end-to-end TLS with certificate verification to the origin ("full/strict"); origin accepts traffic only from the proxy where possible; real client IP taken only from trusted proxy headers.
 - A WAF / DDoS protection layer SHOULD front public applications; rate limits in the app still apply.
+- Proxy/CDN, DNS and cache configuration in detail (e.g. Cloudflare): `ai-rules/deployment/edge-and-dns.md`.
 
 ## 6. Segmentation
 

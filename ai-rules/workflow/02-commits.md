@@ -39,7 +39,8 @@ security(upload): serve documents through authorised route
 
 ## 4. Pre-commit checks
 
-0. **Stage deliberately.** Run `git status` first and stage by path (`git add app/Modules/Invoice`). Use `git add -A` / `git add .` only after `git status` shows nothing that must not be committed. Then confirm no rulebook or documentation file is staged (no output = correct):
+0. **Run `bash ai-rules/tools/check.sh staged secrets`** from the project root (it automates the grep below and adds a secret scan).
+   **Stage deliberately.** Run `git status` first and stage by path (`git add app/Modules/Invoice`). Use `git add -A` / `git add .` only after `git status` shows nothing that must not be committed. Then confirm no rulebook or documentation file is staged (no output = correct):
 
    ```bash
    git diff --staged --name-only \

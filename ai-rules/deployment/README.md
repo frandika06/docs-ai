@@ -11,6 +11,7 @@ The release procedure itself (gate, backup, merge, tag, deploy, smoke test, repo
 |---|---|---|
 | [ssh-access.md](./ssh-access.md) | TEMPLATE | `prod-docs/docs/operations/ssh-access.md` — server registry and agent access rules |
 | [git-remote.md](./git-remote.md) | RULE | records go to `prod-docs/docs/operations/repository-access.md` ([template](../prod-docs-templates/docs/operations/repository-access.md)) |
+| [edge-and-dns.md](./edge-and-dns.md) | RULE + TEMPLATE | `prod-docs/docs/operations/edge-and-dns.md` — proxy/CDN (e.g. Cloudflare), SSL Full (strict), origin protection, real IP, cache, WAF, DNS records |
 | [production-readiness.md](./production-readiness.md) | TEMPLATE | `prod-docs/docs/production-readiness.md` — handover from development to operations |
 | [maintenance/](./maintenance/README.md) | RULE + TEMPLATES | `reports/maintenance/{YYYY}/` — only when `MAINTENANCE_ACTIVE: true` |
 

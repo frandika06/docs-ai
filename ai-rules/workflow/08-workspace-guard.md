@@ -5,31 +5,15 @@
 
 Fixed rule (`AGENTS.md` Section 1): the project root is never a git repository or monorepo; `ai-rules/` and all its outputs sit at the same level as the code folders, never inside them. This check catches mistakes in placement before they reach a remote.
 
-## 1. Script
+## 1. Run the check
 
-Run from the project root (works in bash and zsh). No output means everything is in place.
+From the project root:
 
 ```bash
-# Run from the project root
-# a) The root must NOT be (or sit inside) a git repo (no output = correct)
-git rev-parse --is-inside-work-tree >/dev/null 2>&1 && echo "STOP: project root is inside a git repo: $(git rev-parse --show-toplevel)"
-
-# b) Root .gitignore exists and covers ai-rules/ and the output folders
-for p in /ai-rules/ /planning/ /dev-docs/ /prod-docs/ /reports/ /referensi-data/; do
-  grep -qxF "$p" .gitignore 2>/dev/null || echo "MISSING in root .gitignore: $p"
-done
-
-# c) No ai-rules/ or output folder inside a code repo (no output = correct)
-for repo in apps backend frontend mobile $(find sites -mindepth 1 -maxdepth 1 -type d 2>/dev/null); do
-  [ -d "$repo/.git" ] || continue
-  for d in ai-rules planning dev-docs prod-docs reports revamp referensi-data old_apps backup; do
-    [ -e "$repo/$d" ] && echo "STOP: $repo/$d is inside a code repo"
-  done
-  git -C "$repo" ls-files | grep -E '^(ai-rules|planning|dev-docs|prod-docs|reports|revamp|referensi-data)/' \
-    | head -3 | sed "s|^|STOP: tracked in $repo: |"
-done
+bash ai-rules/tools/check.sh guard
 ```
 
+It verifies that (a) the root is not inside a git repo, (b) the root `.gitignore` covers `ai-rules/` and every output folder, and (c) no `ai-rules/` or output folder sits inside, or is tracked by, a code repo — and warns when a code repo's `.gitignore` lacks the safety block. Details of all checks: `ai-rules/tools/README.md`.
 
 ## 2. What to do with each finding
 

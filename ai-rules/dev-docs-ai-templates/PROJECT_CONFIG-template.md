@@ -32,6 +32,8 @@ LOCAL_DB_ENGINE: "{must match production, e.g. mariadb 11}"
 ## 3. Workflow flags
 
 ```yaml
+BRANCH_MAP: {}                  # only for repos whose branches are not dev/main (client repos), see workflow/01 §1.1
+                                # e.g. { apps: { owner: client, production: master, development: dev-agency, other: [main-dprd] } }
 BRANCH_POLICY: strict           # strict: only dev + main (+ hotfix/* on owner request)
                                 # flexible: feature/*, fix/*, release/* allowed (see workflow/01)
 COMMIT_ATTRIBUTION: owner-only  # fixed: no AI co-author lines anywhere
@@ -47,6 +49,10 @@ COVERAGE_MIN_CHANGED: 80        # % coverage target for new/changed code when th
 LOG_FORMAT: json                # json in staging/production; text allowed locally (coding-standards/14)
 LOG_LEVEL_PRODUCTION: info
 LOG_RETENTION_DAYS: 90          # application logs; audit trail uses AUDIT_RETENTION_DAYS
+PERF_LCP_MS: 2500               # performance budget (coding-standards/12 §12)
+PERF_INP_MS: 200
+PERF_CLS: 0.1
+PERF_JS_KB: 300                 # initial JS per page, compressed
 ```
 
 ## 4. Security parameters
@@ -72,6 +78,12 @@ LOG_RETENTION_DAYS: 90          # application logs; audit trail uses AUDIT_RETEN
 | `PII_FIELDS` | `[]` | | e.g. `[national_id, phone, address]` — masked in UI/exports unless permitted |
 | `CORS_ORIGINS` | `[]` | | explicit list, never `*` with credentials |
 | `SEARCH_INDEXING` | `production-only` | | staging/dev always `noindex` |
+| `PRIVACY_LAW` | `{required}` | | ask the owner at setup; e.g. `[UU-PDP]`, `[GDPR]`, `[UU-PDP, GDPR]` — breach deadlines and rights in `security/part-k` §7 |
+| `AI_FEATURES` | `off` | | `on` when the app calls an LLM/AI API — then `security/part-s` applies in full |
+| `AI_PROVIDERS` | `[]` | | allow-list, e.g. `[anthropic]`; new provider = owner approval |
+| `AI_MONTHLY_BUDGET` | `{amount}` | | alert at 80%, degrade or stop at 100% |
+| `RATE_LIMIT_AI` | `20/min/user` | | plus max input/output tokens per request |
+| `AI_PII_ALLOWED` | `false` | | `true` only with an approved processor entry (`security/part-k` §6) |
 
 ## 5. Integrations and access (names only — no secrets here)
 

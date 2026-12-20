@@ -19,6 +19,9 @@ reports/
 │       ├── YYYY-MM-monthly-report.md        <- markdown draft
 │       ├── assets/                          <- screenshots used in the report
 │       └── final/                           <- .docx + .pdf generated from the owner's template
+├── daily/
+│   └── YYYY-MM/
+│       └── YYYY-MM-DD.md                    <- daily or catch-up report (daily-report-template.md)
 ├── audit/
 │   └── YYYY-MM-DD-{module|topic}.md         <- functional / security / readiness audits
 ├── maintenance/                             <- only when MAINTENANCE_ACTIVE: true
@@ -40,6 +43,7 @@ reports/
 |---|---|
 | Task report after a commit / release | [task-report-rules.md](./task-report-rules.md), [task-report-template.md](./task-report-template.md) |
 | Monthly report (draft → .docx + .pdf) | [monthly-report-rules.md](./monthly-report-rules.md), [monthly-report-template.md](./monthly-report-template.md), [monthly-conversion-readme-template.md](./monthly-conversion-readme-template.md) |
+| Daily report or catch-up reports for missed days | [daily-report-template.md](./daily-report-template.md) |
 | Functional audit, security self-assessment, readiness check | [audit-report-template.md](./audit-report-template.md) |
 | Maintenance contract scope and reports | [deployment/maintenance/README.md](../deployment/maintenance/README.md) (templates `_template-annual-scope.md`, `_template-scope-report.md`) |
 | Documents for people outside the team | [external-package.md](./external-package.md) |

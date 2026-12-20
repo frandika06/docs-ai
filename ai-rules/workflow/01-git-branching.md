@@ -12,6 +12,25 @@
 
 Never commit directly to `main`. Never force-push `main` or `dev`. Where the git host supports it, `main` SHOULD be a protected branch (no direct push, no force push, no deletion).
 
+### 1.1 Repositories with other branch names (`BRANCH_MAP`)
+
+Some repositories are not the owner's: a client's or an institution's repo (often on their own GitLab) with branches such as `master`, `staging` or `main-{unit}`, shared with other developers. Do not rename their branches or impose `dev`/`main`. Map the roles instead in `PROJECT_CONFIG.md`:
+
+```yaml
+BRANCH_MAP:
+  apps:                          # one entry per code folder
+    owner: client                # own | client
+    production: master           # the branch that plays the role of main
+    development: dev-agency      # the branch agents commit to (plays the role of dev)
+    other: [main-dprd]           # branches that exist but the agent must not touch
+```
+
+Rules:
+1. Everywhere `ai-rules/` says `main`, read the mapped production branch; `dev`, the mapped development branch. With no entry, the defaults are `main` and `dev`.
+2. `owner: client`: follow the client's branching and merge rules (merge requests, reviewers, naming) recorded in `STANDING_RULES.md`. Never push, open merge requests, change protected-branch settings, or create/delete branches in their repo without an explicit owner command for that action.
+3. Commits in a client repo use the owner's git identity as configured; no AI attribution (Section 2.1 of `AGENTS.md` applies unchanged).
+4. If the development branch the owner uses does not exist yet, ask before creating it.
+
 ## 2. Branch policy (`BRANCH_POLICY` in `PROJECT_CONFIG.md`)
 
 ### `strict` (default)

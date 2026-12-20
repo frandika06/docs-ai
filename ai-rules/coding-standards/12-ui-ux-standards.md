@@ -101,7 +101,27 @@ Use a consistent spacing scale, type scale and colour tokens from the template; 
 2. New pages reuse existing components and match the reference module; differences need a reason.
 3. **Dark mode only if the owner requests it.** Do not add theme toggles, animations or other extras that were not asked for.
 
-## 12. Done checklist (UI)
+## 12. Performance budget
+
+Defaults (tunable in `PROJECT_CONFIG.md`: `PERF_LCP_MS`, `PERF_INP_MS`, `PERF_CLS`, `PERF_JS_KB`), measured on a mid-range mobile profile for public pages and the main admin screens:
+
+| Metric | Budget | How to check |
+|---|---|---|
+| Largest Contentful Paint (LCP) | ≤ 2500 ms | Lighthouse / PageSpeed / browser performance panel |
+| Interaction to Next Paint (INP) | ≤ 200 ms | field data or browser performance panel |
+| Cumulative Layout Shift (CLS) | ≤ 0.1 | Lighthouse |
+| JavaScript per page (compressed) | ≤ 300 KB initial | build report / network panel |
+| Server response for pages and APIs (p95, typical data) | ≤ 500 ms | logs `duration_ms` (`14-logging-and-errors.md`) |
+
+Rules:
+1. Images: modern formats (WebP/AVIF), explicit width/height, responsive sizes, lazy loading below the fold; no multi-megabyte uploads shown at full size (generate thumbnails).
+2. Fonts and icons self-hosted, subset, `font-display: swap`; no icon library loaded in full for a few icons.
+3. Code-split per route/module; load heavy components (charts, editors, maps) on demand.
+4. Lists are paginated server-side (`13-api-standards.md` §5); no loading thousands of rows into the browser.
+5. Cache what is expensive and safe to cache (settings, master data, reports) with clear invalidation; never cache per-user data in shared caches.
+6. Check the budget for new or heavily changed pages before calling them done; a page over budget is fixed or recorded in `TECHNICAL_DEBT.md` with the measured value.
+
+## 13. Done checklist (UI)
 
 - [ ] Uses the template / design system; no new ad-hoc components where one exists
 - [ ] No AI-slop items (§2); copy in `UI_LANGUAGES`, non-technical
@@ -110,6 +130,7 @@ Use a consistent spacing scale, type scale and colour tokens from the template; 
 - [ ] Keyboard and contrast checked
 - [ ] Branding consistent; error pages and login neutral
 - [ ] Same fix applied everywhere the pattern occurs
+- [ ] Performance budget (§12) checked for new or heavily changed pages
 
 ---
 

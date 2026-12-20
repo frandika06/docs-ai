@@ -87,6 +87,7 @@ Errors use the codes in Section 4. `200` with `"success": false` in the body is 
 3. Sort and filter fields are **whitelisted** per endpoint. Unknown fields are rejected with `422` or ignored consistently; never passed into a query.
 4. Large or append-only datasets (logs, feeds, sync) use cursor pagination (`?cursor=`, `meta.next_cursor`).
 5. Avoid N+1: eager-load relations needed by the resource; check query count in tests for list endpoints.
+6. Response time budget: p95 ≤ 500 ms for typical requests (`12-ui-ux-standards.md` §12); slower work goes to a queue (Section 7).
 
 ## 6. Requests and validation
 

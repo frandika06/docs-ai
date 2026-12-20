@@ -36,7 +36,7 @@ Every scenario starts by creating the root entry files (Section 3.1) and `dev-do
 | `AGENTS.md` | `project-root-templates/AGENTS.md` |
 | `CLAUDE.md` (and other vendor pointers) | `project-root-templates/CLAUDE.md` |
 | `README.md` | `project-root-templates/README.md` |
-| `.gitignore` | `project-root-templates/gitignore.template` |
+| `.gitignore` | `project-root-templates/gitignore.template` (checked by `tools/check.sh guard`) |
 | Block appended to each code repo's `.gitignore` | `project-root-templates/code-repo-gitignore.template` |
 | `referensi-data/README.md` | `referensi-data-template/README.md` |
 
@@ -86,9 +86,11 @@ Every scenario starts by creating the root entry files (Section 3.1) and `dev-do
 | `prod-docs/docs/operations/{topic}.md` + `{apps}/deploy/*` | `operations/_templates/*` |
 | `reports/task/YYYY-MM/*` | `reports-templates/task-report-template.md` (rules: `task-report-rules.md`) |
 | `reports/monthly/YYYY-MM/*` + `reports/monthly/README.md` | `reports-templates/monthly-report-template.md`, `monthly-conversion-readme-template.md` |
+| `reports/daily/YYYY-MM/YYYY-MM-DD.md` | `reports-templates/daily-report-template.md` |
 | `reports/audit/*` | `reports-templates/audit-report-template.md` |
 | `reports/maintenance/{YYYY}/*` | `deployment/maintenance/_template-annual-scope.md`, `_template-scope-report.md` |
 | `prod-docs/docs/operations/ssh-access.md` | `deployment/ssh-access.md` |
+| `prod-docs/docs/operations/edge-and-dns.md` | `deployment/edge-and-dns.md` (Section 7) |
 | `prod-docs/docs/production-readiness.md` | `deployment/production-readiness.md` |
 | server-ops workspace (`prod-docs/inventory.md`, `prod-docs/servers/{server}/`, `prod-docs/shared/`) | `server-ops/README.md` |
 | `reports/{YYYY-MM-DD}-{purpose}/package/` | `reports-templates/external-package.md` |
@@ -105,10 +107,11 @@ Every scenario starts by creating the root entry files (Section 3.1) and `dev-do
 | Area | Entry file |
 |---|---|
 | Working contract | `AGENTS.md` |
-| Branches, commits, release, staging, modes, doc tiers | `workflow/README.md` |
-| Clean code, project structure, routes, database, features, UI/UX | `coding-standards/CODING_STANDARDS.md` |
-| Security baseline (OWASP, ISO/IEC 27001) | `security/README.md` |
-| Testing and UAT | `testing/README.md` |
+| Branches, commits, release, staging, modes, doc tiers, planning gate, workspace guard | `workflow/README.md` |
+| Clean code, project structure, routes, database, features, UI/UX, performance, API, logging | `coding-standards/CODING_STANDARDS.md` |
+| Security baseline (OWASP, ISO/IEC 27001, LLM Top 10, privacy law) | `security/README.md` |
+| Testing, UAT, QA gate | `testing/README.md` |
+| Workspace checker | `tools/README.md` |
 | Deployment and server access | `deployment/README.md` |
 | Operations documentation | `operations/README.md` |
 | Server operations workspace | `server-ops/README.md` |
@@ -122,3 +125,4 @@ Every scenario starts by creating the root entry files (Section 3.1) and `dev-do
 2. Output folders live in the project root, never inside a code folder.
 3. Only code folders are git repositories. The root is never a repo or monorepo; `ai-rules/` and its outputs sit at the same level as the code folders. Two `.gitignore` safety nets (root + each code repo) keep documentation out of git.
 4. When in doubt, re-read the relevant template here — it is always intact.
+5. Run `bash ai-rules/tools/check.sh` at session start, before commits and before saying "done".

@@ -14,7 +14,7 @@ A **release** = `dev` (or `hotfix/*`) → `main` → tag → deploy → verify �
 - [ ] Full test suite passes (`TEST_CMD`), lint passes, build passes
 - [ ] Browser check of changed screens: zero console errors (see `testing/README.md`)
 - [ ] Security pre-merge checklist passed (`security/part-i-security-pre-merge-checklist.md`)
-- [ ] No secrets or personal data in the release diff
+- [ ] No secrets or personal data in the release diff; `bash ai-rules/tools/check.sh` has no `FAIL` (no `TODO-DATA` in anything released)
 - [ ] Migrations reviewed: reversible, safe for existing data (`coding-standards/10-database-standards.md`)
 - [ ] `dev-docs/CHANGELOG.md` `[Unreleased]` complete; version proposed and confirmed by owner
 

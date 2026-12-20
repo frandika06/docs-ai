@@ -62,6 +62,7 @@ All items are required unless marked "if applicable". An item that does not appl
 
 **Documentation**
 - [ ] Documentation tier updated (`workflow/06-documentation-sync.md`)
+- [ ] `bash ai-rules/tools/check.sh` has no `FAIL` (warnings explained)
 - [ ] Spec result table filled (M/L)
 
 ## 4. Evidence
@@ -75,6 +76,7 @@ Evidence is something produced in this session that another person can check:
 | Database check | `audit_logs` row with `event=invoice.deleted`, `invoices.deleted_at` set |
 | Screenshot | `.artifacts/2026-04-17/invoice-create-mobile.png` |
 | Static check | `LINT_CMD` → `0 errors` |
+| Workspace check | `bash ai-rules/tools/check.sh` → `0 fail, 0 warn` |
 
 Never paste secrets or real personal data as evidence. Summarise long output; keep the counts and failures.
 

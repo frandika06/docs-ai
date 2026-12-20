@@ -108,7 +108,24 @@ Themes: **5 Organizational**, **6 People**, **7 Physical**, **8 Technological**.
 
 Part K covers the technical side: PII inventory (`PII_FIELDS`), minimisation, masking, retention and deletion, data-subject requests, processor documentation. Controller/processor agreements, records of processing and privacy impact assessments are owner/organisation tasks; agents MAY draft them on request from `reports-templates/README.md`.
 
-## 6. Using this mapping in reports
+## 6. OWASP Top 10 for LLM Applications 2025
+
+Source: [genai.owasp.org/llm-top-10](https://genai.owasp.org/llm-top-10/). Applies when `AI_FEATURES` is on; controls per category are in [Part S §3](./part-s-ai-llm-security.md).
+
+| Category | Parts |
+|---|---|
+| LLM01 Prompt Injection | S §1, §3, §4 |
+| LLM02 Sensitive Information Disclosure | S §3, K §6, A |
+| LLM03 Supply Chain | S §1, E §2 |
+| LLM04 Data and Model Poisoning | S §3 |
+| LLM05 Improper Output Handling | S §3, §5, D |
+| LLM06 Excessive Agency | S §3, G |
+| LLM07 System Prompt Leakage | S §3, A |
+| LLM08 Vector and Embedding Weaknesses | S §3, G |
+| LLM09 Misinformation | S §3, §5 |
+| LLM10 Unbounded Consumption | S §3, E §3 |
+
+## 7. Using this mapping in reports
 
 For a security readiness or assessment report: list each standard item, the Part, the evidence (test, config, screenshot path) and the status (✅ / ❌ / N/A). Findings from a gray-box self-assessment (Part E §5) reference the category IDs above.
 
