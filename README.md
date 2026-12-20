@@ -7,7 +7,7 @@ AI coding agents are fast, but left on their own they skip planning, forget test
 [![GitHub stars](https://img.shields.io/github/stars/frandika06/docs-ai?style=flat)](https://github.com/frandika06/docs-ai/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/frandika06/docs-ai?style=flat)](https://github.com/frandika06/docs-ai/network/members)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
-![Version](https://img.shields.io/badge/version-2.0.0-green.svg)
+![Version](https://img.shields.io/badge/version-2.1.0-green.svg)
 ![Works with](https://img.shields.io/badge/works%20with-any%20AI%20coding%20agent%20(AGENTS.md)-purple.svg)
 
 > **Language:** [English](#english) · [Bahasa Indonesia](#bahasa-indonesia)
@@ -76,6 +76,7 @@ Only the code folders are git repositories. This is fixed: the root is never a g
 | 6 | Docs migration | unstructured existing docs | "Migrate the docs in `docs/` and the wiki export into the docs-ai structure. Back up the originals first." |
 | 7 | Server operations | managing servers, no code | "This workspace manages our servers. Onboard server `web-01` read-only and document it in `prod-docs/`." |
 | 8 | Documents only | reports, proposals, presentations | "Draft the monthly report for this month from `reports/task/`, then produce the .docx from my template." |
+| 9 | Stack upgrade | framework, runtime or database version upgrade | "Upgrade `apps/` from Laravel 10 to 12. Read the official upgrade guides, plan it one major version per step with a rollback point, and wait for my approval before changing code." |
 
 More detail: [`ai-rules/README.md`](./ai-rules/README.md).
 
@@ -191,6 +192,7 @@ Hanya folder kode yang menjadi repository git. Ini aturan baku: root tidak perna
 | 6 | Migrasi dokumen | dokumen lama belum terstruktur | "Migrasikan dokumen di `docs/` dan ekspor wiki ke struktur docs-ai. Backup dokumen asli dulu." |
 | 7 | Manajemen server | mengelola server, tanpa kode | "Workspace ini untuk mengelola server kami. Daftarkan server `web-01` secara read-only dan dokumentasikan di `prod-docs/`." |
 | 8 | Dokumen saja | laporan, proposal, paparan | "Susun laporan bulanan bulan ini dari `reports/task/`, lalu buat file .docx dari template saya." |
+| 9 | Upgrade stack | naik versi framework, runtime, atau database | "Upgrade `apps/` dari Laravel 10 ke 12. Baca panduan upgrade resminya, rencanakan per satu versi mayor dengan titik rollback, dan tunggu persetujuan saya sebelum mengubah kode." |
 
 Detail lengkap: [`ai-rules/README.md`](./ai-rules/README.md) (berbahasa Inggris).
 
@@ -232,6 +234,7 @@ Versi v1.4.0 (berbahasa Indonesia) tetap tersedia di [tag `v1.4.0`](https://gith
 
 ## Changelog
 
+- **v2.1.0** — New scenario 9, Stack upgrade (`workflow/09-stack-upgrade.md`): in-place framework, runtime and database upgrades planned one major version per step, with official upgrade guides, a test baseline, one commit per step and a rollback point.
 - **v2.0.0** — Rulebook rewritten in English; bilingual README. New: project root templates, `PROJECT_CONFIG` and `STANDING_RULES`, `workflow/` (branching, commits without AI attribution, release SOP, staging, working modes, documentation tiers), security baseline mapped to OWASP Top 10:2025, API Top 10, ASVS L2 and ISO/IEC 27001:2022 (Part R), database standards (UUID, soft delete, audit trail), feature and UI/UX standards, project structure standard, `server-ops/`, `collaboration/`, expanded `reports-templates/` (monthly, audit, external packages, procurement), `testing/uat.md`, planning gate (`workflow/07`, feature spec), QA gate and Definition of Done (`testing/qa-gate.md`), API standards and logging/error standards, coding-standards consolidated into 14 files, Security Part S (AI/LLM and agent safety, OWASP LLM Top 10 2025), privacy-law mapping (`PRIVACY_LAW`), edge/CDN/DNS rules, performance budget, `BRANCH_MAP` for client repositories, daily reports, `tools/check.sh` workspace checker, `examples/`, MIT license, `referensi-data/` convention, root-is-never-a-repo rule with two `.gitignore` safety nets, a per-session placement guard and a staged-files check before every commit. Fixed v1 contradictions (documentation vs git, mutable flags in read-only files, operations docs inside code folders).
 - **v1.4.0** — Security overhaul, credential boundary rule, docs migration scenario.
 - **v1.3.0** — `ai-rules/` as the single immutable source; sample prompts.

@@ -2,7 +2,7 @@
 
 > **Type:** RULE (read-only for agents)
 > **Applies to:** every AI coding agent, CLI or IDE (Claude Code, Codex, Gemini CLI, Cursor, Copilot, OpenCode, Oh My Pi (omp), Windsurf, Cline, Aider and any other) working in a project that contains `ai-rules/`.
-> **Version:** 2.0.0
+> **Version:** 2.1.0
 
 This file is the contract between the **project owner** (the human) and any **AI agent**. The rules are not negotiable by the agent. When something here conflicts with your default behaviour, this file wins. When something here conflicts with an explicit instruction from the owner in the current conversation, the owner wins.
 
@@ -289,7 +289,7 @@ Details: `ai-rules/collaboration/README.md`.
 | Need | Read |
 |---|---|
 | Template → output mapping, scenarios | `ai-rules/README.md` |
-| Branches, commits, release, staging, modes, doc tiers, planning gate | `ai-rules/workflow/` |
+| Branches, commits, release, staging, modes, doc tiers, planning gate, stack upgrades | `ai-rules/workflow/` |
 | Clean code, structure, routes, DB, features, UI/UX, API, logging and errors | `ai-rules/coding-standards/` |
 | OWASP / ISO 27001 / LLM baseline, Parts A–S | `ai-rules/security/` |
 | Self-UAT, test accounts, browser validation, QA gate and Definition of Done | `ai-rules/testing/` |

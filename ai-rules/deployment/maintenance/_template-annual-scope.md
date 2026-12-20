@@ -30,7 +30,7 @@
 |---|---|---|---|---|---|
 | A | **Production backup (mandatory)** | full application and database backup | per `ai-rules/deployment/maintenance/backup-procedure.md` | backup set with checksums, stored locally and offsite | checksum match + restore test |
 | B | {e.g. Security updates} | {OS and runtime patches} | {staged, outside business hours} | {patched servers} | {versions before/after, health checks} |
-| C | {e.g. Framework upgrade} | {…} | {via repo + release SOP} | {release v…} | {test suite, UAT} |
+| C | {e.g. Framework upgrade} | {…} | {per `workflow/09-stack-upgrade.md` + release SOP} | {release v…} | {test suite, UAT} |
 | D | {…} | | | | |
 
 ## 4. Approach

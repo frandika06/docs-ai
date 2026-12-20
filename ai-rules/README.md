@@ -1,7 +1,7 @@
 # ai-rules/ — Rulebook for AI Vibe Coding
 
 > **Type:** GUIDE (read-only)
-> **Version:** 2.0.0
+> **Version:** 2.1.0
 > Copy this folder into a project root. Agents read it; they never edit it. Everything an agent produces goes to the output folders listed below.
 
 ## 1. How agents use this folder
@@ -24,6 +24,7 @@
 | 6 | **Docs migration** | existing unstructured docs | `backup/old-docs/`, all outputs | `migration/README.md` |
 | 7 | **Server operations** | managing servers, no code | `prod-docs/`, `reports/` | `server-ops/README.md` |
 | 8 | **Documents only** | reports, proposals, presentations | `reports/`, `planning/` | `reports-templates/README.md` |
+| 9 | **Stack upgrade** | framework, runtime or database version upgrade in place | `planning/features/`, task report | `workflow/09-stack-upgrade.md` |
 
 Every scenario starts by creating the root entry files (Section 3.1) and `dev-docs/ai/PROJECT_CONFIG.md` with the right `PROJECT_TYPE`.
 

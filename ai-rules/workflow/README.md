@@ -12,3 +12,4 @@
 | [06-documentation-sync.md](./06-documentation-sync.md) | after commits, features, releases; when docs grow |
 | [07-planning-gate.md](./07-planning-gate.md) | before writing code for any task; new feature, module, endpoint or integration |
 | [08-workspace-guard.md](./08-workspace-guard.md) | every session start; staged documentation files; adopting a project |
+| [09-stack-upgrade.md](./09-stack-upgrade.md) | upgrading a framework, runtime, database engine or major library in place |
