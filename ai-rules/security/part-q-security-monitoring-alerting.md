@@ -30,8 +30,8 @@ Rules:
 | Brute force | Failed logins above threshold per IP/account; lockout bursts |
 | Privilege | New Super Admin, role/permission changes, impersonation in production |
 | Data egress | Unusual export volume or frequency |
-| Availability | Health check down, 5xx rate spike, queue backlog, disk > 85 %, memory pressure |
-| Certificates and tokens | TLS certificate or access token expiring within 14 days |
+| Availability | Health check down, 5xx rate spike, queue backlog, disk > 80 % (warning) / > 90 % (critical), memory pressure — thresholds per `server-ops/monitoring.md` |
+| Certificates and tokens | TLS certificate or access token expiring: < 21 days warning, < 7 days critical |
 | Backups | Backup job failed or did not run (Part L) |
 | Integrity | Unexpected file changes in web roots, new system users, new cron entries, new SSH keys |
 | Vulnerabilities | New critical advisory for a component in use (Part J) |

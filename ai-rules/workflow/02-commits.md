@@ -56,4 +56,4 @@ security(upload): serve documents through authorised route
 
 ## 5. Commit ≠ push
 
-After committing, stop. Push only on the owner's instruction or when `AUTO_SYNC_DEV: true`.
+After committing, stop. Push only on the owner's instruction, or when `AUTO_SYNC_DEV: true` (development branch only).

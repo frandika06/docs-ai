@@ -7,7 +7,7 @@
 
 `| YYYY-MM-DD HH:MM | executor | app | task | status | report |`
 
-Status: `SUCCESS` · `PARTIAL` · `FAILED` · `ROLLED BACK` · `IN PROGRESS` (write this line when starting a long or risky task; update it when done).
+Status: `DONE` · `DONE, NOT VERIFIED` · `NOT DONE` · `ROLLED BACK` · `IN_PROGRESS` (write this line when starting a long or risky task; update it when done).
 
 ## Log
 

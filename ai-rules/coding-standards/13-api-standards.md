@@ -70,8 +70,7 @@ Errors use the codes in Section 4. `200` with `"success": false` in the body is 
 | 413 | `PAYLOAD_TOO_LARGE` | upload above `UPLOAD_MAX_MB` |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | |
 | 422 | `VALIDATION_FAILED` | field errors in `details` |
-| 423 | `ACCOUNT_LOCKED` | lockout per `LOGIN_LOCKOUT_SECONDS` |
-| 429 | `TOO_MANY_REQUESTS` | throttled; `Retry-After` header |
+| 429 | `TOO_MANY_REQUESTS` | throttled, including login lockout (`LOGIN_LOCKOUT_SECONDS`, `security/part-c`); `Retry-After` header; never reveal whether an account exists |
 | 500 | `SERVER_ERROR` | generic message only |
 | 503 | `SERVICE_UNAVAILABLE` | maintenance or dependency down; `Retry-After` when known |
 

@@ -77,4 +77,4 @@ Required states: loading (skeleton), empty (message + call to action), error (pl
 | Tablet / small laptop | 768–1024 px | {…} |
 | Desktop | > 1024 px | full layout |
 
-Every page is verified at mobile, 1024 px and desktop widths with zero console errors (`testing/README.md`).
+Every page is verified at mobile, 1024 px and desktop widths with zero console errors (`testing/uat.md` Section 5).

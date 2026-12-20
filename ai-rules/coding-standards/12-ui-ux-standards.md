@@ -64,7 +64,7 @@ Use a consistent spacing scale, type scale and colour tokens from the template; 
 ## 6. Responsive and verified
 
 1. Mobile-first: layouts work from 360 px width up.
-2. Every UI change is checked in a real browser at **mobile (~390 px), 1024 px and desktop (>= 1440 px)** before it is called done (see `testing/README.md`); screenshots go to `.artifacts/`.
+2. Every UI change is checked in a real browser at **mobile (~375 px), 1024 px and desktop (~1440 px)** before it is called done (see `testing/uat.md` Section 5); screenshots go to `.artifacts/`.
 3. **Zero console errors and warnings** (including CSP violations) on every changed page.
 4. Exported documents (PDF/Excel) are opened and checked, not just generated.
 

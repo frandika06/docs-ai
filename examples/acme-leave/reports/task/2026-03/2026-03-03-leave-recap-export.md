@@ -27,7 +27,7 @@ Added an Excel export of leave requests per month and department to the leave li
 - `app/Modules/Leave/Http/Controllers/LeaveRecapExportController.php` — new single-action controller
 - `app/Modules/Leave/Http/Requests/LeaveRecapExportRequest.php` — month and department validation
 - `app/Modules/Leave/Exports/LeaveRecapExport.php` — sheet layout, masking
-- `routes/modules/leave.php` — `leave.recap.export` route under the `leave.export` permission
+- `routes/modules/leave.php` — `leave.recap.export` route under the `leave.recap.export` permission
 - `resources/views/livewire/leave/index.blade.php` — export button and month picker
 - `tests/Feature/Leave/RecapExportTest.php`, `RecapExportAuthorisationTest.php` — 7 tests
 
@@ -39,7 +39,7 @@ File: `apps/app/Modules/Leave/Exports/LeaveRecapExport.php`
 
 After:
 ```php
-'national_id' => $user->can('leave.export-unmasked')
+'national_id' => $user->can('leave.recap.export-unmasked')
     ? $row->employee->national_id
     : Mask::nationalId($row->employee->national_id),
 ```

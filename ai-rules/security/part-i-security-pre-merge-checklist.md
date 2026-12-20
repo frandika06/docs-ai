@@ -3,7 +3,7 @@
 > **Type:** RULE (read-only)
 > **Read when:** before every push of `dev`, before every merge to `main` / release (`workflow/03-release-sop.md`), and at go-live.
 
-Mark each item ✅, ❌ or N/A in the task/release report. Any ❌ blocks the release unless the owner accepts the risk in writing (recorded in `KNOWN_ISSUES.md`).
+Mark each item `PASS`, `FAIL` or `n/a` (with reason) in the task/release report (`testing/qa-gate.md`). Any `FAIL` blocks the release unless the owner accepts the risk in writing (recorded in `KNOWN_ISSUES.md`).
 
 ## 1. Every push (diff-level)
 
@@ -40,7 +40,7 @@ Mark each item ✅, ❌ or N/A in the task/release report. Any ❌ blocks the re
 - [ ] Migrations reviewed, reversible or backed up; backup taken before deploy (Part L)
 
 **Verification**
-- [ ] Browser check of changed screens: **zero console errors** including CSP violations (`testing/README.md`)
+- [ ] Browser check of changed screens: **zero console errors** including CSP violations (`testing/uat.md` Section 5)
 - [ ] Dependency audit: no unaccepted critical/high findings (Part E)
 - [ ] Lock files committed and used for the build; SBOM generated and stored with the release report; release artifact checksum recorded (Part E §2)
 - [ ] SAST/lint with security rules pass

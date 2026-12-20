@@ -43,9 +43,8 @@ Values are tunable in `PROJECT_CONFIG.md`; the controls MUST NOT be removed.
 |---|---|
 | `optional` (default) | Users MAY enrol (TOTP or WebAuthn/passkeys preferred over SMS). **Admin roles in production MUST still use MFA** unless the identity provider enforces it (Part F). |
 | `required` | All users enrol at first login. |
-| `off` | Not allowed for admin roles in production. |
 
-Recovery codes: one-time, stored hashed. MFA reset by an admin is a sensitive operation (Part H).
+`off` is not a valid value. Recovery codes: one-time, stored hashed. MFA reset by an admin is a sensitive operation (Part H).
 
 ## 5. Sessions
 

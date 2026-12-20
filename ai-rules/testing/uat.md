@@ -16,9 +16,9 @@ Every batch that changes behaviour a user or API client can observe MUST be self
 | UI | browser validation (Section 5) |
 | API | real requests (curl / HTTP client / Postman collection in `dev-docs/postman/`), status codes, error format, throttling |
 
-Record results in the task report UAT table (`reports-templates/task-report-template.md`, Section 5). Any ❌: stop, fix, re-verify.
+Record results in the task report UAT table (`reports-templates/task-report-template.md`, Section 5). Any `FAIL`: stop, fix, re-verify.
 
-**"Passed" only with evidence** produced in this session: command output, response excerpt, screenshot path, test run summary. Otherwise write "not verified" and say why.
+**"Passed" only with evidence** produced in this session: command output, response excerpt, screenshot path, test run summary. Otherwise mark it `NOT TESTED` (or `BLOCKED`) and say why (`qa-gate.md`).
 
 ## 2. UAT per role
 
@@ -36,17 +36,7 @@ Authorisation bugs hide in the roles nobody tested. For any feature touching acc
 - The owner's personal accounts and real users' accounts MUST NOT be used for testing.
 - Test accounts use addresses/numbers controlled by the developer (or a mail sandbox). They are disabled or removed in production at go-live (`workflow/03-release-sop.md` Section 4).
 
-Template → `dev-docs/ai/TEST_ACCOUNTS.md`:
-
-~~~~markdown
-# Test Accounts — {Project Name}
-
-| Environment | Role | Login (username / email) | Password location | Notes |
-|---|---|---|---|---|
-| local | Super Admin | superadmin@example.test | `.env: SEED_SUPERADMIN_PASSWORD` | |
-| local | {Module Admin} | {…} | `.env: {KEY}` | scope: {module} |
-| staging | {Staff} | {…} | `prod-docs/credentials/staging-test-accounts.md` | |
-~~~~
+Template: `ai-rules/dev-docs-ai-templates/TEST_ACCOUNTS-template.md` → `dev-docs/ai/TEST_ACCOUNTS.md` (passwords only as `.env` key names `SEED_PASSWORD_{ROLE}` or a file in `prod-docs/credentials/`).
 
 ## 4. RBAC matrix
 
@@ -71,7 +61,7 @@ Use Playwright (or an equivalent headless browser) for every changed screen:
 
 | Check | Requirement |
 |---|---|
-| Viewports | mobile (~375 px), tablet/small laptop (1024 px), desktop (1366–1440 px) |
+| Viewports | mobile (~375 px), tablet/small laptop (1024 px), desktop (~1440 px) |
 | Console | **zero** errors (including CSP violations) and no failed network requests on load and on the tested interactions |
 | Layout | no horizontal overflow, no overlapping or clipped elements, readable tables (scroll or stacked on mobile) |
 | Flows | the success and failure cases from Section 1, per role from Section 2 |

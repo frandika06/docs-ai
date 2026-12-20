@@ -22,7 +22,7 @@ BRANCH_MAP:
     owner: client                # own | client
     production: master           # the branch that plays the role of main
     development: dev-agency      # the branch agents commit to (plays the role of dev)
-    other: [main-dprd]           # branches that exist but the agent must not touch
+    other: [main-{unit}]           # branches that exist but the agent must not touch
 ```
 
 Rules:
@@ -57,7 +57,7 @@ Rules for `flexible`:
 
 ## 3. Syncing
 
-- Pull/push only when the owner asks or `AUTO_SYNC_DEV: true`.
+- Pull/push only when the owner asks, or `AUTO_SYNC_DEV: true` (development branch only — never `main`, tags or releases).
 - Before syncing: working tree clean, tests pass.
 - Prefer `git pull --rebase` on your own unpublished commits; never rebase commits that others already pulled.
 - When several branches exist (e.g. `dev` plus a platform branch), keep them aligned on request: merge, do not cherry-pick piecemeal, and report what moved where.

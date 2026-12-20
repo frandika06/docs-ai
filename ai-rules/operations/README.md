@@ -14,7 +14,7 @@ A feature that needs server setup is not done until its operations material exis
 | Short DevOps entry point for that folder | `{apps}/deploy/README.md` | Yes |
 | Secret values | server `.env` / secret store; documented copies only in `prod-docs/credentials/` | No |
 
-The old location `{apps}/docs/operations/` is removed. If you find it in an existing repo, move configs/scripts to `{apps}/deploy/` and documentation to `prod-docs/docs/operations/`, in one commit, and note it in the report.
+The old location `{apps}/docs/operations/` is removed. If you find it in an existing repo, move configs/scripts to `{apps}/deploy/` and documentation to `prod-docs/docs/operations/`, after the owner approves the move (structure change, `AGENTS.md` Section 9), in one commit, and note it in the report.
 
 ### `{apps}/deploy/` layout
 
@@ -63,7 +63,7 @@ Fleet-level rules for backup, monitoring and hardening are in [server-ops/](../s
 | `AUTO_SETUP_OPERATIONS` | `SERVER_ACCESS` | Behaviour |
 |---|---|---|
 | `false` (default) | any | Agent writes `deploy/` files and the doc; the owner applies them. Give the exact commands. |
-| `true` | `maintenance` | Agent MAY apply on non-production and, after announcing, on production — following [server-ops/shared-host-rules.md](../server-ops/shared-host-rules.md) (backup, validate, apply to one target, verify). |
+| `true` | `maintenance` | Agent MAY apply on non-production and, after explicit owner approval for that operation, on production — following [server-ops/shared-host-rules.md](../server-ops/shared-host-rules.md) (backup, validate, apply to one target, verify). |
 | `true` | `none` / `read-only` | Treated as `false`. |
 
 Both flags live in `dev-docs/ai/PROJECT_CONFIG.md`.

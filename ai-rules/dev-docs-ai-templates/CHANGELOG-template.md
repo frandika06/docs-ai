@@ -4,7 +4,7 @@
 > Developer-facing changelog in [Keep a Changelog](https://keepachangelog.com/) style, plus the current version per repo and the next-version proposal (formerly `dev-docs/ai/VERSION.md`). Versions follow [SemVer 2.0.0](https://semver.org/). **The agent proposes the version from `[Unreleased]`; the owner confirms it.** Each release is an annotated tag `vX.Y.Z` on `main` (`workflow/01-git-branching.md`); the release steps are in `workflow/03-release-sop.md`.
 > Update (T2): add entries to `[Unreleased]` when a feature, fix or change is done. (T3) At release: write the proposal, get the number confirmed, rename `[Unreleased]` to `[X.Y.Z] — YYYY-MM-DD`, add a fresh `[Unreleased]`, update "Current version".
 > Archive: keep the current year here; at the start of a new year move older entries to `dev-docs/CHANGELOG-{YYYY}.md` and link it at the bottom.
-> A separate plain-language changelog for end users MAY be produced at release (T3); this file is for developers.
+> End users get a separate plain-language changelog, `reports/user-changelog.md`, updated at every release (T3); this file is for developers.
 
 ## Current version
 

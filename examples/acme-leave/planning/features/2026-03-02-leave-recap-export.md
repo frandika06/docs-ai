@@ -25,14 +25,14 @@ HR admins download one Excel file per month with every approved, rejected and ca
 | AC-1 | HR admin picks March 2026 and "All departments" → downloads `rekap-cuti-2026-03.xlsx` with one row per request of that month | success |
 | AC-2 | Month in the future → validation message, no file | failure |
 | AC-3 | Employee and supervisor roles do not see the button; direct URL returns 403 | authorisation |
-| AC-4 | National ID column is masked (`3171********0001`) unless the user has `leave.export-unmasked` | data |
+| AC-4 | National ID column is masked (`3171********0001`) unless the user has `leave.recap.export-unmasked` | data |
 | AC-5 | Each export writes an audit trail row `leave.recap.exported` with month and filter | data |
 
 ## 6. Routes
 
 | Method | Path | Name | Permission |
 |---|---|---|---|
-| GET | `/leave/recap/export` | `leave.recap.export` | `leave.export` |
+| GET | `/leave/recap/export` | `leave.recap.export` | `leave.recap.export` |
 
 ## 9. Test plan
 

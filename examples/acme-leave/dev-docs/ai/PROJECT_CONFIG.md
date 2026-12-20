@@ -70,7 +70,7 @@ PERF_JS_KB: 300
 | `UPLOAD_STORAGE` | `private` | `private` | |
 | `PII_FIELDS` | `[]` | `[national_id, phone, medical_note]` | |
 | `CORS_ORIGINS` | `[]` | `[]` | No external API clients |
-| `SEARCH_INDEXING` | `production-only` | `off` | Internal app, never indexed |
+| `SEARCH_INDEXING` | `production-only` | `never` | Internal app, never indexed |
 | `PRIVACY_LAW` | `{required}` | `[UU-PDP]` | |
 | `AI_FEATURES` | `off` | `off` | |
 
@@ -88,3 +88,5 @@ PERF_JS_KB: 300
 |---|---|---|---|---|
 | 2026-02-20 | `MFA` | `optional` → `required` | HR and medical data | owner |
 | 2026-02-20 | `AUDIT_RETENTION_DAYS` | `365` → `1825` | HR retention policy | owner |
+| 2026-02-20 | `UPLOAD_MAX_MB` | `10` → `5` | Only medical certificates are uploaded | owner |
+| 2026-02-20 | `SEARCH_INDEXING` | `production-only` → `never` | Internal application | owner |

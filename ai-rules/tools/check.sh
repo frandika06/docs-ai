@@ -167,10 +167,12 @@ check_freshness() {
   else
     warn "$state does not exist (create it from dev-docs-ai-templates/CURRENT_STATE-template.md)"
   fi
-  for f in dev-docs/ai/TASKS.md dev-docs/ai/KNOWN_ISSUES.md dev-docs/ai/CURRENT_STATE.md; do
+  # size limits: CURRENT_STATE <= 150 lines (workflow/06 §4); TASKS / KNOWN_ISSUES: heuristic 400
+  for spec in dev-docs/ai/CURRENT_STATE.md:150 dev-docs/ai/TASKS.md:400 dev-docs/ai/KNOWN_ISSUES.md:400; do
+    f=${spec%%:*}; max=${spec##*:}
     if [ -f "$f" ]; then
       n=$(wc -l < "$f" | tr -d ' ')
-      [ "$n" -gt 400 ] && warn "$f has $n lines — archive per workflow/06-documentation-sync.md"
+      [ "$n" -gt "$max" ] && warn "$f has $n lines (limit $max) — archive per workflow/06-documentation-sync.md"
     fi
   done
   return 0

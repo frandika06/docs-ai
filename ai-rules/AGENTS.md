@@ -99,7 +99,7 @@ project-root/                  <- NOT a git repo
 4. `referensi-data/`, `old_apps/` and any third-party system are **read-only**. Extract what you need into output folders.
 5. **Root `.gitignore` (first safety net).** You MUST create it from `ai-rules/project-root-templates/gitignore.template` in the first session, before any other output. If it already exists, add only the missing lines and never remove or overwrite the owner's lines. When you create a new non-code folder in the root, add it to this file in the same batch.
 6. **Code repo `.gitignore` (second safety net).** Each code repo's `.gitignore` MUST contain the block from `ai-rules/project-root-templates/code-repo-gitignore.template` (ai-rules outputs, owner input, agent folders, secrets, dumps) plus the framework's own build output. Add it when you create or first touch the repo, in a normal commit on `dev`.
-7. You MUST NOT run `git init` in the project root, and MUST NOT turn the root into a monorepo, even if asked casually. If the owner insists, state once that this breaks the ai-rules layout and that documentation and credentials could be pushed, then ask for explicit confirmation.
+7. You MUST NOT run `git init` in the project root, and MUST NOT turn the root into a monorepo, even if the owner asks. This rule is fixed: refuse, explain that documentation and credentials would end up in git, and offer the correct layout (code folders as separate repos).
 8. You MUST NOT create `ai-rules/`, any output folder, or any root entry file (`AGENTS.md`, `CLAUDE.md`) inside a code folder. If you find one there, follow the placement guard (Section 3.1).
 
 ---
@@ -109,7 +109,7 @@ project-root/                  <- NOT a git repo
 ### 2.1 Git and release
 
 1. You MUST NOT commit directly to `main`. `main` = production, `dev` = development. Client repos with other branch names are mapped in `BRANCH_MAP` (`workflow/01-git-branching.md` §1.1); never rename their branches.
-2. **Commit is not push.** You MAY commit locally on `dev` after each verified batch. You MUST NOT push, merge, tag, release or deploy unless the owner explicitly asks for that action. "Continue", "do it", "fix everything" are NOT release commands.
+2. **Commit is not push.** You MAY commit locally on `dev` after each verified batch. You MUST NOT push, merge, tag, release or deploy unless the owner explicitly asks for that action. "Continue", "do it", "fix everything" are NOT release commands. Only exception: with `AUTO_SYNC_DEV: true` in `PROJECT_CONFIG.md` you MAY pull and push the development branch — never `main`, tags or releases.
 3. You MUST NOT force-push `main` or `dev`.
 4. You MUST NOT create branches other than `dev` unless `BRANCH_POLICY` allows it or the owner asks (see `ai-rules/workflow/01-git-branching.md`).
 5. You MUST NOT add AI attribution anywhere: no `Co-Authored-By` for an AI, no "Generated with …" lines in commits, pull requests, tags or release notes. The author is the owner's git account only.
@@ -168,7 +168,7 @@ Run `bash ai-rules/tools/check.sh guard freshness holds` from the project root (
 Work from inside the code folder for the task (`cd apps`, `cd backend`, `cd frontend`) and run `git status` and `git branch --show-current`. No code repo: check `PROJECT_TYPE` in `PROJECT_CONFIG.md`.
 
 - The working tree MUST be clean before you start. If it is not, ask the owner whether to commit the pending work first (commit only, no push) or stash it.
-- If the current branch is `main`, switch to `dev` (`git switch dev`). Do not pull/push unless the owner asks or `STANDING_RULES.md` allows syncing.
+- If the current branch is `main`, switch to `dev` (`git switch dev`). Do not pull/push unless the owner asks or `AUTO_SYNC_DEV: true`.
 
 ---
 
@@ -205,8 +205,8 @@ Documentation is a side effect of work, not an optional extra. Keep it light eno
 | Tier | When | Files |
 |---|---|---|
 | **T1** | Every commit | `dev-docs/ai/commit-logs/YYYY-MM-DD.md` (append: hash, repo, summary), `CURRENT_STATE.md`, `TASKS.md` |
-| **T2** | Feature / module change done | `dev-docs/modules/{module}/`, `MODULE_MAP.md`, `dev-docs/CHANGELOG.md` `[Unreleased]`, `KNOWN_ISSUES.md`, `TECHNICAL_DEBT.md`, `decisions/` (ADR) when an architectural choice was made, `planning/` when scope changed |
-| **T3** | Release | `CHANGELOG.md` (version closed, current version updated), `FINAL_SYSTEM_HANDOVER.md`, repo `README.md`, `reports/user-changelog.md`, task report in `reports/task/YYYY-MM/` |
+| **T2** | Feature / module change done | `dev-docs/modules/{module}/`, `MODULE_MAP.md`, `dev-docs/CHANGELOG.md` `[Unreleased]`, `KNOWN_ISSUES.md`, `TECHNICAL_DEBT.md`, `decisions/` (ADR) when an architectural choice was made, `planning/` when scope changed, task report in `reports/task/YYYY-MM/` (`reports-templates/task-report-rules.md`) |
+| **T3** | Release | `CHANGELOG.md` (version closed, current version updated), `FINAL_SYSTEM_HANDOVER.md`, repo `README.md`, `reports/user-changelog.md`, release report in `reports/task/YYYY-MM/` |
 
 If nothing in a tier needed changing, say so in one line in the closing report. Archive rules (anti-monster) are in `ai-rules/workflow/06-documentation-sync.md`.
 
@@ -291,7 +291,7 @@ Details: `ai-rules/collaboration/README.md`.
 | Template → output mapping, scenarios | `ai-rules/README.md` |
 | Branches, commits, release, staging, modes, doc tiers, planning gate | `ai-rules/workflow/` |
 | Clean code, structure, routes, DB, features, UI/UX, API, logging and errors | `ai-rules/coding-standards/` |
-| OWASP / ISO 27001 baseline, Parts A–R | `ai-rules/security/` |
+| OWASP / ISO 27001 / LLM baseline, Parts A–S | `ai-rules/security/` |
 | Self-UAT, test accounts, browser validation, QA gate and Definition of Done | `ai-rules/testing/` |
 | Workspace checker (placement, staged files, secrets, placeholders, doc freshness) | `ai-rules/tools/` |
 | AI/LLM features, prompt injection, package verification | `ai-rules/security/part-s-ai-llm-security.md` |

@@ -43,6 +43,6 @@ Project-specific deviations are allowed only through `dev-docs/ai/STANDING_RULES
 ## Related sections outside this folder
 
 - Security baseline: `ai-rules/security/README.md`
-- Self-UAT and browser verification: `ai-rules/testing/README.md`
+- Self-UAT and browser verification: `ai-rules/testing/uat.md` (Section 5: browser validation); QA gate: `ai-rules/testing/qa-gate.md`
 - Commits and branches: `ai-rules/workflow/02-commits.md`, `ai-rules/workflow/01-git-branching.md`
 - Documentation tiers: `ai-rules/workflow/06-documentation-sync.md`

@@ -38,7 +38,7 @@ Rules for both modes:
 1. `'unsafe-eval'` MUST NOT appear in production. If a library needs it, replace the library or use its CSP-safe build (ask first).
 2. `default-src 'self'`; `object-src 'none'`; `base-uri 'self'`; `form-action 'self'`; `frame-ancestors 'none'` (or `'self'`).
 3. Every external origin is listed explicitly — never `https:` or `*` in `script-src`/`connect-src`.
-4. A CSP that breaks the UI is a bug. Verify every changed screen in a real browser: **zero CSP violations and zero console errors** (`testing/README.md`).
+4. A CSP that breaks the UI is a bug. Verify every changed screen in a real browser: **zero CSP violations and zero console errors** (`testing/uat.md` Section 5).
 5. Roll out new policies with `Content-Security-Policy-Report-Only` first on staging, then enforce.
 6. Inline event handlers (`onclick="..."`) and `javascript:` URLs are not allowed in new code; move them into script files.
 

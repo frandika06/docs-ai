@@ -73,4 +73,4 @@ Tunable values live in `dev-docs/ai/PROJECT_CONFIG.md` Section 4 (template: `ai-
 | [R](./part-r-standards-mapping.md) | Standards mapping (OWASP, ASVS, ISO 27001, LLM Top 10) | Audits, compliance questions, security readiness reports |
 | [S](./part-s-ai-llm-security.md) | AI / LLM features and agent safety (prompt injection, output handling, excessive agency, cost limits, slopsquatting) | Any AI feature; adding packages; reading untrusted content |
 
-Related: `coding-standards/10-database-standards.md` (UUID, soft delete, audit tables), `testing/README.md` (self-UAT, console errors), `server-ops/README.md` (server hardening, CVE playbook), `reports-templates/README.md` (audit and security readiness reports).
+Related: `coding-standards/10-database-standards.md` (UUID, soft delete, audit tables), `testing/uat.md` (self-UAT, browser and console checks), `server-ops/README.md` (server hardening, CVE playbook), `reports-templates/README.md` (audit and security readiness reports).

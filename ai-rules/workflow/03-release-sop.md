@@ -12,7 +12,7 @@ A **release** = `dev` (or `hotfix/*`) → `main` → tag → deploy → verify �
 - [ ] No other agent or job is deploying or migrating the same app right now
 - [ ] Working tree clean, `dev` up to date
 - [ ] Full test suite passes (`TEST_CMD`), lint passes, build passes
-- [ ] Browser check of changed screens: zero console errors (see `testing/README.md`)
+- [ ] Browser check of changed screens: zero console errors (see `testing/uat.md` Section 5)
 - [ ] Security pre-merge checklist passed (`security/part-i-security-pre-merge-checklist.md`)
 - [ ] No secrets or personal data in the release diff; `bash ai-rules/tools/check.sh` has no `FAIL` (no `TODO-DATA` in anything released)
 - [ ] Migrations reviewed: reversible, safe for existing data (`coding-standards/10-database-standards.md`)
@@ -24,7 +24,7 @@ A **release** = `dev` (or `hotfix/*`) → `main` → tag → deploy → verify �
 2. **Version and merge**: close `[Unreleased]` in `dev-docs/CHANGELOG.md` as `[X.Y.Z] — YYYY-MM-DD` (bump rules in that file), then merge and tag per `workflow/01-git-branching.md` Section 4.
 3. **Push** (owner command already given).
 4. **Deploy** with the method documented in `prod-docs/docs/operations/deployment.md`:
-   - `git pull` on the server (deploy key, read-only), or
+   - fetch tags and check out the release tag `v{X.Y.Z}` on the server (deploy key, read-only; `deployment/README.md` method A), or
    - release artifact (`git archive` / bundle / tarball) copied over SSH with checksum verification, or
    - container image tag rollout (`docker compose pull && up -d` for that service only).
 5. **Post-deploy tasks**: migrations (`--force` only in this step), cache rebuild, queue worker restart, config reload (`nginx -t` before reload).

@@ -58,8 +58,7 @@
 | 404 | `NOT_FOUND` | resource does not exist or is soft-deleted |
 | 409 | `CONFLICT` | state conflict, duplicate |
 | 422 | `VALIDATION_FAILED` | validation errors in `details` |
-| 423 | `ACCOUNT_LOCKED` | lockout per `LOGIN_LOCKOUT_SECONDS` |
-| 429 | `TOO_MANY_REQUESTS` | throttled |
+| 429 | `TOO_MANY_REQUESTS` | throttled, including login lockout (`Retry-After`) |
 | 500 | `SERVER_ERROR` | generic message only; no stack traces, SQL or paths |
 
 ## 3. Endpoints

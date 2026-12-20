@@ -33,11 +33,10 @@ LOCAL_DB_ENGINE: "{must match production, e.g. mariadb 11}"
 
 ```yaml
 BRANCH_MAP: {}                  # only for repos whose branches are not dev/main (client repos), see workflow/01 §1.1
-                                # e.g. { apps: { owner: client, production: master, development: dev-agency, other: [main-dprd] } }
+                                # e.g. { apps: { owner: client, production: master, development: dev-agency, other: [main-{unit}] } }
 BRANCH_POLICY: strict           # strict: only dev + main (+ hotfix/* on owner request)
                                 # flexible: feature/*, fix/*, release/* allowed (see workflow/01)
-COMMIT_ATTRIBUTION: owner-only  # fixed: no AI co-author lines anywhere
-DOCS_TIER_MIN: T1               # minimum doc tier per commit (T1 recommended)
+COMMIT_ATTRIBUTION: owner-only  # fixed, cannot be changed: no AI co-author lines anywhere (AGENTS.md §2.1)
 AUTO_SYNC_DEV: false            # true: agent may pull/push dev without asking each time
 RELEASE_FREEZE: []              # windows when releases are forbidden, e.g. ["Mon-Fri 07:00-16:00", "2026-06-01..2026-06-14 exams"]
 MAINTENANCE_ACTIVE: false       # true: maintenance scope in reports/maintenance/ is active
@@ -77,7 +76,7 @@ PERF_JS_KB: 300                 # initial JS per page, compressed
 | `UPLOAD_STORAGE` | `private` | | files served via authorised routes |
 | `PII_FIELDS` | `[]` | | e.g. `[national_id, phone, address]` — masked in UI/exports unless permitted |
 | `CORS_ORIGINS` | `[]` | | explicit list, never `*` with credentials |
-| `SEARCH_INDEXING` | `production-only` | | staging/dev always `noindex` |
+| `SEARCH_INDEXING` | `production-only` | | `production-only` or `never` (internal apps); staging/dev always `noindex` |
 | `PRIVACY_LAW` | `{required}` | | ask the owner at setup; e.g. `[UU-PDP]`, `[GDPR]`, `[UU-PDP, GDPR]` — breach deadlines and rights in `security/part-k` §7 |
 | `AI_FEATURES` | `off` | | `on` when the app calls an LLM/AI API — then `security/part-s` applies in full |
 | `AI_PROVIDERS` | `[]` | | allow-list, e.g. `[anthropic]`; new provider = owner approval |

@@ -127,7 +127,7 @@ Source: [genai.owasp.org/llm-top-10](https://genai.owasp.org/llm-top-10/). Appli
 
 ## 7. Using this mapping in reports
 
-For a security readiness or assessment report: list each standard item, the Part, the evidence (test, config, screenshot path) and the status (✅ / ❌ / N/A). Findings from a gray-box self-assessment (Part E §5) reference the category IDs above.
+For a security readiness or assessment report: list each standard item, the Part, the evidence (test, config, screenshot path) and the status (`PASS` / `FAIL` / `n/a`, per `testing/qa-gate.md`). Findings from a gray-box self-assessment (Part E §5) reference the category IDs above.
 
 ---
 Back to [Security Baseline](./README.md)

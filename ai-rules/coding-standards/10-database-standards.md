@@ -83,7 +83,7 @@ class Employee(models.Model):
    - Validation rules MUST ignore trashed rows (`Rule::unique('employees')->withoutTrashed()`).
 4. **Restore flow:** admins (permission `{module}.{resource}.restore`) can list deleted records ("Trash" filter), restore them, and see who deleted them and when. Restore re-checks uniqueness and parent existence.
 5. **Cascade:** deleting a parent soft-deletes or blocks dependent children explicitly; never leave orphans visible.
-6. **Hard delete** is allowed only via (a) a scheduled **retention job** for records past their retention period, or (b) a documented **privacy erasure** request (see `security/part-k-data-protection-privacy.md`). Both write an audit entry. Never from a normal UI button.
+6. **Hard delete** is allowed only via (a) a scheduled **retention job** for records past their retention period, (b) a documented **privacy erasure** request (see `security/part-k-data-protection-privacy.md`), or (c) an **explicit owner instruction** naming the specific records, after a backup. Each writes an audit entry. Never from a normal UI button.
 7. Technical tables (sessions, cache, jobs, tokens, logs) do not need soft delete.
 
 ## 3. Audit columns (every table)

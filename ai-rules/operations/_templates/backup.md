@@ -20,6 +20,7 @@ set -euo pipefail
 APP_DIR="${APP_DIR:-/opt/{app}}"
 BACKUP_DIR="${BACKUP_DIR:-/srv/backup/{app}}"
 RETENTION_DAYS="${RETENTION_DAYS:-7}"
+WEEKLY_RETENTION_DAYS="${WEEKLY_RETENTION_DAYS:-28}"
 set -a; . "$APP_DIR/shared/.env"; set +a          # DB_HOST, DB_DATABASE, DB_USERNAME, DB_PASSWORD, BACKUP_REMOTE (optional)
 
 TS="$(date +%Y%m%d-%H%M)"
@@ -45,8 +46,13 @@ if [ -n "${BACKUP_REMOTE:-}" ]; then
   rclone copy "$BACKUP_DIR" "$BACKUP_REMOTE" --include "{app}_*_$TS.*"
 fi
 
-# --- retention (layer 1) ---
-find "$BACKUP_DIR" -name "{app}_*" -type f -mtime +"$RETENTION_DAYS" -delete
+# --- retention (layer 1: 7 daily + 4 weekly, server-ops/backup-strategy.md) ---
+if [ "$(date +%u)" = "7" ]; then                     # Sunday: keep a weekly copy
+  mkdir -p "$BACKUP_DIR/weekly"
+  cp "$BACKUP_DIR"/{app}_*_"$TS".* "$BACKUP_DIR/weekly/"
+fi
+find "$BACKUP_DIR" -maxdepth 1 -name "{app}_*" -type f -mtime +"$RETENTION_DAYS" -delete
+find "$BACKUP_DIR/weekly" -name "{app}_*" -type f -mtime +"$WEEKLY_RETENTION_DAYS" -delete 2>/dev/null || true
 
 echo "$(date -Is) OK $(du -ch "$BACKUP_DIR"/{app}_*_"$TS".* | tail -1)" >> "$BACKUP_DIR/backup-status.log"
 ```

@@ -24,7 +24,7 @@
 | Header | `Authorization: Bearer {token}` |
 | Token lifetime | {…}; on `401`, obtain a new token |
 | Credentials | requested from {role/channel}; test accounts per role for staging |
-| Lockout | after `{LOGIN_MAX_ATTEMPTS}` failed attempts for `{LOGIN_LOCKOUT_SECONDS}` s (`423`) |
+| Lockout | after `{LOGIN_MAX_ATTEMPTS}` failed attempts for `{LOGIN_LOCKOUT_SECONDS}` s (`429` with `Retry-After`) |
 
 ```bash
 curl -X POST "{base_url}/api/v1/auth/login" \
@@ -49,8 +49,7 @@ curl -X POST "{base_url}/api/v1/auth/login" \
 | 403 | not allowed |
 | 404 | not found |
 | 422 | validation failed (`details` per field) |
-| 423 | account locked |
-| 429 | rate limited — wait for `Retry-After` |
+| 429 | rate limited or login locked — wait for `Retry-After` |
 | 500 | server error (generic message) |
 
 ## 5. Endpoints

@@ -29,8 +29,8 @@ Leave longer than 3 days needs approval from the supervisor **and** the departme
 
 | Role | Can | New permission |
 |---|---|---|
-| Supervisor | approve/reject level 1 | `leave.approve.level1` |
-| Department head | approve/reject level 2 | `leave.approve.level2` |
+| Supervisor | approve/reject level 1 | `leave.approvals.approve-level1` |
+| Department head | approve/reject level 2 | `leave.approvals.approve-level2` |
 | HR admin | configure rules, view all | `leave.approval-rules.manage` |
 
 ## 4. Acceptance criteria

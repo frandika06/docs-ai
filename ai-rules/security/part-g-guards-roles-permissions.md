@@ -13,7 +13,7 @@ Changing core auth/roles/permissions requires owner approval (`AGENTS.md` 2.2).
 4. **Object level**: verify the user may access *this* record (ownership, unit/department scope, tenant). Filter in the query, not after loading (OWASP API1, IDOR).
 5. **Property level**: users may read/write only permitted fields (OWASP API3); use explicit resources/DTOs.
 6. **Function level**: admin functions live under separate, permission-guarded route groups (OWASP API5).
-7. Permission names follow `{module}.{action}` (e.g. `employee.view`, `employee.export`). New modules define their permissions in a seeder and in the matrix (Section 5).
+7. Permission names follow `{module}.{resource}.{action}` (e.g. `hr.employees.view`, `hr.employees.export`); a module with a single resource MAY use `{module}.{action}` (e.g. `leave.export`), consistently within that module. New modules define their permissions in a seeder and in the matrix (Section 5).
 8. Permission caches are invalidated on any role/permission change.
 9. Users with no permission for a module see a locked/"no access" state, never partial data.
 

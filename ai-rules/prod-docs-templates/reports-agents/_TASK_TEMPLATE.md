@@ -12,7 +12,7 @@
 | Requested by | {owner — quote of the instruction, short} |
 | Approval | {not needed / "approved {operation}" by {name} at {time}} |
 | Type | change · deploy · incident · investigation · maintenance · cve |
-| Status | SUCCESS · PARTIAL · FAILED · ROLLED BACK |
+| Status | DONE · DONE, NOT VERIFIED · NOT DONE · ROLLED BACK |
 
 ## 1. Background and goal
 

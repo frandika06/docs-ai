@@ -16,7 +16,7 @@ Database schema details (UUID keys, soft-delete columns, audit tables, indexes) 
 | Password / MFA reset by admin | Permission + audit + notify the user |
 | Impersonation | Part G Section 4 |
 | System configuration change | Super Admin + audit (old/new value, secrets masked) |
-| Restore / force delete | Super Admin + audit; force delete only via retention jobs or explicit owner instruction |
+| Restore / force delete | Super Admin + audit; force delete only in the cases listed in `coding-standards/10-database-standards.md` Section 2 |
 
 State-changing actions MUST NOT use GET. All forms carry CSRF protection (or use SameSite cookies + token for SPAs).
 
@@ -59,8 +59,8 @@ Rules:
 ## 3. Soft delete (`SOFT_DELETE`)
 
 - Business entities are soft-deleted (`deleted_at`, `deleted_by`); default queries exclude them.
-- Unique constraints account for soft-deleted rows (e.g. composite with `deleted_at` or partial indexes).
-- Restore is a permissioned, audited action. Hard delete happens only through retention/privacy jobs (Part K) or explicit owner instruction.
+- Unique constraints account for soft-deleted rows with a partial index or generated column, as specified in `coding-standards/10-database-standards.md` Section 2 (a plain composite with `deleted_at` does not work).
+- Restore is a permissioned, audited action. Hard delete happens only in the cases listed in `coding-standards/10-database-standards.md` Section 2 (retention job, privacy erasure, or an explicit owner instruction for specific records).
 - Pure technical tables (cache, sessions, jobs, pivot tables without business meaning) MAY hard delete.
 
 ## 4. Framework examples

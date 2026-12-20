@@ -61,7 +61,10 @@ Every scenario starts by creating the root entry files (Section 3.1) and `dev-do
 | `dev-docs/CHANGELOG.md` (incl. current version and next-version proposal) | `dev-docs-ai-templates/CHANGELOG-template.md` |
 | `dev-docs/architecture/*.md` (incl. `auth-and-access.md`) | `architecture-templates/*.md` |
 | `dev-docs/modules/{module}/*.md` (incl. `permissions.md`) | `modules-template/_template/*.md` |
+| `dev-docs/modules/README.md` (module index) | `modules-template/README.md` |
+| `dev-docs/modules/{module}/rbac-matrix.md` | `testing/uat.md` Section 4 |
 | `dev-docs/integrations/{service}.md` | `integrations/_template.md` |
+| `dev-docs/integrations/README.md` (integration index) | `integrations/README.md` |
 | `dev-docs/decisions/NNN-{title}.md` | `decisions/001-architecture.md` |
 | `dev-docs/postman/*` | `postman/*` (only when external developers consume the API) |
 | `dev-docs/messages/*.md` | `collaboration/messages.md` |
@@ -76,6 +79,7 @@ Every scenario starts by creating the root entry files (Section 3.1) and `dev-do
 | `planning/requests-log.md`, `planning/decisions-log.md` | `planning-templates/requests-log.md`, `decisions-log.md` |
 | `planning/meetings/YYYY-MM-DD-{topic}.md` | `planning-templates/meeting-notes.md` |
 | `planning/features/YYYY-MM-DD-{slug}.md` | `planning-templates/feature-spec.md` |
+| `planning/PRE_DEVELOPMENT_CHECKLIST.md` | `planning-templates/PRE_DEVELOPMENT_CHECKLIST_TEMPLATE.md` |
 
 ### 3.4 Other outputs
 
@@ -88,6 +92,7 @@ Every scenario starts by creating the root entry files (Section 3.1) and `dev-do
 | `reports/monthly/YYYY-MM/*` + `reports/monthly/README.md` | `reports-templates/monthly-report-template.md`, `monthly-conversion-readme-template.md` |
 | `reports/daily/YYYY-MM/YYYY-MM-DD.md` | `reports-templates/daily-report-template.md` |
 | `reports/audit/*` | `reports-templates/audit-report-template.md` |
+| `reports/audit/YYYY-MM-DD-load-test.md` | `testing/uat.md` Section 7 |
 | `reports/maintenance/{YYYY}/*` | `deployment/maintenance/_template-annual-scope.md`, `_template-scope-report.md` |
 | `prod-docs/docs/operations/ssh-access.md` | `deployment/ssh-access.md` |
 | `prod-docs/docs/operations/edge-and-dns.md` | `deployment/edge-and-dns.md` (Section 7) |

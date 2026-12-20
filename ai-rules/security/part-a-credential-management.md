@@ -18,7 +18,7 @@ Rules:
 2. Every new key MUST be added to `.env.example` with an empty value or placeholder in the same batch.
 3. Each code repo's `.gitignore` MUST exclude `.env`, `.env.*` (except `.env.example`), `*.pem`, `*.key`, `*.p12`, `*.pfx`, `credentials*.json`, `service-account*.json`, database dumps, and every documentation folder (the block in `ai-rules/project-root-templates/code-repo-gitignore.template`). `prod-docs/credentials/` must never end up inside a code repo.
 4. Production, staging and local MUST use different secrets. Never reuse a production secret elsewhere.
-5. Default/seed passwords come from `.env` (e.g. `SEED_ADMIN_PASSWORD`) and MUST be rotated at go-live.
+5. Default/seed passwords come from `.env` (e.g. `SEED_PASSWORD_SUPERADMIN`, see `dev-docs-ai-templates/TEST_ACCOUNTS-template.md`) and MUST be rotated at go-live.
 6. Server addresses and usernames are not secrets but are sensitive: keep them out of code repos; document them in `prod-docs/`.
 
 ## 2. Secrets in conversation and tooling

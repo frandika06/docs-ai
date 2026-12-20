@@ -10,7 +10,7 @@ Related: [messages.md](./messages.md) (message protocol), [integration-guide-tem
 | Rule | Detail |
 |---|---|
 | Check before you start | `git status`, `git log -5` in each repo, `dev-docs/ai/CURRENT_STATE.md`, `TASKS.md` and open messages in `dev-docs/messages/`. Uncommitted changes you did not make belong to someone else: do not commit, revert, stash or format them; ask the owner |
-| Claim your work | Mark the task `IN PROGRESS ({agent/session label}, {YYYY-MM-DD})` in `TASKS.md` before starting; release the claim when done or abandoned |
+| Claim your work | Mark the task `IN_PROGRESS ({agent/session label}, {YYYY-MM-DD})` in `TASKS.md` before starting; release the claim when done or abandoned |
 | Stay in your lane | Touch only files your task needs. Do not "tidy up" another agent's in-progress work |
 | Services | MUST NOT stop, restart or redeploy services, workers, databases or containers you did not start |
 | Deploy lock | MUST NOT deploy, run migrations or restart production/staging while another agent is working on the same app. Check `CURRENT_STATE.md` / messages; when unsure, ask the owner |
