@@ -7,7 +7,7 @@ AI coding agents are fast, but left on their own they skip planning, forget test
 [![GitHub stars](https://img.shields.io/github/stars/frandika06/docs-ai?style=flat)](https://github.com/frandika06/docs-ai/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/frandika06/docs-ai?style=flat)](https://github.com/frandika06/docs-ai/network/members)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
-![Version](https://img.shields.io/badge/version-2.2.0-green.svg)
+![Version](https://img.shields.io/badge/version-2.3.0-green.svg)
 ![Works with](https://img.shields.io/badge/works%20with-any%20AI%20coding%20agent%20(AGENTS.md)-purple.svg)
 
 > **Language:** [English](#english) · [Bahasa Indonesia](#bahasa-indonesia)
@@ -234,6 +234,7 @@ Versi v1.4.0 (berbahasa Indonesia) tetap tersedia di [tag `v1.4.0`](https://gith
 
 ## Changelog
 
+- **v2.3.0** — Versioned modules (`modules-template/README.md`): optional SemVer per module for modules procured or reported separately, or that replaced a standalone app; module changelog template mapped to app releases; release SOP steps; numbering continues from the predecessor app (1.x → 2.0.0); public landing page and old-domain redirect for merged apps.
 - **v2.2.0** — Payment-stage documents (`reports-templates/procurement/progress-reports.md`): inception, interim and final reports and the operational manual, with progress measured on the provider's own work, schedules in implementation weeks, wording for documents read by auditors (true, evidenced, neutral, in scope) and internal client-confirmation notes. Gates now read exit status instead of piped output (`testing/qa-gate.md` §6), and destructive local database commands must verify the resolved database first (`testing/README.md` §3).
 - **v2.1.0** — New scenario 9, Stack upgrade (`workflow/09-stack-upgrade.md`): in-place framework, runtime and database upgrades planned one major version per step, with official upgrade guides, a test baseline, one commit per step and a rollback point.
 - **v2.0.0** — Rulebook rewritten in English; bilingual README. New: project root templates, `PROJECT_CONFIG` and `STANDING_RULES`, `workflow/` (branching, commits without AI attribution, release SOP, staging, working modes, documentation tiers), security baseline mapped to OWASP Top 10:2025, API Top 10, ASVS L2 and ISO/IEC 27001:2022 (Part R), database standards (UUID, soft delete, audit trail), feature and UI/UX standards, project structure standard, `server-ops/`, `collaboration/`, expanded `reports-templates/` (monthly, audit, external packages, procurement), `testing/uat.md`, planning gate (`workflow/07`, feature spec), QA gate and Definition of Done (`testing/qa-gate.md`), API standards and logging/error standards, coding-standards consolidated into 14 files, Security Part S (AI/LLM and agent safety, OWASP LLM Top 10 2025), privacy-law mapping (`PRIVACY_LAW`), edge/CDN/DNS rules, performance budget, `BRANCH_MAP` for client repositories, daily reports, `tools/check.sh` workspace checker, `examples/`, MIT license, `referensi-data/` convention, root-is-never-a-repo rule with two `.gitignore` safety nets, a per-session placement guard and a staged-files check before every commit. Fixed v1 contradictions (documentation vs git, mutable flags in read-only files, operations docs inside code folders).
