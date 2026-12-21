@@ -38,6 +38,8 @@ Minimum per feature: success path, validation failure, unauthorised role (403), 
 1. **Same engine as production.** Tests run on the same database engine and major version as production (`LOCAL_DB_ENGINE`). Do not substitute SQLite for MariaDB/MySQL/PostgreSQL: it hides real behaviour (UUID types, JSON, collation, constraints).
 2. **Separate test database**, e.g. `{app}_test`, configured in the test environment file (`.env.testing`, `phpunit.xml`, `pytest.ini`, test config). Never point tests at the local development database.
 3. **Never wipe local real data.** Before running anything that migrates fresh, truncates or refreshes the database (`RefreshDatabase`, `migrate:fresh`, `flush`, `reset`), confirm the target database name is the test database. If the local dev database holds data the owner imported (copies, reference data), treat it as precious: back it up to `backup/` before any destructive local operation, and ask first.
+   - An environment flag is not proof. Flags such as `--env=testing` or `APP_ENV` silently fall back to `.env`, and so to the dev database, when the test environment file does not exist. Print the resolved database name with the same command and environment first, or set the database name inline for that command.
+   - Cleanup, sync or comparison scripts that match IDs (`DELETE … WHERE id NOT IN (…)`) MUST be re-read after any ID or schema change, e.g. integer to UUID. Run them in a transaction, after a full dump of the database they touch.
 4. Seeders/factories generate fake data only. No real personal data in fixtures.
 5. Use only this project's databases on a shared database server (`collaboration/README.md`).
 

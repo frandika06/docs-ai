@@ -98,3 +98,9 @@ End with the task status from Section 1: `DONE`, `DONE, NOT VERIFIED` (list the 
 1. `FAIL`: stop, fix, re-run the failed check and the tests of the touched modules. Do not commit a known failure to `dev` unless the owner agrees; if so, the commit body says what fails.
 2. `BLOCKED`: say what is needed to unblock (access, data, service) and who can provide it.
 3. Three fix attempts without progress on the same failure: stop, report what was tried, and propose options instead of continuing to guess.
+4. **Gates read the exit status of the check itself.** Never chain `test-cmd | grep "Tests:" && git push` or `check.sh | tail -1 && git commit`. A pipeline returns the status of its last command, so a failing run still continues. Capture the status, then act only when it is zero:
+   ```bash
+   out="$(bash ai-rules/tools/check.sh staged secrets)"; rc=$?; echo "$out" | tail -3
+   [ "$rc" -eq 0 ] && git commit -m "..."
+   ```
+   The same applies to `TEST_CMD` before a push or release. In zsh, do not name the variable `status`: it is read-only. A false positive is fixed by changing the code or test so the pattern no longer matches. It is never fixed by bypassing the gate.

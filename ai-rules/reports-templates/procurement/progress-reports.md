@@ -33,7 +33,9 @@ reports/procurement/
 
 1. Each document is delivered as **DOCX and PDF with identical content**.
 2. Order: cover → table of contents → list of tables → list of figures (roman page numbers) → chapters (arabic page numbers) → back cover.
-3. **No approval page, foreword, attachments section or fill-in markers**, unless the buyer's template requires them. Pages that need officials' names, ID numbers or signatures block direct delivery. If the template requires them, the owner supplies the names (`../README.md` Section 3.3).
+3. **No approval page, foreword, attachments section or fill-in markers**, unless the buyer's template requires them. The documents must be ready to send without anyone completing them.
+   - Pages that need officials' names, ID numbers or signatures block direct delivery. If the template requires them, the owner supplies the names (`../README.md` Section 3.3).
+   - Data the provider does not hold (contract number, officials' names) is written in general terms ("per the contract") or taken from the application. It is never left as a blank or a marker.
 4. Chapters I–IV are shared by the three reports: introduction, methodology, system overview, work plan. From Chapter V:
    - Inception: decisions needed from the client, then closing.
    - Interim: progress, then closing.
@@ -47,9 +49,17 @@ reports/procurement/
 
 1. Progress is **measured, not chosen**. Derive each component's percentage from the plan: acceptance criteria met, tasks done (`dev-docs/ai/TASKS.md`), task reports. Record the calculation in `working/`.
 2. **Interim:** a per-component table with an average row. Remaining work is phrased neutrally ("scheduled for the next stage").
-3. **Final:** every component at 100 % with a 100 % average row, and no "not yet" rows. This is only written when it is true: all acceptance criteria of the engagement are met and the release is ready (`ai-rules/testing/qa-gate.md`).
-4. Activities that belong to the client after delivery (UAT with real data, production installation, handover) are described as the usage stage, without dates and without claiming they already happened.
-5. **If the measured figure does not support the stage** (interim below the cumulative payment stage, final below 100 %), stop and tell the owner with the figures. Never adjust a number to fit the stage. The owner decides: finish the work first, postpone the report, or settle a contract change with the client.
+3. **Measure the provider's work.** A component's percentage covers what the provider must deliver:
+   - development;
+   - internal testing, including UAT per role by the team;
+   - documentation and the manual;
+   - a release ready to install.
+
+   Steps that need the client do not lower it. These include acceptance testing with real data, production installation on the client's server or after the client's permission, training on the client's schedule, and the handover certificate (BAST).
+4. **Final:** every component at 100 % with a 100 % average row and no "not yet" rows. Write this when the provider's work is complete per point 3: acceptance criteria met and the release passes `ai-rules/testing/qa-gate.md`.
+   - Client steps are described as the **handover stage**, without dates and without claiming they already happened ("the application is ready to be installed on the production server").
+   - Open client decisions are written as what they are, e.g. "can be adjusted by the client through the settings menu, without program changes".
+5. **If the provider's own work is not finished** (interim below the cumulative payment stage, final with provider work outstanding), stop and tell the owner with the figures. Never adjust a number to fit the stage. The owner decides: finish the work first, postpone the report, or settle a contract change with the client.
 
 ## 4. Time
 

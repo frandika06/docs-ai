@@ -28,6 +28,6 @@ bash ai-rules/tools/check.sh guard staged    # selected checks
 | Before saying "done" | `check.sh` | Part of the QA gate evidence |
 | Before a release | `check.sh` | A FAIL blocks the release |
 
-Output lines start with `PASS`, `WARN`, `FAIL` or `INFO`; exit code 1 means at least one `FAIL`. Put the summary line in the closing report's verification table. The checker is a safety net, not a replacement for reading the diff: patterns cannot catch every secret, and a `PASS` does not prove the absence of problems.
+Output lines start with `PASS`, `WARN`, `FAIL` or `INFO`; exit code 1 means at least one `FAIL`. Put the summary line in the closing report's verification table. When the checker gates a commit or push, test its exit status, never the output of a pipe (`testing/qa-gate.md` Section 6). The checker is a safety net, not a replacement for reading the diff: patterns cannot catch every secret, and a `PASS` does not prove the absence of problems.
 
 Requirements: `bash`, `git`, `grep` (macOS and Linux). On Windows use Git Bash or WSL.
