@@ -17,11 +17,12 @@ A **release** = `dev` (or `hotfix/*`) → `main` → tag → deploy → verify �
 - [ ] No secrets or personal data in the release diff; `bash ai-rules/tools/check.sh` has no `FAIL` (no `TODO-DATA` in anything released)
 - [ ] Migrations reviewed: reversible, safe for existing data (`coding-standards/10-database-standards.md`)
 - [ ] `dev-docs/CHANGELOG.md` `[Unreleased]` complete; version proposed and confirmed by owner
+- [ ] Versioned modules touched since the last release: module version proposed and confirmed (`modules-template/README.md`)
 
 ## 2. Release steps
 
 1. **Backup** production database (and uploaded files if the release touches them). Record backup path and size. No backup = no release.
-2. **Version and merge**: close `[Unreleased]` in `dev-docs/CHANGELOG.md` as `[X.Y.Z] — YYYY-MM-DD` (bump rules in that file), then merge and tag per `workflow/01-git-branching.md` Section 4.
+2. **Version and merge**: close `[Unreleased]` in `dev-docs/CHANGELOG.md` as `[X.Y.Z] — YYYY-MM-DD` (bump rules in that file), then merge and tag per `workflow/01-git-branching.md` Section 4. For each versioned module in this release, also close its `[Unreleased]` in `dev-docs/modules/{module}/CHANGELOG.md`, add the version row, and update the module registry (`version`, `released`).
 3. **Push** (owner command already given).
 4. **Deploy** with the method documented in `prod-docs/docs/operations/deployment.md`:
    - fetch tags and check out the release tag `v{X.Y.Z}` on the server (deploy key, read-only; `deployment/README.md` method A), or

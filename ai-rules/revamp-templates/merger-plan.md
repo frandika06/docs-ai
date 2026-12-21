@@ -65,6 +65,8 @@ Per source, see `revamp/data-migration.md`. Every merged row records its origin 
 |---|---|---|---|---|
 | B | {date} | `{b-host}` → `{target-host}/{module}` | `backup/…` | {date} |
 
+A merged app that users know by name becomes a versioned module with a public landing page at the redirect target (`modules-template/README.md`, "Versioned modules" and "Modules that replaced a standalone application").
+
 ## 8. Risks
 
 | Risk | Likelihood | Impact | Mitigation |

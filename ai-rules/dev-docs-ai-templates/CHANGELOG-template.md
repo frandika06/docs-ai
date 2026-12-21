@@ -48,7 +48,7 @@ For `fullstack`, one row per repo; `backend` and `frontend` may have different v
 | Fixed | bug fix | PATCH |
 | Security | vulnerability fix or hardening | PATCH |
 
-Entry format: `- {module}: {what changed, user-visible effect} ({repo}, REQ-xxx/TASK-xxx)`. Mark breaking changes with **BREAKING**.
+Entry format: `- {module}: {what changed, user-visible effect} ({repo}, REQ-xxx/TASK-xxx)`. Mark breaking changes with **BREAKING**. For a versioned module (`modules-template/README.md`), add its proposed module version to the entry: `- {module} ({2.1.0}): …`.
 
 ---
 
