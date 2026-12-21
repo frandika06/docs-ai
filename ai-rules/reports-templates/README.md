@@ -50,6 +50,7 @@ reports/
 | Short message to paste into a chat app | [client-message-template.md](./client-message-template.md) |
 | Presentations, user guides, user-facing changelog | [deliverables.md](./deliverables.md) |
 | Terms of reference, budget, estimate, quotation, handover, invoice | [procurement/README.md](./procurement/README.md) |
+| Payment-stage reports (inception / interim / final), operational manual, wording for audited documents | [procurement/progress-reports.md](./procurement/progress-reports.md) |
 
 ## 3. Rules for every report
 
@@ -72,7 +73,8 @@ reports/
 
 1. Every task, finding and activity carries the date it actually happened (from commit dates, logs, task reports).
 2. You MUST NOT move work into another reporting period on your own initiative (e.g. to fill an empty month).
-3. If the owner **explicitly** instructs a different period assignment, comply, and record the original dates in the report's internal notes (`working/` or an HTML comment in the markdown draft) together with the instruction and its date.
+3. Payment-stage reports present schedules and progress in implementation weeks instead of dates (`procurement/progress-reports.md` Section 4). This is presentation only: the work keeps its true dates in the working notes.
+4. If the owner **explicitly** instructs a different period assignment, comply, and record the original dates in the report's internal notes (`working/` or an HTML comment in the markdown draft) together with the instruction and its date.
 
 ### 3.3 Facts are verified, placeholders are zero
 

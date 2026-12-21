@@ -1,7 +1,7 @@
 # procurement/ — Procurement Documents (Optional Module)
 
 > **Type:** RULE (read-only)
-> **Read when:** the owner asks for terms of reference, a budget plan, an owner's estimate, a quotation, a handover certificate, a receipt or an invoice for a software/service engagement.
+> **Read when:** the owner asks for terms of reference, a budget plan, an owner's estimate, a quotation, progress reports (inception / interim / final), an operational manual, a handover certificate, a receipt or an invoice for a software/service engagement.
 
 These templates are generic skeletons. Headings are in English with the common Indonesian term in parentheses; write the final document in the language the recipient requires. Real formats are often prescribed by the buyer or by regulation: **the buyer's official template or regulation always wins** over these skeletons.
 
@@ -13,15 +13,18 @@ These templates are generic skeletons. Headings are in English with the common I
 | Budget Plan | Rencana Anggaran Biaya (RAB) | buyer or provider | [budget-plan-template.md](./budget-plan-template.md) |
 | Owner's Estimate | Harga Perkiraan Sendiri (HPS) | buyer | [owner-estimate-template.md](./owner-estimate-template.md) |
 | Quotation | Surat Penawaran Harga | provider | [quotation-template.md](./quotation-template.md) |
+| Inception / Interim / Final Report, Operational Manual | Laporan Awal / Pertengahan / Akhir, Panduan Operasional | provider | [progress-reports.md](./progress-reports.md) (rules, no fill-in template) |
 | Handover Certificate | Berita Acara Serah Terima (BAST) | both parties | [handover-certificate-template.md](./handover-certificate-template.md) |
 | Receipt / Invoice | Kuitansi / Invoice | provider | [receipt-invoice-template.md](./receipt-invoice-template.md) |
 
 ## 2. Output
 
 ```
-reports/procurement/{YYYY}-{package-slug}/
-├── working/       <- sources, calculations (spreadsheet), notes
-└── package/       <- final .docx / .pdf / .xlsx for signature or submission
+reports/procurement/
+├── CONVENTIONS.md     <- per-client constants for progress reports (progress-reports.md Section 8)
+└── {YYYY}-{package-slug}/
+    ├── working/       <- sources, calculations (spreadsheet), notes
+    └── package/       <- final .docx / .pdf / .xlsx for signature or submission
 ```
 
 ## 3. Rules

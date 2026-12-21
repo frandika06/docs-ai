@@ -47,11 +47,21 @@ grep -rniE '/Users/|/home/|/Volumes/|C:\\|localhost|\.test\b|127\.0\.0\.1|192\.1
 
 Run it on the markdown sources and on text extracted from the final files (e.g. `pdftotext`, unzip `.docx` and grep `word/document.xml`). Also inspect `.docx` / `.pdf` properties and embedded images (screenshots of terminals, browser tabs, bookmarks).
 
-## 4. Quality gate
+## 4. Documents read by auditors
+
+When the recipient or a later reader is an auditor (in Indonesia: BPK, Inspektorat, internal audit), apply the wording rules of [procurement/progress-reports.md](./procurement/progress-reports.md) Section 5. In short:
+- every sentence must be true, evidenced, neutral and in scope;
+- mention no document or activity whose evidence we do not hold;
+- no speculation about the client's assets, and no blame;
+- items the client must still confirm go to internal confirmation notes, not into the document;
+- material facts are never erased. They go to the owner and to the client through the proper channel.
+
+## 5. Quality gate
 
 - [ ] Zero placeholders; names, titles, numbers verified (`README.md` Section 3.3)
 - [ ] Audience table applied; summary first
 - [ ] Hygiene scrub passed; metadata clean
+- [ ] Audited recipient: Section 4 applied; every claim and named document has evidence we hold
 - [ ] Every file opens correctly; PDFs checked page by page
 - [ ] Owner approved before delivery
 - [ ] Delivery logged; files now immutable (`README.md` Section 3.1)

@@ -32,6 +32,7 @@ Rules:
 - Screenshots from staging with demo data, consistent width, numbered captions.
 - Update the guide when a release changes a documented screen; a new guide version is a new file (`-v2`).
 - Plain language; no internal terms; explain error messages users may see and what to do.
+- When the contract requires an **operational manual** (Panduan Operasional) as a deliverable, use the book form in [procurement/progress-reports.md](./procurement/progress-reports.md) Section 6: Ch. I overview and access, Ch. II steps per role, Ch. III SOP tables, FAQ and contacts.
 
 ## 3. User-facing changelog
 

@@ -300,7 +300,7 @@ Details: `ai-rules/collaboration/README.md`.
 | Queue/cron/supervisor/backup/monitoring docs | `ai-rules/operations/` |
 | Server management workspace | `ai-rules/server-ops/` |
 | Production server documentation | `ai-rules/prod-docs-templates/` |
-| Task, daily, monthly, audit, external reports | `ai-rules/reports-templates/` |
+| Task, daily, monthly, audit, external reports; payment-stage reports and wording for auditors | `ai-rules/reports-templates/` |
 | Other agents, other projects, shared machine | `ai-rules/collaboration/` |
 | Planning, dev-docs, architecture, module templates | `ai-rules/*-templates/` |
 | Revamp / merger / docs migration | `ai-rules/revamp-templates/`, `ai-rules/migration/` |
