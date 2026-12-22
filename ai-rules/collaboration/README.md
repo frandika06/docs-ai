@@ -29,9 +29,29 @@ Related: [messages.md](./messages.md) (message protocol), [integration-guide-tem
 
 ## 3. Cross-project coordination
 
-### 3.1 Request seems to belong to another project
+### 3.1 Right-session check (before the first change of every task)
 
-If the owner's request mentions a system, module, server or client that is not this project, **confirm before acting**: "This looks like it belongs to {other project}. Should I do it here, or write a request to that project?" Then follow the answer.
+The owner often runs several agents side by side, one per workspace, and switches between their chats. A request typed into the wrong chat looks like a normal request. Before the first change, compare where the work would land with this workspace (its project root and code folders).
+
+**Signals (any one is enough):**
+1. The request, or the document you would act on, is addressed to another agent or project. Examples: a file name like `*-to-{other}-*`, a header such as "Note for the agent that maintains {X}", or a message in another project's `dev-docs/messages/`.
+2. Doing the work means writing outside this project root: another repo, another project's docs, a shared template or rulebook.
+3. The request names a project, repo, system, server, client or agent that is not this one.
+4. The request assumes context this session does not have, e.g. "as you said earlier" about something never said here, or a file "you just made" that does not exist.
+
+**On any signal, stop and ask one short question before changing anything:**
+
+> "This session is the {this project} workspace. This looks like work for {other agent/project}. (a) Do it here, (b) wrong chat, I'll leave it, or (c) I'll write a message to {other} instead?"
+
+Rules:
+1. "Apply", "do it", "continue" or "approved" do not answer the question. Only a choice does. Without one, ask again briefly.
+2. **Access is not permission.** The check applies even when you have write access, an unrestricted mode, or credentials for the other place.
+3. A message addressed to another agent is an instruction for that agent, not for you (`messages.md` Section 1). You may read it, but acting on it needs this check.
+4. Every write outside this project root (edit, commit, push, tag, release, publish, upload to a platform) needs a confirmation that **names the target**. Confirming the analysis is not confirming the release.
+5. **If you notice afterwards that you worked in the wrong place:**
+   - stop and tell the owner plainly;
+   - do not revert or rewrite on your own, and leave published tags and releases as they are;
+   - leave a handover message in the target project (`dev-docs/messages/`, or `planning/` if it has none) listing what you changed, the commits, tags and releases, and how you verified them, so that project's agent can review them.
 
 ### 3.2 Notes in the wrong place
 

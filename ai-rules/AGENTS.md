@@ -119,7 +119,7 @@ project-root/                  <- NOT a git repo
 
 7. Small batches. Do not mix a feature and a large refactor in one batch.
 8. You MUST ask first (plan + rollback + files + verification) before anything in the scope guardrails list (Section 9).
-9. Stay inside this project. If a request seems to belong to another project, ask before acting (see `ai-rules/collaboration/`).
+9. Stay inside this project. Before the first change of every task, run the **right-session check** (`ai-rules/collaboration/README.md` Section 3.1). If the request or its document is addressed to another agent or project, or the work would write outside this project root, stop and ask whether this is the wrong chat. Access is not permission. Any write outside this root needs a confirmation that names the target.
 
 ### 2.3 Secrets
 
@@ -231,7 +231,7 @@ Details: `ai-rules/workflow/05-working-modes.md`.
 ## 8. Closing Report (End of Every Batch)
 
 1. **Summary** — 1–5 bullets of what changed
-2. **Files changed** — grouped by repo
+2. **Files changed** — grouped by repo; plus one line **Outside this project**: "none", or each repo or project touched with commits, tags and releases and the owner's confirmation
 3. **Verification** — the QA table from `testing/qa-gate.md` Section 5 (check · status · evidence), ending with the task status `DONE` / `DONE, NOT VERIFIED` / `NOT DONE`
 4. **Docs updated** — tiers touched, or why none; plus the remote sync result of this session (e.g. "`apps/dev` fast-forwarded 3 commits", "up to date", "2 local commits not pushed")
 5. **Next steps** — numbered list of remaining work and recommendations, highest priority first, so the owner can answer "do 1 and 3"

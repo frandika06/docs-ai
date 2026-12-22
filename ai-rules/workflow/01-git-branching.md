@@ -81,7 +81,7 @@ git -C {repo} rev-list --left-right --count HEAD...@{u}
 |---|---|
 | Up to date | Continue. |
 | Behind only, working tree clean | Fast-forward: `git pull --ff-only`. Allowed without asking: it never rewrites history and never creates a commit. |
-| Behind, uncommitted changes | Do not stash or discard silently. If the incoming commits do not touch the changed files (`git diff --name-only HEAD..@{u}`), run `git stash`, `git pull --ff-only`, `git stash pop`, and report it. Otherwise stop and ask the owner. |
+| Behind, uncommitted changes | Do not stash, commit or discard on your own (`AGENTS.md` Section 3.2). Ask the owner whether to commit the pending work first or stash it, and show whether the incoming commits touch the same files (`git diff --name-only HEAD..@{u}`). Then fast-forward. |
 | Ahead only | Continue. Your commits are not pushed yet; mention them in the closing report. Push only per Section 3.2. |
 | Ahead and behind (diverged) | Stop. Do not rebase, merge or reset on your own. Report both lists (`git log --oneline HEAD..@{u}` and `git log --oneline @{u}..HEAD`) and ask the owner how to reconcile (rebase your unpublished commits, or merge). |
 | Upstream deleted (`[gone]`) | Report it. Do not recreate the remote branch. Switch to the branch named in `STANDING_RULES.md` or `PROJECT_CONFIG.md` only after the owner confirms. |

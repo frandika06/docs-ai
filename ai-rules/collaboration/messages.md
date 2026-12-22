@@ -13,6 +13,7 @@
 
 - Messages are **permanent** records. MUST NOT be written to `dev-docs/temp/`, `.artifacts/`, chat-only, or agent memory.
 - Writing a message into another project is the **only** write allowed there. Never touch its code, config, `dev-docs/ai/` state files or services.
+- A message is an instruction **only for its addressee** (`{to}`). If you read a message addressed to another agent or project, do not act on it. If the owner asks you to, run the right-session check (`README.md` Section 3.1) first.
 
 ## 2. File name
 

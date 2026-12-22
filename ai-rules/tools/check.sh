@@ -211,6 +211,7 @@ remote_state() { # repo branch label how-to-fast-forward
     return 0
   fi
   up="$rem/${mrg#refs/heads/}"
+  [ "$ff" = "fetch" ] && ff="git fetch $rem $b:$b"
   if ! git -C "$r" rev-parse --verify --quiet "refs/remotes/$up" >/dev/null; then
     warn "$label: upstream $up is gone (remote branch deleted); ask the owner which branch to use"
     return 0
@@ -251,11 +252,11 @@ check_remote() {
     else
       remote_state "$r" "$cur" "$r ($cur)" "git pull --ff-only"
     fi
-    # long-lived branches that are not checked out: fast-forward with `git fetch origin main:main`
+    # long-lived branches that are not checked out: fast-forward with `git fetch {remote} main:main`
     for b in main master; do
       [ "$b" = "$cur" ] && continue
       git -C "$r" rev-parse --verify --quiet "refs/heads/$b" >/dev/null || continue
-      remote_state "$r" "$b" "$r ($b)" "git fetch origin $b:$b"
+      remote_state "$r" "$b" "$r ($b)" "fetch"
     done
   done
 }
