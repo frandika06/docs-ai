@@ -1,7 +1,7 @@
 # ai-rules/ — Rulebook for AI Vibe Coding
 
 > **Type:** GUIDE (read-only)
-> **Version:** 2.3.0
+> **Version:** 2.4.0
 > Copy this folder into a project root. Agents read it; they never edit it. Everything an agent produces goes to the output folders listed below.
 
 ## 1. How agents use this folder

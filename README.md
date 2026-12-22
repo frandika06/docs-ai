@@ -7,7 +7,7 @@ AI coding agents are fast, but left on their own they skip planning, forget test
 [![GitHub stars](https://img.shields.io/github/stars/frandika06/docs-ai?style=flat)](https://github.com/frandika06/docs-ai/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/frandika06/docs-ai?style=flat)](https://github.com/frandika06/docs-ai/network/members)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
-![Version](https://img.shields.io/badge/version-2.3.0-green.svg)
+![Version](https://img.shields.io/badge/version-2.4.0-green.svg)
 ![Works with](https://img.shields.io/badge/works%20with-any%20AI%20coding%20agent%20(AGENTS.md)-purple.svg)
 
 > **Language:** [English](#english) · [Bahasa Indonesia](#bahasa-indonesia)
@@ -92,7 +92,7 @@ More detail: [`ai-rules/README.md`](./ai-rules/README.md).
 | Your permanent decisions are written down, not left in agent memory | `dev-docs/ai/STANDING_RULES.md` |
 | Documentation tiers T1/T2/T3 keep docs current without bloat | `ai-rules/workflow/06-documentation-sync.md` |
 | Plan before code: features get a short spec first; large changes wait for your approval of the plan | `ai-rules/workflow/07-planning-gate.md` |
-| One command checks placement, staged files, secrets, placeholders and doc freshness | `ai-rules/tools/check.sh` |
+| One command checks placement, staged files, secrets, placeholders, doc freshness and whether each code folder is behind its remote | `ai-rules/tools/check.sh` |
 | QA before done: `PASS` only with evidence; `DONE` only when the Definition of Done is met | `ai-rules/testing/qa-gate.md` |
 
 ### Examples
@@ -208,7 +208,7 @@ Detail lengkap: [`ai-rules/README.md`](./ai-rules/README.md) (berbahasa Inggris)
 | Keputusan permanen Anda dicatat di file, bukan hanya di memori agent | `dev-docs/ai/STANDING_RULES.md` |
 | Tingkat dokumentasi T1/T2/T3 menjaga dokumen tetap mutakhir tanpa membengkak | `ai-rules/workflow/06-documentation-sync.md` |
 | Rencana sebelum kode: fitur dibuatkan spesifikasi singkat dulu; perubahan besar menunggu persetujuan rencana dari Anda | `ai-rules/workflow/07-planning-gate.md` |
-| Satu perintah memeriksa penempatan folder, file yang di-stage, secret, placeholder, dan kesegaran dokumen | `ai-rules/tools/check.sh` |
+| Satu perintah memeriksa penempatan folder, file yang di-stage, secret, placeholder, kesegaran dokumen, dan apakah folder kode tertinggal dari remote | `ai-rules/tools/check.sh` |
 | QA sebelum selesai: `PASS` hanya dengan bukti; `DONE` hanya jika Definition of Done terpenuhi | `ai-rules/testing/qa-gate.md` |
 
 ### Contoh
@@ -234,6 +234,7 @@ Versi v1.4.0 (berbahasa Indonesia) tetap tersedia di [tag `v1.4.0`](https://gith
 
 ## Changelog
 
+- **v2.4.0** — Remote sync check (`workflow/01-git-branching.md` §3.1): every session, and before every commit where a platform, cloud agent or teammate pushes to the same branch, agents fetch and compare each code folder with its remote. Behind with a clean tree: fast-forward without asking (`git pull --ff-only`). Diverged or upstream deleted: stop and ask. Never rebase, merge or reset on their own. New `check.sh remote` (WARN behind, FAIL diverged; also in the default run), "Who else pushes" section in `STANDING_RULES`, and the sync result in the closing report. Pushing still needs the owner's command or `AUTO_SYNC_DEV`.
 - **v2.3.0** — Versioned modules (`modules-template/README.md`): optional SemVer per module for modules procured or reported separately, or that replaced a standalone app; module changelog template mapped to app releases; release SOP steps; numbering continues from the predecessor app (1.x → 2.0.0); public landing page and old-domain redirect for merged apps.
 - **v2.2.0** — Payment-stage documents (`reports-templates/procurement/progress-reports.md`): inception, interim and final reports and the operational manual, with progress measured on the provider's own work, schedules in implementation weeks, wording for documents read by auditors (true, evidenced, neutral, in scope) and internal client-confirmation notes. Gates now read exit status instead of piped output (`testing/qa-gate.md` §6), and destructive local database commands must verify the resolved database first (`testing/README.md` §3).
 - **v2.1.0** — New scenario 9, Stack upgrade (`workflow/09-stack-upgrade.md`): in-place framework, runtime and database upgrades planned one major version per step, with official upgrade guides, a test baseline, one commit per step and a rollback point.

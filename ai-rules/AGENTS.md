@@ -2,7 +2,7 @@
 
 > **Type:** RULE (read-only for agents)
 > **Applies to:** every AI coding agent, CLI or IDE (Claude Code, Codex, Gemini CLI, Cursor, Copilot, OpenCode, Oh My Pi (omp), Windsurf, Cline, Aider and any other) working in a project that contains `ai-rules/`.
-> **Version:** 2.3.0
+> **Version:** 2.4.0
 
 This file is the contract between the **project owner** (the human) and any **AI agent**. The rules are not negotiable by the agent. When something here conflicts with your default behaviour, this file wins. When something here conflicts with an explicit instruction from the owner in the current conversation, the owner wins.
 
