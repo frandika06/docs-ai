@@ -55,9 +55,48 @@ Rules for `flexible`:
 - Features awaiting stakeholder UAT stay on their `feature/*` branch, so `dev` remains releasable.
 - Branches created by tools or platforms (e.g. a docs-sync or CI platform branch) are listed in `STANDING_RULES.md` with their purpose and sync rule.
 
+### Platforms that push to the working branch (any policy)
+
+A vibe-coding platform, a cloud agent, a bot or a teammate may commit and push to the same branch you work on (often `dev`), outside your session. The remote then moves while your local copy stays where it was. List every such pusher in `STANDING_RULES.md` (section "Who else pushes"). On those projects the remote sync check (Section 3.1) is required before every commit, not only at session start.
+
 ## 3. Syncing
 
-- Pull/push only when the owner asks, or `AUTO_SYNC_DEV: true` (development branch only — never `main`, tags or releases).
+Two different things:
+- **Catching up with the remote** (Section 3.1): bringing in commits that others pushed. Fast-forward only, allowed without asking, required before you change anything.
+- **Syncing your own work** (Section 3.2): pushing your commits, or any pull that rewrites history or creates a merge commit. Only on the owner's command or with `AUTO_SYNC_DEV: true`.
+
+### 3.1 Remote sync check (every session, before the first change)
+
+Another agent (on a laptop, in the cloud, on a platform) or a teammate may have pushed since your last session. Editing on top of a stale branch makes your commits fork from the remote, and the conflict only shows when you commit or push. Run this in every code folder at the start of every session, after a long pause, and, where someone else pushes to the branch (Section 2), before every commit:
+
+```bash
+bash ai-rules/tools/check.sh remote          # fetches, then compares every code folder
+# or by hand, per folder:
+git -C {repo} fetch --prune origin
+git -C {repo} status -sb                       # [ahead N, behind M] or [gone]
+git -C {repo} rev-list --left-right --count HEAD...@{u}
+```
+
+| State | Action |
+|---|---|
+| Up to date | Continue. |
+| Behind only, working tree clean | Fast-forward: `git pull --ff-only`. Allowed without asking: it never rewrites history and never creates a commit. |
+| Behind, uncommitted changes | Do not stash or discard silently. If the incoming commits do not touch the changed files (`git diff --name-only HEAD..@{u}`), run `git stash`, `git pull --ff-only`, `git stash pop`, and report it. Otherwise stop and ask the owner. |
+| Ahead only | Continue. Your commits are not pushed yet; mention them in the closing report. Push only per Section 3.2. |
+| Ahead and behind (diverged) | Stop. Do not rebase, merge or reset on your own. Report both lists (`git log --oneline HEAD..@{u}` and `git log --oneline @{u}..HEAD`) and ask the owner how to reconcile (rebase your unpublished commits, or merge). |
+| Upstream deleted (`[gone]`) | Report it. Do not recreate the remote branch. Switch to the branch named in `STANDING_RULES.md` or `PROJECT_CONFIG.md` only after the owner confirms. |
+
+Long-lived branches you are not on (`main`, and any listed in `STANDING_RULES.md`): fast-forward them with `git fetch origin main:main`, which refuses anything that is not a fast-forward. Never check them out just to pull.
+
+Rules:
+1. The check is read-only plus fast-forward. MUST NOT `reset --hard`, rebase, merge, force-pull or delete local branches during it.
+2. A fast-forward that brings in migrations, dependency lock changes or new env keys: run the project's update steps (`composer install`, `npm ci`, migrations on the local database, per `PROJECT_CONFIG.md`) before testing, and say so in the report.
+3. Report the result in the closing report (`AGENTS.md` Section 8), e.g. "`apps/dev` fast-forwarded `a1b2c3d → e4f5g6h` (3 commits pushed by the platform)". A diverged or deleted branch goes into `CURRENT_STATE.md` until it is resolved.
+4. Applies with `AUTO_SYNC_DEV: false` too. That flag governs pushing and syncing your own work, not catching up with others.
+
+### 3.2 Syncing your own work
+
+- Push, or pull with rebase/merge, only when the owner asks, or `AUTO_SYNC_DEV: true` (development branch only — never `main`, tags or releases).
 - Before syncing: working tree clean, tests pass.
 - Prefer `git pull --rebase` on your own unpublished commits; never rebase commits that others already pulled.
 - When several branches exist (e.g. `dev` plus a platform branch), keep them aligned on request: merge, do not cherry-pick piecemeal, and report what moved where.

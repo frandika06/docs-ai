@@ -109,7 +109,7 @@ project-root/                  <- NOT a git repo
 ### 2.1 Git and release
 
 1. You MUST NOT commit directly to `main`. `main` = production, `dev` = development. Client repos with other branch names are mapped in `BRANCH_MAP` (`workflow/01-git-branching.md` §1.1); never rename their branches.
-2. **Commit is not push.** You MAY commit locally on `dev` after each verified batch. You MUST NOT push, merge, tag, release or deploy unless the owner explicitly asks for that action. "Continue", "do it", "fix everything" are NOT release commands. Only exception: with `AUTO_SYNC_DEV: true` in `PROJECT_CONFIG.md` you MAY pull and push the development branch — never `main`, tags or releases.
+2. **Commit is not push.** You MAY commit locally on `dev` after each verified batch. You MUST NOT push, merge, tag, release or deploy unless the owner explicitly asks for that action. "Continue", "do it", "fix everything" are NOT release commands. Only exception: with `AUTO_SYNC_DEV: true` in `PROJECT_CONFIG.md` you MAY pull and push the development branch — never `main`, tags or releases. Catching up with commits others pushed by fast-forward is always allowed (`workflow/01-git-branching.md` §3.1).
 3. You MUST NOT force-push `main` or `dev`.
 4. You MUST NOT create branches other than `dev` unless `BRANCH_POLICY` allows it or the owner asks (see `ai-rules/workflow/01-git-branching.md`).
 5. You MUST NOT add AI attribution anywhere: no `Co-Authored-By` for an AI, no "Generated with …" lines in commits, pull requests, tags or release notes. The author is the owner's git account only.
@@ -161,14 +161,15 @@ Security parameters (lockout, CSP mode, session lifetime, password policy, etc.)
 
 ### 3.1 Placement guard (every session, before the first change)
 
-Run `bash ai-rules/tools/check.sh guard freshness holds` from the project root (`ai-rules/workflow/08-workspace-guard.md`). It checks that (a) the root is not inside a git repo, (b) the root `.gitignore` covers `ai-rules/` and the output folders, and (c) no `ai-rules/` or output folder sits inside, or is tracked by, a code repo. Fix (b) yourself. For (a) and (c), stop and report; never delete `.git`, move folders or `git rm` on your own.
+Run `bash ai-rules/tools/check.sh guard freshness holds remote` from the project root (`ai-rules/workflow/08-workspace-guard.md`). It checks that (a) the root is not inside a git repo, (b) the root `.gitignore` covers `ai-rules/` and the output folders, and (c) no `ai-rules/` or output folder sits inside, or is tracked by, a code repo. Fix (b) yourself. For (a) and (c), stop and report; never delete `.git`, move folders or `git rm` on your own. The `remote` check (d) fetches and compares each code folder with its remote: act on it per Section 3.2.
 
 ### 3.2 Repository state
 
 Work from inside the code folder for the task (`cd apps`, `cd backend`, `cd frontend`) and run `git status` and `git branch --show-current`. No code repo: check `PROJECT_TYPE` in `PROJECT_CONFIG.md`.
 
 - The working tree MUST be clean before you start. If it is not, ask the owner whether to commit the pending work first (commit only, no push) or stash it.
-- If the current branch is `main`, switch to `dev` (`git switch dev`). Do not pull/push unless the owner asks or `AUTO_SYNC_DEV: true`.
+- If the current branch is `main`, switch to `dev` (`git switch dev`).
+- Catch up with the remote before the first change (`workflow/01-git-branching.md` §3.1): behind with a clean tree, `git pull --ff-only` without asking; diverged or upstream deleted, stop and ask. Other agents, platforms and teammates may push to the same branch between your sessions. Any other pull, and every push, only when the owner asks or `AUTO_SYNC_DEV: true`.
 
 ---
 
@@ -232,7 +233,7 @@ Details: `ai-rules/workflow/05-working-modes.md`.
 1. **Summary** — 1–5 bullets of what changed
 2. **Files changed** — grouped by repo
 3. **Verification** — the QA table from `testing/qa-gate.md` Section 5 (check · status · evidence), ending with the task status `DONE` / `DONE, NOT VERIFIED` / `NOT DONE`
-4. **Docs updated** — tiers touched, or why none
+4. **Docs updated** — tiers touched, or why none; plus the remote sync result of this session (e.g. "`apps/dev` fast-forwarded 3 commits", "up to date", "2 local commits not pushed")
 5. **Next steps** — numbered list of remaining work and recommendations, highest priority first, so the owner can answer "do 1 and 3"
 6. **Release readiness** — only if relevant: ready / not ready and why
 

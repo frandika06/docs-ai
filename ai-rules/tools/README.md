@@ -3,7 +3,7 @@
 > **Type:** TOOL (read-only — agents run it, never edit it)
 > **Read when:** at session start, before every commit, before saying a task is done, before a release.
 
-`check.sh` turns the most-forgotten rules into one command. It only reads files and git state; it never changes anything.
+`check.sh` turns the most-forgotten rules into one command. It only reads files and git state. The one write is the `remote` check's `git fetch`, which moves `origin/*` refs only; local branches, commits and files are never changed.
 
 ```bash
 bash ai-rules/tools/check.sh                 # all checks, from the project root
@@ -18,13 +18,14 @@ bash ai-rules/tools/check.sh guard staged    # selected checks
 | `deliverables` | no `TODO-DATA` placeholder in `reports/` (except `working/`/`drafts/`); warns about placeholders left in code | `workflow/05-working-modes.md`, `testing/qa-gate.md` |
 | `freshness` | latest commit of each repo is in the commit logs; `CURRENT_STATE.md` is newer than the latest commit; state files not oversized | `workflow/06-documentation-sync.md` |
 | `holds` | lists plans `On hold` in `planning/features/` so they are not forgotten | `workflow/07-planning-gate.md` §5 |
+| `remote` | fetches, then compares each code folder's current branch (and `main`/`master`) with its remote: `PASS` up to date, `INFO` ahead (not pushed), `WARN` behind or upstream deleted, `FAIL` diverged. Never pulls. `REMOTE_FETCH=0` skips the fetch (offline) | `workflow/01-git-branching.md` §3.1 |
 
 ## When to run
 
 | Moment | Command | On FAIL |
 |---|---|---|
-| Session start | `check.sh guard freshness holds` | Fix `.gitignore` and stale docs yourself; for a root repo or misplaced folder, stop and report |
-| Before every commit | `check.sh staged secrets` | Unstage the file / remove the secret, then re-run |
+| Session start | `check.sh guard freshness holds remote` | Fix `.gitignore` and stale docs yourself; for a root repo or misplaced folder, stop and report. Behind: `git pull --ff-only`; diverged or gone: stop and ask |
+| Before every commit | `check.sh staged secrets` (plus `remote` where others push to the branch) | Unstage the file / remove the secret, then re-run |
 | Before saying "done" | `check.sh` | Part of the QA gate evidence |
 | Before a release | `check.sh` | A FAIL blocks the release |
 

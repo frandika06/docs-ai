@@ -19,6 +19,15 @@
 | SR-002 | {YYYY-MM-DD} | {e.g. Releases only after 17:00 local time; the app is used for exams during the day.} | `workflow/03-release-sop.md` freeze window | {usage pattern} |
 | SR-003 | {YYYY-MM-DD} | {e.g. Admins of a module have the same rights as Super Admin inside that module, except integration settings.} | — | {owner decision} |
 
+## Who else pushes (remote sync check before every commit)
+
+Platforms, cloud agents, bots and teammates that commit and push to this project's branches outside the agent's session. With any entry here, run `bash ai-rules/tools/check.sh remote` before every commit, not only at session start (`workflow/01-git-branching.md` §2, §3.1).
+
+| Pusher | Branches | When it pushes |
+|---|---|---|
+| {e.g. vibe-coding platform (cloud agent)} | {dev} | {a checkpoint commit + push after each agent run} |
+| {e.g. owner's laptop agent} | {dev} | {when the owner asks} |
+
 ## Reference projects (read-only pattern sources)
 
 | Project | Path or repo | Reuse for |

@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # =============================================================================
-# ai-rules workspace checker (read-only: it never changes files or git state)
+# ai-rules workspace checker (read-only: it never changes files, local branches
+# or the working tree; `remote` only fetches, which updates origin/* refs)
 #
 # Usage (from the project root):
 #   bash ai-rules/tools/check.sh            # all checks
 #   bash ai-rules/tools/check.sh guard      # one check: guard | staged | secrets
 #                                           #   | deliverables | freshness | holds
+#                                           #   | remote
+#   REMOTE_FETCH=0 bash ai-rules/tools/check.sh remote   # offline: last fetch
 #
 # Output lines start with PASS, WARN, FAIL or INFO. Exit code 1 if any FAIL.
 # Paste the summary into the closing report as evidence (testing/qa-gate.md).
@@ -195,6 +198,68 @@ check_holds() {
   fi
 }
 
+# --- remote: local branches vs their remote (workflow/01-git-branching.md §3.1) --
+# Fetches first (only origin/* refs move; local branches and files never do).
+# Behind = WARN (fast-forward before the first change), diverged = FAIL (ask the
+# owner), upstream deleted = WARN, ahead only = INFO (unpushed commits).
+remote_state() { # repo branch label how-to-fast-forward
+  r=$1; b=$2; label=$3; ff=$4
+  rem=$(git -C "$r" config "branch.$b.remote" 2>/dev/null || true)
+  mrg=$(git -C "$r" config "branch.$b.merge" 2>/dev/null || true)
+  if [ -z "$rem" ] || [ -z "$mrg" ]; then
+    info "$label: no upstream"
+    return 0
+  fi
+  up="$rem/${mrg#refs/heads/}"
+  if ! git -C "$r" rev-parse --verify --quiet "refs/remotes/$up" >/dev/null; then
+    warn "$label: upstream $up is gone (remote branch deleted); ask the owner which branch to use"
+    return 0
+  fi
+  counts=$(git -C "$r" rev-list --left-right --count "refs/heads/$b...refs/remotes/$up" 2>/dev/null || echo "0 0")
+  ahead=$(echo "$counts" | awk '{print $1}')
+  behind=$(echo "$counts" | awk '{print $2}')
+  if [ "$ahead" -gt 0 ] && [ "$behind" -gt 0 ]; then
+    fail "$label: diverged from $up (ahead $ahead, behind $behind); stop and ask the owner"
+  elif [ "$behind" -gt 0 ]; then
+    warn "$label: behind $up by $behind commit(s); fast-forward before the first change ($ff)"
+  elif [ "$ahead" -gt 0 ]; then
+    info "$label: ahead of $up by $ahead commit(s) (not pushed yet)"
+  else
+    pass "$label: up to date with $up"
+  fi
+}
+
+check_remote() {
+  echo "== remote"
+  repos=$(code_repos)
+  if [ -z "$repos" ]; then
+    info "no code repos"
+    return 0
+  fi
+  for r in $repos; do
+    cur=$(git -C "$r" symbolic-ref --quiet --short HEAD 2>/dev/null || true)
+    if [ "${REMOTE_FETCH:-1}" != "0" ]; then
+      for rem in $(git -C "$r" remote 2>/dev/null); do
+        if ! GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o BatchMode=yes -o ConnectTimeout=10}" \
+          git -C "$r" fetch --quiet --prune "$rem" 2>/dev/null; then
+          warn "$r: fetch from $rem failed (offline or no access); using the last fetch"
+        fi
+      done
+    fi
+    if [ -z "$cur" ]; then
+      warn "$r: detached HEAD"
+    else
+      remote_state "$r" "$cur" "$r ($cur)" "git pull --ff-only"
+    fi
+    # long-lived branches that are not checked out: fast-forward with `git fetch origin main:main`
+    for b in main master; do
+      [ "$b" = "$cur" ] && continue
+      git -C "$r" rev-parse --verify --quiet "refs/heads/$b" >/dev/null || continue
+      remote_state "$r" "$b" "$r ($b)" "git fetch origin $b:$b"
+    done
+  done
+}
+
 run() {
   case "$1" in
     guard) check_guard ;;
@@ -203,12 +268,13 @@ run() {
     deliverables) check_deliverables ;;
     freshness) check_freshness ;;
     holds) check_holds ;;
-    *) echo "Unknown check: $1 (guard | staged | secrets | deliverables | freshness | holds)" >&2; exit 2 ;;
+    remote) check_remote ;;
+    *) echo "Unknown check: $1 (guard | staged | secrets | deliverables | freshness | holds | remote)" >&2; exit 2 ;;
   esac
 }
 
 if [ $# -eq 0 ]; then
-  for c in guard staged secrets deliverables freshness holds; do run "$c"; done
+  for c in guard staged secrets deliverables freshness holds remote; do run "$c"; done
 else
   for c in "$@"; do run "$c"; done
 fi
