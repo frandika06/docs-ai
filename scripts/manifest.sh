@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Maintainers (and forks): regenerate ai-rules/MANIFEST.sha256 after editing the rulebook.
 #   bash scripts/manifest.sh           # write the manifest
-#   bash scripts/manifest.sh --verify  # exit 1 if the manifest is out of date (CI)
+#   bash scripts/manifest.sh --verify  # exit 1 if the manifest is out of date (run before every release)
 # check.sh `integrity` and update.sh compare installed files against this manifest.
 set -eu
 export LC_ALL=C
