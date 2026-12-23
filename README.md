@@ -7,10 +7,12 @@ AI coding agents are fast, but left on their own they skip planning, forget test
 [![GitHub stars](https://img.shields.io/github/stars/frandika06/docs-ai?style=flat)](https://github.com/frandika06/docs-ai/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/frandika06/docs-ai?style=flat)](https://github.com/frandika06/docs-ai/network/members)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
-![Version](https://img.shields.io/badge/version-2.5.0-green.svg)
+![Version](https://img.shields.io/badge/version-2.5.1-green.svg)
+[![Docs](https://img.shields.io/badge/docs-docs--ai.codingers.id-8b5cf6.svg)](https://docs-ai.codingers.id/)
 ![Works with](https://img.shields.io/badge/works%20with-any%20AI%20coding%20agent%20(AGENTS.md)-purple.svg)
 
 > **Language:** [English](#english) · [Bahasa Indonesia](#bahasa-indonesia)
+> **Website:** [docs-ai.codingers.id](https://docs-ai.codingers.id/): guides, the full rulebook reference and a short video, in English and Indonesian.
 > Found it useful? A ⭐ helps other developers discover it. / Merasa terbantu? Beri ⭐ agar developer lain juga bisa menemukannya.
 
 ---
@@ -46,6 +48,8 @@ cp -r ai-rules/ /path/to/your-project/
 ```
 
 The agent will create the root entry files (`AGENTS.md`, `CLAUDE.md`, `README.md`, `.gitignore`), `dev-docs/ai/PROJECT_CONFIG.md`, `dev-docs/ai/STANDING_RULES.md`, and then the planning and documentation your scenario needs.
+
+Or let your agent do the installation: send it [`INSTALL-FOR-AGENTS.md`](./INSTALL-FOR-AGENTS.md) (also at [docs-ai.codingers.id/install-for-agents.md](https://docs-ai.codingers.id/install-for-agents.md)) with a prompt like *"Follow this guide to install docs-ai in this project."* It shows you a plan first and does nothing until you approve it.
 
 ### Project layout
 
@@ -163,6 +167,8 @@ cp -r ai-rules/ /path/ke/project-anda/
 
 Agent akan membuat file-file di root (`AGENTS.md`, `CLAUDE.md`, `README.md`, `.gitignore`), `dev-docs/ai/PROJECT_CONFIG.md`, `dev-docs/ai/STANDING_RULES.md`, lalu planning dan dokumentasi yang dibutuhkan skenario Anda.
 
+Atau biarkan agent yang memasang: kirimkan [`INSTALL-FOR-AGENTS.md`](./INSTALL-FOR-AGENTS.md) (juga ada di [docs-ai.codingers.id/install-for-agents.md](https://docs-ai.codingers.id/install-for-agents.md)) dengan prompt seperti *"Ikuti panduan ini untuk memasang docs-ai di project ini."* Agent menunjukkan rencananya lebih dulu dan tidak melakukan apa pun sebelum Anda setujui.
+
 ### Struktur project
 
 ```
@@ -234,6 +240,7 @@ Versi v1.4.0 (berbahasa Indonesia) tetap tersedia di [tag `v1.4.0`](https://gith
 
 ## Changelog
 
+- **v2.5.1** — Install guide for AI agents ([`INSTALL-FOR-AGENTS.md`](./INSTALL-FOR-AGENTS.md)): an agent given this file installs or upgrades docs-ai in the current project, covering empty folders, existing workspaces, single-repo projects and upgrades. It shows a plan and waits for approval, never pushes, and ends with the `check.sh guard` result. Documentation website at [docs-ai.codingers.id](https://docs-ai.codingers.id/). No rule changes.
 - **v2.5.0** — Right-session check (`collaboration/README.md` §3.1): before the first change, agents look for signs that the work belongs to another workspace (document addressed to another agent, writes outside the project root, another project named, missing context) and ask "wrong chat?" with explicit options; access is not permission, writes outside the root need a confirmation naming the target, and the closing report gets an "Outside this project" line. Messages bind only their addressee. Fixes to v2.4.0: a behind branch with uncommitted changes now asks the owner (consistent with `AGENTS.md` §3.2), and `check.sh remote` suggests the real remote name.
 - **v2.4.0** — Remote sync check (`workflow/01-git-branching.md` §3.1): every session, and before every commit where a platform, cloud agent or teammate pushes to the same branch, agents fetch and compare each code folder with its remote. Behind with a clean tree: fast-forward without asking (`git pull --ff-only`). Diverged or upstream deleted: stop and ask. Never rebase, merge or reset on their own. New `check.sh remote` (WARN behind, FAIL diverged; also in the default run), "Who else pushes" section in `STANDING_RULES`, and the sync result in the closing report. Pushing still needs the owner's command or `AUTO_SYNC_DEV`.
 - **v2.3.0** — Versioned modules (`modules-template/README.md`): optional SemVer per module for modules procured or reported separately, or that replaced a standalone app; module changelog template mapped to app releases; release SOP steps; numbering continues from the predecessor app (1.x → 2.0.0); public landing page and old-domain redirect for merged apps.
