@@ -1,6 +1,7 @@
 name: tools
 
-# check.sh / update.sh must behave the same on Linux and macOS (GNU vs BSD tools, bash 3.2 vs 5).
+# Before a release: the manifest matches ai-rules/ (or every user's update.sh would refuse it), and
+# check.sh / update.sh pass their self-test with GNU tools. macOS is tested locally by the maintainer.
 on:
   push:
     paths: ['ai-rules/**', 'scripts/**', '.github/workflows/tools.yml']
@@ -12,11 +13,7 @@ permissions:
 
 jobs:
   selftest:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
