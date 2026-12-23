@@ -1,0 +1,27 @@
+name: tools
+
+# check.sh / update.sh must behave the same on Linux and macOS (GNU vs BSD tools, bash 3.2 vs 5).
+on:
+  push:
+    paths: ['ai-rules/**', 'scripts/**', '.github/workflows/tools.yml']
+  pull_request:
+    paths: ['ai-rules/**', 'scripts/**', '.github/workflows/tools.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  selftest:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: manifest is up to date
+        run: bash scripts/manifest.sh --verify
+      - name: selftest (cases that must fail, and cases that must pass)
+        run: SELFTEST_VERBOSE=1 bash ai-rules/tools/check.sh selftest

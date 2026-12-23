@@ -39,7 +39,7 @@ security(upload): serve documents through authorised route
 
 ## 4. Pre-commit checks
 
-0. **Run `bash ai-rules/tools/check.sh staged secrets`** from the project root (it automates the grep below and adds a secret scan).
+0. **Run `bash ai-rules/tools/check.sh staged secrets`** from the project root (it automates the grep below, adds a secret scan, and fails when changes are staged on `main`/`master` or on a detached HEAD). **Before every push**, run `bash ai-rules/tools/check.sh secrets attribution remote`: it scans the commits that are not pushed yet for secrets and AI attribution, and a `FAIL` means do not push.
    **Stage deliberately.** Run `git status` first and stage by path (`git add app/Modules/Invoice`). Use `git add -A` / `git add .` only after `git status` shows nothing that must not be committed. Then confirm no rulebook or documentation file is staged (no output = correct):
 
    ```bash

@@ -131,4 +131,5 @@ Every scenario starts by creating the root entry files (Section 3.1) and `dev-do
 2. Output folders live in the project root, never inside a code folder.
 3. Only code folders are git repositories. The root is never a repo or monorepo; `ai-rules/` and its outputs sit at the same level as the code folders. Two `.gitignore` safety nets (root + each code repo) keep documentation out of git.
 4. When in doubt, re-read the relevant template here — it is always intact.
-5. Run `bash ai-rules/tools/check.sh` at session start, before commits and before saying "done".
+5. Run `bash ai-rules/tools/check.sh` at session start, before commits, before pushes and before saying "done".
+6. Update this folder only as a whole, with `bash ai-rules/tools/update.sh`, when the owner asks.

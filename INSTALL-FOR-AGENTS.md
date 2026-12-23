@@ -29,7 +29,7 @@ Run `pwd`, `ls -la`, and `git rev-parse --show-toplevel` (an error means "not a 
 | A. Empty or new folder | no code yet | Install here. Code will go into `apps/` (or `backend/` + `frontend/`) later. |
 | B. Workspace already laid out | code folders such as `apps/` or `backend/` are git repos; the current folder is not | Install here. |
 | C. The current folder **is** the code repo | `.git` and the code are right here | Do not install inside the repo. Propose a parent workspace, e.g. `../{name}-workspace/` containing `ai-rules/` and this repo as `apps/` (moved or cloned). The user must approve this explicitly. Never move folders without that approval. |
-| D. `ai-rules/` already exists | a version line in `ai-rules/AGENTS.md` | This is an upgrade: replace the folder with the new version, then read the README section "Upgrading" for that version. |
+| D. `ai-rules/` already exists | a version line in `ai-rules/AGENTS.md` | This is an upgrade. If `ai-rules/tools/update.sh` exists, run `bash ai-rules/tools/update.sh` (plan only), show the plan, and after approval run it with `--yes`; skip Sections 4 and 5. Older versions: replace the folder with the new one (Section 4), then read the README section "Upgrading". |
 
 ## 3. Show the plan and wait
 

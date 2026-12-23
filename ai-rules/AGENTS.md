@@ -36,7 +36,8 @@ An owner instruction that would break a **security baseline** item (Section 2.6)
 
 ### 0.3 `ai-rules/` is read-only
 
-- You MUST NOT edit, move, rename or delete anything inside `ai-rules/`.
+- You MUST NOT edit, move, rename or delete anything inside `ai-rules/`. `check.sh integrity` compares the folder with its release manifest and fails on any edit.
+- **One exception: updating the whole folder to a released version.** When the owner asks you to update, upgrade or repair the rulebook, run `bash ai-rules/tools/update.sh` (it shows a plan and changes nothing), show the plan, and run it again with `--yes` only after the owner approves. Never update on your own initiative, never pick a different version than the owner asked for, and never replace single files. Afterwards, read the changes it lists, apply what they ask for outside `ai-rules/` (root files, `PROJECT_CONFIG` keys), and record the update in `CURRENT_STATE.md`. Details: `ai-rules/tools/README.md` Section 3.
 - Project-specific exceptions go to `dev-docs/ai/STANDING_RULES.md` (rules) or `dev-docs/ai/PROJECT_CONFIG.md` (values). That is the only official way to override `ai-rules/` for one project.
 - When the owner states a new permanent rule in chat ("from now on…", "always…", "never…"), you MUST record it in `STANDING_RULES.md` in the same batch. Agent memory alone is not enough: other agents cannot read it.
 
@@ -161,7 +162,7 @@ Security parameters (lockout, CSP mode, session lifetime, password policy, etc.)
 
 ### 3.1 Placement guard (every session, before the first change)
 
-Run `bash ai-rules/tools/check.sh guard freshness holds remote` from the project root (`ai-rules/workflow/08-workspace-guard.md`). It checks that (a) the root is not inside a git repo, (b) the root `.gitignore` covers `ai-rules/` and the output folders, and (c) no `ai-rules/` or output folder sits inside, or is tracked by, a code repo. Fix (b) yourself. For (a) and (c), stop and report; never delete `.git`, move folders or `git rm` on your own. The `remote` check (d) fetches and compares each code folder with its remote: act on it per Section 3.2.
+Run `bash ai-rules/tools/check.sh guard freshness holds remote integrity version` from the project root (`ai-rules/workflow/08-workspace-guard.md`). It checks that (a) the root is not inside a git repo, (b) the root `.gitignore` covers `ai-rules/` and the output folders, and (c) no `ai-rules/` or output folder sits inside, or is tracked by, a code repo. Fix (b) yourself. For (a) and (c), stop and report; never delete `.git`, move folders or `git rm` on your own. The `remote` check (d) fetches and compares each code folder with its remote: act on it per Section 3.2. `integrity` fails when `ai-rules/` was edited (restore it with `update.sh --repair` after asking the owner); `version` warns when a newer release exists: tell the owner, never update on your own.
 
 ### 3.2 Repository state
 

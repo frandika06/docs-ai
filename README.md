@@ -96,7 +96,7 @@ More detail: [`ai-rules/README.md`](./ai-rules/README.md).
 | Your permanent decisions are written down, not left in agent memory | `dev-docs/ai/STANDING_RULES.md` |
 | Documentation tiers T1/T2/T3 keep docs current without bloat | `ai-rules/workflow/06-documentation-sync.md` |
 | Plan before code: features get a short spec first; large changes wait for your approval of the plan | `ai-rules/workflow/07-planning-gate.md` |
-| One command checks placement, staged files, secrets, placeholders, doc freshness and whether each code folder is behind its remote | `ai-rules/tools/check.sh` |
+| One command checks placement, staged files and the branch they land on, secrets (also in unpushed commits), AI attribution, placeholders, doc freshness, remote sync and whether `ai-rules/` was edited; `check.sh selftest` proves each check fails where it must | `ai-rules/tools/check.sh` |
 | QA before done: `PASS` only with evidence; `DONE` only when the Definition of Done is met | `ai-rules/testing/qa-gate.md` |
 
 ### Examples
@@ -111,6 +111,20 @@ Never edit `ai-rules/` inside a project — you lose easy upgrades and agents tr
 - **Rules** ("always use formal language in the UI", "release only after 17:00") → `dev-docs/ai/STANDING_RULES.md`
 
 To change the rulebook for everyone, fork this repository.
+
+### Updating docs-ai
+
+From v2.6.0 you no longer copy folders by hand. Ask your agent *"Update ai-rules to the latest version"*, or run it yourself from the project root:
+
+```bash
+bash ai-rules/tools/update.sh --check    # installed vs latest release
+bash ai-rules/tools/update.sh            # show the plan (changes nothing)
+bash ai-rules/tools/update.sh --yes      # apply it
+```
+
+The updater downloads the release from GitHub and checks it against its manifest. It stops if your `ai-rules/` has local edits, because those belong in `STANDING_RULES.md`. It keeps the old folder in `.artifacts/ai-rules-backup/` and lists the changelog entries you skipped. A major version (v2 → v3) needs `--allow-major`. `--rollback --yes` restores the previous folder, and `--repair --yes` restores an edited one. The updater touches nothing outside `ai-rules/` and never runs git. `check.sh version` tells you when a new release is out.
+
+To move to v2.6.0 from an older v2.x, replace the folder by hand one last time.
 
 ### Upgrading from v1.x
 
@@ -214,7 +228,7 @@ Detail lengkap: [`ai-rules/README.md`](./ai-rules/README.md) (berbahasa Inggris)
 | Keputusan permanen Anda dicatat di file, bukan hanya di memori agent | `dev-docs/ai/STANDING_RULES.md` |
 | Tingkat dokumentasi T1/T2/T3 menjaga dokumen tetap mutakhir tanpa membengkak | `ai-rules/workflow/06-documentation-sync.md` |
 | Rencana sebelum kode: fitur dibuatkan spesifikasi singkat dulu; perubahan besar menunggu persetujuan rencana dari Anda | `ai-rules/workflow/07-planning-gate.md` |
-| Satu perintah memeriksa penempatan folder, file yang di-stage, secret, placeholder, kesegaran dokumen, dan apakah folder kode tertinggal dari remote | `ai-rules/tools/check.sh` |
+| Satu perintah memeriksa penempatan folder, file yang di-stage dan branch tujuannya, secret (juga di commit yang belum di-push), atribusi AI, placeholder, kesegaran dokumen, sinkron remote, dan apakah `ai-rules/` diubah; `check.sh selftest` membuktikan setiap pemeriksaan gagal di kasus yang seharusnya | `ai-rules/tools/check.sh` |
 | QA sebelum selesai: `PASS` hanya dengan bukti; `DONE` hanya jika Definition of Done terpenuhi | `ai-rules/testing/qa-gate.md` |
 
 ### Contoh
@@ -229,6 +243,20 @@ Jangan mengubah `ai-rules/` di dalam project — upgrade jadi sulit dan agent me
 - **Aturan** ("selalu gunakan bahasa formal di UI", "rilis hanya setelah pukul 17.00") → `dev-docs/ai/STANDING_RULES.md`
 
 Untuk mengubah buku aturan bagi semua project, fork repository ini.
+
+### Memperbarui docs-ai
+
+Mulai v2.6.0 Anda tidak perlu lagi menyalin folder secara manual. Minta agent *"Update ai-rules ke versi terbaru"*, atau jalankan sendiri dari root project:
+
+```bash
+bash ai-rules/tools/update.sh --check    # versi terpasang vs rilis terbaru
+bash ai-rules/tools/update.sh            # tampilkan rencana (tidak mengubah apa pun)
+bash ai-rules/tools/update.sh --yes      # terapkan
+```
+
+Updater mengunduh rilis dari GitHub dan mencocokkannya dengan manifest-nya. Kalau `ai-rules/` Anda pernah diubah, updater berhenti, karena aturan khusus project seharusnya ada di `STANDING_RULES.md`. Folder lama disimpan di `.artifacts/ai-rules-backup/`, dan updater menampilkan catatan perubahan versi yang terlewat. Untuk versi mayor (v2 → v3) perlu `--allow-major`. `--rollback --yes` mengembalikan folder sebelumnya, dan `--repair --yes` memulihkan folder yang telanjur diubah. Updater tidak menyentuh apa pun di luar `ai-rules/` dan tidak menjalankan git. `check.sh version` memberi tahu kalau ada rilis baru.
+
+Untuk pindah ke v2.6.0 dari v2.x yang lebih lama, ganti folder secara manual untuk terakhir kalinya.
 
 ### Upgrade dari v1.x
 
